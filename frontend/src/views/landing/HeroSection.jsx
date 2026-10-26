@@ -129,18 +129,6 @@ export const HeroSection = ({ onDemoClick, demoLoading }) => {
               </span>
             </span>
           </Link>
-
-          {/* White Pill Secondary CTA */}
-          <button
-            type="button"
-            onClick={onDemoClick}
-            disabled={demoLoading}
-            className="cm-btn-white"
-            style={{ height: '52px', padding: '0 26px', fontSize: '15px', gap: '8px' }}
-          >
-            <Sparkles size={16} color="#E05E3A" />
-            <span>{demoLoading ? 'Launching Sandbox...' : 'See live interactive demo'}</span>
-          </button>
         </div>
 
         {/* Micro-Trust Tags */}

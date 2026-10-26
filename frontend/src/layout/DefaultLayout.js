@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { AppContent, AppSidebar, AppFooter, AppHeader } from '../components/index'
 import BottomSidebar from '../views/sidebarpages/BottomSidebar'
-import DemoBanner from '../components/DemoBanner'
 import OnboardingWizard from '../components/OnboardingWizard'
 import ChatbotWidget from '../components/ChatbotWidget'
 import apiClient from '../api/axiosClient'
@@ -55,7 +54,6 @@ const DefaultLayout = () => {
 
       {/* Main App Content Shell */}
       <div className={`cm-main-wrapper ${!sidebarShow ? 'cm-sidebar-collapsed' : ''}`}>
-        <DemoBanner />
         <AppHeader />
         <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           <AppContent />

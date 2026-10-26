@@ -39,7 +39,6 @@ export default function LandingPage() {
   const heroRef = useRef(null)
 
   const [scrolled, setScrolled] = useState(false)
-  const [demoLoading, setDemoLoading] = useState(false)
   const [activeTab, setActiveTab] = useState('pipeline')
   const [billingCycle, setBillingCycle] = useState('annual')
   const [teamSize, setTeamSize] = useState(15)
@@ -66,41 +65,6 @@ export default function LandingPage() {
       })
     )
     toast.success('Deal advanced across stages! Pipeline value recalculated.', { id: 'sim-toast' })
-  }
-
-  // Instant 1-Click Sandbox Demo Login
-  const handleDemoLogin = async () => {
-    try {
-      setDemoLoading(true)
-      toast.loading('Launching Acme Agency demo sandbox...', { id: 'demo-launch' })
-      const res = await apiClient.post('/tenant/demo-login')
-      toast.dismiss('demo-launch')
-
-      if (res.data?.success && res.data?.token) {
-        Cookies.set('token', res.data.token, {
-          expires: 7,
-          sameSite: 'Lax',
-          secure: window.location.protocol === 'https:',
-        })
-        Cookies.set('isDemoMode', 'true', {
-          expires: 7,
-          sameSite: 'Lax',
-          secure: window.location.protocol === 'https:',
-        })
-        sessionStorage.setItem('isDemoMode', 'true')
-        toast.success('Welcome to the Live Demo Sandbox!')
-        setTimeout(() => {
-          window.location.href = '/dashboard'
-        }, 400)
-      } else {
-        toast.error(res.data?.message || 'Failed to start demo workspace.')
-      }
-    } catch (err) {
-      toast.dismiss('demo-launch')
-      toast.error(err?.response?.data?.message || 'Could not launch demo workspace.')
-    } finally {
-      setDemoLoading(false)
-    }
   }
 
   useEffect(() => {
@@ -167,15 +131,6 @@ export default function LandingPage() {
           </nav>
 
           <div className="cml-nav-actions">
-            <button
-              type="button"
-              onClick={handleDemoLogin}
-              disabled={demoLoading}
-              className="cml-btn-demo"
-            >
-              <span className="cml-live-beacon" />
-              <span>{demoLoading ? 'Launching...' : 'Live Sandbox'}</span>
-            </button>
             <Link to="/login" className="cml-btn-ghost">Sign In</Link>
             <Link to="/register" className="cml-btn-primary">Get Started</Link>
           </div>
@@ -212,16 +167,13 @@ export default function LandingPage() {
               <ArrowRightIcon />
             </Link>
 
-            <button
-              type="button"
-              onClick={handleDemoLogin}
-              disabled={demoLoading}
+            <a
+              href="#showcase"
               className="cml-btn-ghost"
-              style={{ padding: '14px 26px', fontSize: '15.5px', gap: '10px' }}
+              style={{ padding: '14px 26px', fontSize: '15.5px', textDecoration: 'none' }}
             >
-              <span className="cml-live-beacon" />
-              <span>{demoLoading ? 'Launching...' : '⚡ Explore Live Interactive Sandbox'}</span>
-            </button>
+              <span>Explore Interactive Tour ↓</span>
+            </a>
           </div>
 
           {/* Trust Guarantees */}
@@ -935,15 +887,13 @@ export default function LandingPage() {
               <span>Start 14-day free trial</span>
               <ArrowRightIcon />
             </Link>
-            <button
-              type="button"
-              onClick={handleDemoLogin}
-              disabled={demoLoading}
+            <Link
+              to="/login"
               className="cml-btn-ghost"
-              style={{ padding: '14px 26px', fontSize: '15.5px' }}
+              style={{ padding: '14px 26px', fontSize: '15.5px', textDecoration: 'none' }}
             >
-              <span>{demoLoading ? 'Launching...' : '⚡ Try Interactive Sandbox Demo'}</span>
-            </button>
+              <span>Sign in to Workspace</span>
+            </Link>
           </div>
         </div>
       </section>

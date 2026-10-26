@@ -149,7 +149,6 @@ export default function LandingPage() {
 
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [demoLoading, setDemoLoading] = useState(false)
   const [billingCycle, setBillingCycle] = useState('annual') // 'monthly' | 'annual'
   const [activeShowcaseTab, setActiveShowcaseTab] = useState('pipeline')
   const [teamSizeSlider, setTeamSizeSlider] = useState(12)
@@ -177,40 +176,7 @@ export default function LandingPage() {
     toast.success('Lead stage advanced smoothly via dynamic pipeline!', { id: 'sim-toast' })
   }
 
-  // 1-Click Sandbox Demo Login
-  const handleDemoLogin = async () => {
-    try {
-      setDemoLoading(true)
-      toast.loading('Launching Acme Agency demo sandbox...', { id: 'demo-launch' })
-      const res = await apiClient.post('/tenant/demo-login')
-      toast.dismiss('demo-launch')
 
-      if (res.data?.success && res.data?.token) {
-        Cookies.set('token', res.data.token, {
-          expires: 7,
-          sameSite: 'Lax',
-          secure: window.location.protocol === 'https:',
-        })
-        Cookies.set('isDemoMode', 'true', {
-          expires: 7,
-          sameSite: 'Lax',
-          secure: window.location.protocol === 'https:',
-        })
-        sessionStorage.setItem('isDemoMode', 'true')
-        toast.success('Welcome to the Live Demo Sandbox!')
-        setTimeout(() => {
-          window.location.href = '/dashboard'
-        }, 400)
-      } else {
-        toast.error(res.data?.message || 'Failed to start demo.')
-      }
-    } catch (err) {
-      toast.dismiss('demo-launch')
-      toast.error(err?.response?.data?.message || 'Could not load demo sandbox.')
-    } finally {
-      setDemoLoading(false)
-    }
-  }
 
   useEffect(() => {
     resetToDefaultFavicon()
@@ -297,22 +263,6 @@ export default function LandingPage() {
           </nav>
 
           <div className="lp2-nav-actions">
-            <button
-              type="button"
-              onClick={handleDemoLogin}
-              disabled={demoLoading}
-              className="lp2-btn-ghost"
-              style={{
-                borderColor: 'rgba(224, 94, 58, 0.35)',
-                color: '#E05E3A',
-                fontWeight: 600,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <span>⚡</span> {demoLoading ? 'Launching...' : 'Live Sandbox'}
-            </button>
             <Link to="/login" className="lp2-btn-ghost">Sign In</Link>
             <Link to="/register" className="lp2-btn-cta">Start Free Trial</Link>
           </div>
@@ -334,15 +284,6 @@ export default function LandingPage() {
             <a href="#pricing" onClick={() => setMobileOpen(false)} className="lp2-mobile-link">Pricing</a>
             <a href="#faq" onClick={() => setMobileOpen(false)} className="lp2-mobile-link">FAQ</a>
             <div className="lp2-mobile-actions">
-              <button
-                type="button"
-                onClick={handleDemoLogin}
-                disabled={demoLoading}
-                className="lp2-btn-ghost"
-                style={{ color: '#E05E3A', fontWeight: 600 }}
-              >
-                ⚡ Explore Live Sandbox
-              </button>
               <Link to="/login" onClick={() => setMobileOpen(false)} className="lp2-btn-ghost">Sign In</Link>
               <Link to="/register" onClick={() => setMobileOpen(false)} className="lp2-btn-cta">Start Free Trial</Link>
             </div>
@@ -383,21 +324,19 @@ export default function LandingPage() {
             </motion.div>
 
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
-              <button
-                type="button"
-                onClick={handleDemoLogin}
-                disabled={demoLoading}
+              <a
+                href="#showcase"
                 className="lp2-btn-hero-ghost d-inline-flex align-items-center gap-2"
                 style={{
                   background: 'rgba(255, 255, 255, 0.9)',
                   borderColor: 'rgba(224, 94, 58, 0.4)',
                   color: '#111827',
                   fontWeight: 600,
+                  textDecoration: 'none',
                 }}
               >
-                <span style={{ color: '#E05E3A', fontSize: '16px' }}>⚡</span>
-                {demoLoading ? 'Preparing Demo...' : 'Explore Live Sandbox'}
-              </button>
+                Explore Interactive Tour ↓
+              </a>
             </motion.div>
           </div>
 
@@ -1041,15 +980,9 @@ export default function LandingPage() {
               <Link to="/register" className="lp2-btn-cta-primary d-inline-flex align-items-center gap-2">
                 Create Free Workspace <IconArrowRight />
               </Link>
-              <button
-                type="button"
-                onClick={handleDemoLogin}
-                disabled={demoLoading}
-                className="lp2-btn-cta-outline"
-                style={{ cursor: 'pointer' }}
-              >
-                ⚡ {demoLoading ? 'Launching...' : 'Test Drive Demo Sandbox'}
-              </button>
+              <Link to="/login" className="lp2-btn-cta-outline" style={{ textDecoration: 'none' }}>
+                Sign in to Workspace
+              </Link>
             </div>
           </motion.div>
         </div>
@@ -1082,13 +1015,6 @@ export default function LandingPage() {
                 <div className="lp2-footer-col-title">Access</div>
                 <Link to="/login" className="lp2-footer-link">Sign In</Link>
                 <Link to="/register" className="lp2-footer-link">Create Account</Link>
-                <button
-                  type="button"
-                  onClick={handleDemoLogin}
-                  className="btn btn-link p-0 text-start text-decoration-none text-muted small"
-                >
-                  ⚡ Live Sandbox
-                </button>
               </div>
             </div>
           </div>

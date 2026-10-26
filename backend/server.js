@@ -5,12 +5,10 @@ import http from "http";
 import app, { corsOriginChecker } from "./config/app.js";
 import connectDB from "./config/db.js";
 import seedDatabase from "./config/seedDatabase.js";
-import { seedDemoTenant } from "./config/seedDemoTenant.js";
 import initializeSocket from "./config/socket.js";
 import { Server } from "socket.io";
 import initScheduledNotifications from "./workers/scheduledNotifications.js";
 import { initExpiryCron } from "./workers/expiryJob.js";
-import { initDemoResetCron } from "./workers/demoResetJob.js";
 import { validateCryptoConfig } from "./services/crypto.js";
 import { validatePlatformMailConfig } from "./services/mailService.js";
 
@@ -21,7 +19,6 @@ validatePlatformMailConfig();
 //DB Connect & Auto-Seed
 connectDB().then(async () => {
   await seedDatabase();
-  await seedDemoTenant();
 });
 
 import { setIO } from "./services/realtime.js";
@@ -48,7 +45,6 @@ setIO(io);
 // Start Scheduled Background Workers & Crons
 initScheduledNotifications();
 initExpiryCron();
-initDemoResetCron();
 
 const PORT = process.env.PORT || 8080;
 server.listen(PORT, () => {
