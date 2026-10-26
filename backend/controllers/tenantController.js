@@ -10,6 +10,7 @@ import ThemeModel from "../models/themeModel.js";
 import SoftwareSettingModel from "../models/softwareSettingModel.js";
 import { disconnectTenantSockets } from "../services/realtime.js";
 import { normalizeTokenVersion } from "../middlewares/authMiddleware.js";
+import { ensureDefaultPipeline } from "./pipelineController.js";
 
 // ── Permission data (same as seedDatabase) ──
 const PERMISSIONS_DATA = [
@@ -232,6 +233,9 @@ const seedTenantData = async (tenantId, adminData) => {
     logoWidth: 150,
     logoHeight: 50,
   });
+
+  // 7. Seed default sales pipeline and canonical stages
+  await ensureDefaultPipeline(tenantId, adminUser._id);
 
   return adminUser;
 };

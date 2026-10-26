@@ -17,6 +17,9 @@ import tenantRouter from "../routers/tenantRouter.js";
 import subscriptionRouter from "../routers/subscriptionRouter.js";
 import onboardingRouter from "../routers/onboardingRouter.js";
 import chatbotRouter from "../routers/chatbotRouter.js";
+import departmentRouter from "../routers/departmentRouter.js";
+import invitationRouter from "../routers/invitationRouter.js";
+import pipelineRouter from "../routers/pipelineRouter.js";
 
 const __dirname = getDirname(import.meta.url);
 
@@ -205,6 +208,9 @@ app.use("/tenant", tenantRouter);
 app.use("/subscription", subscriptionRouter);
 app.use("/onboarding", onboardingRouter);
 app.use("/chatbot", chatbotRouter);
+app.use("/department", departmentRouter);
+app.use("/invitation", invitationRouter);
+app.use("/pipeline", pipelineRouter);
 
 // Centralized error handling (Multer errors, payload limits, file validation)
 app.use((err, req, res, next) => {

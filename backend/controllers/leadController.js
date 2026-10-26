@@ -16,6 +16,9 @@ import WhatsappChatModel from "../models/whatsappChatModel.js";
 import { sendWATextServ } from "../services/whatsappService.js";
 import { emitToTenant } from "../services/realtime.js";
 import { getTenantLimits } from "../middlewares/usageLimitMiddleware.js";
+import PipelineModel from "../models/pipelineModel.js";
+import StageModel from "../models/stageModel.js";
+import { ensureDefaultPipeline } from "./pipelineController.js";
 
 // Create a Lead
 const createLead = async (req, res) => {
@@ -112,6 +115,21 @@ const createLead = async (req, res) => {
     const paddedSerial = String(currentIndex).padStart(6, "0");
     let leadNo = `S${process.env.FORMAT}/${currentYear}/${paddedSerial}`;
 
+    let resolvedPipelineId = req.body.pipelineId || null;
+    let resolvedStageId = req.body.stageId || null;
+    if (tenantId && (!resolvedPipelineId || !resolvedStageId)) {
+      try {
+        const pipeInfo = await ensureDefaultPipeline(tenantId, userId);
+        if (pipeInfo) {
+          resolvedPipelineId = resolvedPipelineId || pipeInfo._id;
+          const initialStage = pipeInfo.stages?.find((s) => s.slug === "new") || pipeInfo.stages?.[0];
+          resolvedStageId = resolvedStageId || initialStage?._id;
+        }
+      } catch (err) {
+        // Non-blocking fallback
+      }
+    }
+
     const newLead = new LeadModel({
       tenantId,
       leadNo,
@@ -126,6 +144,9 @@ const createLead = async (req, res) => {
       address,
       businessName,
       serviceRequirement,
+      pipelineId: resolvedPipelineId,
+      stageId: resolvedStageId,
+      assignedTo: req.body.assignedTo || null,
       leadStage: leadStage || "NEW",
       callStatus: callStatus || "PENDING",
       leadStatus: leadStatus || "NEW",
@@ -226,6 +247,9 @@ const getLeads = async (req, res) => {
     if (leadStatus) filter.leadStatus = leadStatus;
     if (leadStage) filter.leadStage = leadStage;
     if (callStatus) filter.callStatus = callStatus;
+    if (req.query.pipelineId) filter.pipelineId = req.query.pipelineId;
+    if (req.query.stageId) filter.stageId = req.query.stageId;
+    if (req.query.assignedTo) filter.assignedTo = req.query.assignedTo;
 
     const skip = (page - 1) * limit;
     const sort = { updatedAt: -1 };
@@ -237,6 +261,9 @@ const getLeads = async (req, res) => {
         .populate("addById")
         .populate("assignedToBDE")
         .populate("assignedToTelecaller")
+        .populate("assignedTo", "fullName userName mobileNo roleId")
+        .populate("pipelineId", "name isDefault")
+        .populate("stageId", "name slug color category order")
         .sort(sort)
         .skip(skip)
         .limit(limit)
@@ -269,7 +296,12 @@ const getLeads = async (req, res) => {
 const getLeadById = async (req, res) => {
   try {
     const tenantId = req.user?.tenantId || req.tenantId;
-    const lead = await LeadModel.findOne({ _id: req.params.id, tenantId });
+    const lead = await LeadModel.findOne({ _id: req.params.id, tenantId })
+      .populate("stageId", "name slug color category order")
+      .populate("pipelineId", "name isDefault")
+      .populate("assignedTo", "fullName userName mobileNo roleId")
+      .populate("assignedToTelecaller", "fullName userName")
+      .populate("assignedToBDE", "fullName userName");
     if (!lead) {
       return res
         .status(404)
@@ -353,6 +385,9 @@ const updateLead = async (req, res) => {
     if (req.body.leadStatus) updateFields.leadStatus = req.body.leadStatus;
     if (req.body.leadStage) updateFields.leadStage = req.body.leadStage;
     if (req.body.leadSource) updateFields.leadSource = req.body.leadSource;
+    if (req.body.pipelineId) updateFields.pipelineId = req.body.pipelineId;
+    if (req.body.stageId) updateFields.stageId = req.body.stageId;
+    if (req.body.assignedTo) updateFields.assignedTo = req.body.assignedTo;
     if (req.body.followUpDate !== undefined) {
       updateFields.followUpDate = req.body.followUpDate ? new Date(req.body.followUpDate) : null;
     }
@@ -759,6 +794,277 @@ const downSample = async (req, res) => {
 
     await workbook.xlsx.write(res);
     return res.end();
+  } catch (error) {
+    return res.status(500).json({ message: error.message, success: false });
+  }
+};
+
+// Generic dynamic lead transfer service
+export const transferLeadsCore = async ({
+  tenantId,
+  leadIds,
+  targetStageId,
+  targetStageSlug,
+  assignToId,
+  assignById,
+  callStatus,
+  leadStatus,
+  remark,
+  allowedFromStages,
+}) => {
+  const objectIds = leadIds.map((item) => new mongoose.Types.ObjectId(item));
+
+  // Ensure default pipeline exists
+  let pipelineInfo = null;
+  try {
+    pipelineInfo = await ensureDefaultPipeline(tenantId, assignById);
+  } catch (err) {}
+
+  // Resolve target stage
+  let targetStage = null;
+  if (targetStageId) {
+    targetStage = await StageModel.findOne({
+      _id: targetStageId,
+      ...(tenantId ? { tenantId } : {}),
+    });
+  } else if (targetStageSlug) {
+    targetStage = await StageModel.findOne({
+      slug: targetStageSlug.toLowerCase(),
+      ...(tenantId ? { tenantId } : {}),
+    });
+  }
+
+  if (!targetStage && pipelineInfo) {
+    if (targetStageSlug) {
+      targetStage = pipelineInfo.stages?.find(
+        (s) => s.slug === targetStageSlug.toLowerCase()
+      );
+    }
+    if (!targetStage) {
+      targetStage = pipelineInfo.stages?.[0];
+    }
+  }
+
+  if (!targetStage) {
+    throw new Error("Target pipeline stage not found");
+  }
+
+  // Determine canonical uppercase stage for backwards compatibility
+  const slugLower = (targetStage.slug || "").toLowerCase();
+  let canonicalLeadStage = "NEW";
+  if (slugLower.includes("telecall") || slugLower.includes("call")) {
+    canonicalLeadStage = "TELECALLING";
+  } else if (
+    slugLower.includes("sale") ||
+    slugLower.includes("negotiat") ||
+    slugLower.includes("deal")
+  ) {
+    canonicalLeadStage = "SALES";
+  } else if (
+    slugLower.includes("close") ||
+    slugLower.includes("won") ||
+    slugLower.includes("lost")
+  ) {
+    canonicalLeadStage = "CLOSED";
+  } else {
+    canonicalLeadStage = targetStage.slug.toUpperCase();
+  }
+
+  // Fetch leads + assignee
+  const [leads, assignee] = await Promise.all([
+    LeadModel.find({
+      _id: { $in: objectIds },
+      ...(tenantId ? { tenantId } : {}),
+    }),
+    assignToId
+      ? UserModel.findOne({
+          _id: assignToId,
+          ...(tenantId ? { tenantId } : {}),
+          status: "Active",
+        })
+      : null,
+  ]);
+
+  const leadMap = new Map(leads.map((item) => [item._id.toString(), item]));
+  const results = [];
+  const updateOps = [];
+
+  for (const id of leadIds) {
+    const lead = leadMap.get(id.toString());
+    if (!lead) {
+      results.push({
+        _id: id,
+        leadNo: "-",
+        status: "Failed",
+        reason: "Lead not found.",
+      });
+      continue;
+    }
+
+    if (Array.isArray(allowedFromStages) && allowedFromStages.length > 0) {
+      if (!allowedFromStages.includes(lead.leadStage)) {
+        results.push({
+          _id: id,
+          leadNo: lead.leadNo,
+          status: "Failed",
+          reason: `Lead is currently in '${lead.leadStage}' stage and cannot transition.`,
+        });
+        continue;
+      }
+    }
+
+    const updateFields = {
+      stageId: targetStage._id,
+      pipelineId: targetStage.pipelineId,
+      leadStage: canonicalLeadStage,
+      updateById: assignById,
+    };
+
+    if (assignToId) {
+      updateFields.assignedTo = assignToId;
+      if (canonicalLeadStage === "TELECALLING") {
+        updateFields.assignedToTelecaller = assignToId;
+        if (assignee?.reportToId) {
+          updateFields.assignedToBDE = assignee.reportToId;
+        }
+      } else if (canonicalLeadStage === "SALES") {
+        updateFields.assignedToBDE = assignToId;
+      }
+    }
+
+    if (callStatus) updateFields.callStatus = callStatus;
+
+    if (leadStatus) {
+      updateFields.leadStatus = leadStatus;
+    } else {
+      if (canonicalLeadStage === "TELECALLING") {
+        updateFields.leadStatus = "ASSIGNED_TO_TELECALLER";
+      } else if (canonicalLeadStage === "SALES") {
+        updateFields.leadStatus = "ASSIGNED_TO_BDE";
+      } else if (targetStage.category === "won") {
+        updateFields.leadStatus = "WON";
+      } else if (targetStage.category === "lost") {
+        updateFields.leadStatus = "LOST";
+      }
+    }
+
+    if (remark) updateFields.remark = remark;
+
+    updateOps.push({
+      updateOne: {
+        filter: { _id: id, ...(tenantId ? { tenantId } : {}) },
+        update: { $set: updateFields },
+      },
+    });
+
+    results.push({
+      _id: id,
+      leadNo: lead.leadNo,
+      status: "Success",
+      reason: "Successfully Assigned",
+      fromStage: lead.leadStage,
+      toStage: targetStage.name,
+    });
+  }
+
+  if (updateOps.length > 0) {
+    await LeadModel.bulkWrite(updateOps);
+  }
+
+  const successLeads = results.filter((r) => r.status === "Success");
+  const successLeadIds = successLeads.map((r) => r._id);
+
+  if (successLeadIds.length > 0) {
+    const histories = successLeads.map((item) => ({
+      tenantId: tenantId ? new mongoose.Types.ObjectId(tenantId) : undefined,
+      leadId: new mongoose.Types.ObjectId(item._id),
+      assignToId: assignToId ? new mongoose.Types.ObjectId(assignToId) : undefined,
+      assignById: assignById ? new mongoose.Types.ObjectId(assignById) : undefined,
+      fromStage: item.fromStage,
+      toStage: item.toStage,
+      toStageId: targetStage._id,
+      remark: remark || `Moved to ${item.toStage}`,
+    }));
+
+    try {
+      await LeadHistoryModel.insertMany(histories);
+    } catch (e) {}
+
+    if (assignToId) {
+      const notifications = successLeadIds.map((id) => ({
+        tenantId: tenantId ? new mongoose.Types.ObjectId(tenantId) : undefined,
+        userId: assignToId,
+        notificationType: "lead",
+        title: "Lead Stage Updated",
+        message: `Lead has been assigned to stage '${targetStage.name}'`,
+        redirectUrl: "/all-lead",
+        isRead: false,
+      }));
+
+      try {
+        await NotificationModel.insertMany(notifications);
+      } catch (e) {}
+    }
+
+    emitToTenant(tenantId, "lead:transferred", {
+      type: "stage-transfer",
+      stage: targetStage.name,
+      stageSlug: targetStage.slug,
+      leadCount: successLeadIds.length,
+    });
+  }
+
+  return {
+    results,
+    successCount: successLeadIds.length,
+    failedCount: results.length - successLeadIds.length,
+    targetStage,
+  };
+};
+
+// Generic lead transfer endpoint
+const transferLeads = async (req, res) => {
+  try {
+    const tenantId = req.user?.tenantId || req.tenantId;
+    const assignById = req.user?._id;
+    const {
+      leadIds,
+      targetStageId,
+      targetStageSlug,
+      assignToId,
+      callStatus,
+      leadStatus,
+      remark,
+    } = req.body;
+
+    if (!Array.isArray(leadIds) || leadIds.length === 0) {
+      return res.status(400).json({ message: "No lead selected.", success: false });
+    }
+
+    if (!targetStageId && !targetStageSlug) {
+      return res.status(400).json({
+        message: "Target stage (targetStageId or targetStageSlug) is required.",
+        success: false,
+      });
+    }
+
+    const data = await transferLeadsCore({
+      tenantId,
+      leadIds,
+      targetStageId,
+      targetStageSlug,
+      assignToId,
+      assignById,
+      callStatus,
+      leadStatus,
+      remark,
+    });
+
+    return res.status(200).json({
+      message: `${data.successCount} lead(s) transferred successfully${data.failedCount > 0 ? `, ${data.failedCount} failed` : ""}`,
+      success: true,
+      data,
+    });
   } catch (error) {
     return res.status(500).json({ message: error.message, success: false });
   }
@@ -2590,4 +2896,5 @@ export {
   deleteWhatsappChat,
   deleteAllWhatsappChats,
   checkDuplicateLead,
+  transferLeads,
 };

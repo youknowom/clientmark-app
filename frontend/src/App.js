@@ -17,6 +17,7 @@ const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 const ProjectPreview = React.lazy(() => import('./views/sidebarpages/ProjectPreview'))
 const NotFound = React.lazy(() => import('./views/sidebarpages/NotFound'))
 const ForgotPass = React.lazy(() => import('./views/sidebarpages/ForgotPass'))
+const AcceptInvitation = React.lazy(() => import('./views/sidebarpages/AcceptInvitation'))
 
 import './styles/globals.css'
 import './styles/base.css'
@@ -118,6 +119,16 @@ const App = () => {
                   element={
                     <Suspense fallback={<SuspenseFallback />}>
                       <ForgotPass />
+                    </Suspense>
+                  }
+                />
+
+                {/* Accept Workspace Invitation */}
+                <Route
+                  path="/accept-invitation"
+                  element={
+                    <Suspense fallback={<SuspenseFallback />}>
+                      <AcceptInvitation />
                     </Suspense>
                   }
                 />

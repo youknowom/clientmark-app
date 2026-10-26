@@ -42,6 +42,24 @@ subscriptionRouter.post("/dodo/webhook", handleDodoWebhook); // Dodo Payments we
 subscriptionRouter.post("/stripe/webhook", handleStripeWebhook); // Stripe webhook listener (supported)
 subscriptionRouter.post("/webhook", checkRazorpayEnabled, handleWebhook); // Razorpay webhook listener (behind flag)
 
+const requireBillingAccess = (req, res, next) => {
+  const user = req.user;
+  const roleName = user?.roleId?.roleName;
+  const permissions = user?.roleId?.permissions || [];
+  if (
+    roleName === "Admin" ||
+    permissions.includes("manage:billing") ||
+    permissions.includes("manage:workspace") ||
+    permissions.includes("view:setting-master")
+  ) {
+    return next();
+  }
+  return res.status(403).json({
+    message: "Only workspace Administrators or billing managers can manage billing and subscriptions.",
+    success: false,
+  });
+};
+
 // ── Protected Routes (Strictly Tenant Isolated) ──
 subscriptionRouter.use(authUser, tenantMiddleware);
 
@@ -49,21 +67,22 @@ subscriptionRouter.get("/my-plan", getMyPlan);
 subscriptionRouter.get("/usage", getUsage);
 
 // Dodo Payments Checkout, Verification & Customer Portal
-subscriptionRouter.post("/dodo/create-checkout-session", createDodoSession);
-subscriptionRouter.get("/dodo/verify-session", verifyDodoSession);
-subscriptionRouter.post("/dodo/create-portal-session", createDodoPortalSession);
+subscriptionRouter.post("/dodo/create-checkout-session", requireBillingAccess, createDodoSession);
+subscriptionRouter.get("/dodo/verify-session", requireBillingAccess, verifyDodoSession);
+subscriptionRouter.post("/dodo/create-portal-session", requireBillingAccess, createDodoPortalSession);
 
 // Stripe Checkout, Verification, Customer Portal & Plan Upgrades
-subscriptionRouter.post("/stripe/create-checkout-session", createStripeSession);
-subscriptionRouter.get("/stripe/verify-session", verifyStripeSession);
-subscriptionRouter.post("/stripe/create-portal-session", createPortalSession);
-subscriptionRouter.post("/stripe/change-plan", changeStripePlan);
+subscriptionRouter.post("/stripe/create-checkout-session", requireBillingAccess, createStripeSession);
+subscriptionRouter.get("/stripe/verify-session", requireBillingAccess, verifyStripeSession);
+subscriptionRouter.post("/stripe/create-portal-session", requireBillingAccess, createPortalSession);
+subscriptionRouter.post("/stripe/change-plan", requireBillingAccess, changeStripePlan);
 
 // Razorpay Fallback Routes (Strictly behind RAZORPAY_ENABLED flag)
-subscriptionRouter.post("/create-order", checkRazorpayEnabled, createOrder);
-subscriptionRouter.post("/verify-payment", checkRazorpayEnabled, verifyPayment);
+subscriptionRouter.post("/create-order", checkRazorpayEnabled, requireBillingAccess, createOrder);
+subscriptionRouter.post("/verify-payment", checkRazorpayEnabled, requireBillingAccess, verifyPayment);
 
 // Common Subscription Cancellation
-subscriptionRouter.post("/cancel", cancelSubscription);
+subscriptionRouter.post("/cancel", requireBillingAccess, cancelSubscription);
 
 export default subscriptionRouter;
+

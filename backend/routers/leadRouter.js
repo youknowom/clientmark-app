@@ -28,6 +28,7 @@ import {
   deleteWhatsappChat,
   deleteAllWhatsappChats,
   checkDuplicateLead,
+  transferLeads,
 } from "../controllers/leadController.js";
 import { authUser, authAccess } from "../middlewares/authMiddleware.js";
 import tenantMiddleware from "../middlewares/tenantMiddleware.js";
@@ -50,6 +51,7 @@ leadRouter.get("/get-lead/:id", authAccess("view:lead"), getLeadById);
 leadRouter.put("/update-lead", authAccess("update:lead"), updateLead);
 leadRouter.delete("/delete-lead/:id", authAccess("delete:lead"), deleteLead);
 
+leadRouter.post("/transfer", authAccess("update:lead"), transferLeads);
 leadRouter.post("/many-admin-to-telecaller", manyAdminToTelecaller);
 leadRouter.post("/many-telecaller-to-bde", manyTelecallerToBde);
 leadRouter.get("/get-lead-progess", getLeadProgess);

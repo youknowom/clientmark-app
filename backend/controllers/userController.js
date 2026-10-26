@@ -441,8 +441,9 @@ const getLoginUserDetail = async (req, res) => {
 
     //find user strictly scoped to tenant
     const loginUser = await UserModel.findOne({ _id: _id, tenantId })
-      .populate("roleId", "permissions roleName")
+      .populate("roleId", "permissions roleName defaultDashboard dashboardLayout isSystemRole")
       .populate("branchId", "branchName")
+      .populate("departmentId", "departmentName departmentCode")
       .populate("reportToId", "fullName");
 
     if (!loginUser) {
@@ -647,6 +648,7 @@ const getUserList = async (req, res) => {
       .limit(limit)
       .populate("roleId")
       .populate("branchId")
+      .populate("departmentId")
       .populate("reportToId");
 
     const total = await UserModel.countDocuments(filter);
@@ -931,40 +933,76 @@ const updateUser = async (req, res) => {
   }
 };
 
-//get user dropdown
+//get user dropdown (dynamic role, department, and permission resolution)
 const getUserDropdown = async (req, res) => {
   try {
-    const { roleName } = req.query;
-
+    const { roleName, roleId, departmentId, permission } = req.query;
     const tenantId = req.tenantId || req.user?.tenantId;
-    let filter = { status: "Active", tenantId };
+    let filter = { status: "Active", ...(tenantId ? { tenantId } : {}) };
 
-    if (roleName) {
-      const role = await RoleModel.findOne({ roleName, tenantId });
+    if (roleId) {
+      filter.roleId = roleId;
+    } else if (permission) {
+      const matchingRoles = await RoleModel.find({
+        ...(tenantId ? { tenantId } : {}),
+        permissions: permission,
+      }).select("_id");
+      const roleIds = matchingRoles.map((r) => r._id);
+      filter.roleId = { $in: roleIds };
+    } else if (roleName) {
+      // 1. Try exact match
+      let role = await RoleModel.findOne({
+        ...(tenantId ? { tenantId } : {}),
+        roleName: roleName,
+      });
 
+      // 2. Try case-insensitive match
       if (!role) {
-        return res
-          .status(400)
-          .json({ message: "Role not found.", success: false });
+        role = await RoleModel.findOne({
+          ...(tenantId ? { tenantId } : {}),
+          roleName: { $regex: new RegExp(`^${roleName}$`, "i") },
+        });
       }
 
-      filter.roleId = role._id;
+      // 3. Try alias / fuzzy fallback for legacy roles
+      if (!role) {
+        const lower = roleName.toLowerCase();
+        let aliasRegex = null;
+        if (lower.includes("telecaller") || lower.includes("caller")) {
+          aliasRegex = /telecaller|caller|outbound|calling|inside\s*sales/i;
+        } else if (lower.includes("bde") || lower.includes("sales")) {
+          aliasRegex = /bde|sales|executive|closing|account\s*exec/i;
+        } else if (lower.includes("admin")) {
+          aliasRegex = /admin|director|manager|lead/i;
+        }
+
+        if (aliasRegex) {
+          const aliasRoles = await RoleModel.find({
+            ...(tenantId ? { tenantId } : {}),
+            roleName: { $regex: aliasRegex },
+          }).select("_id");
+          if (aliasRoles.length > 0) {
+            filter.roleId = { $in: aliasRoles.map((r) => r._id) };
+          }
+        }
+      } else {
+        filter.roleId = role._id;
+      }
+    }
+
+    if (departmentId) {
+      filter.departmentId = departmentId;
     }
 
     const userList = await UserModel.find(filter)
-      .select("fullName userName mobileNo roleId branchId")
-      .populate("roleId", "roleName");
-
-    if (!userList || userList.length === 0) {
-      return res
-        .status(400)
-        .json({ message: "No user found.", success: false });
-    }
+      .select("fullName userName mobileNo roleId branchId departmentId")
+      .populate("roleId", "roleName")
+      .populate("departmentId", "name code");
 
     return res.status(200).json({
       message: "Successfully get users.",
       success: true,
-      data: userList,
+      data: userList || [],
     });
   } catch (error) {
     return res.status(500).json({
