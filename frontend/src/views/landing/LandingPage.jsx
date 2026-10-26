@@ -119,7 +119,7 @@ export default function LandingPage() {
           <Link to="/" className="cml-brand">
             <BrandLogo size={28} />
             <span className="cml-brand-name">Clientmark</span>
-            <span className="cml-brand-badge">2.0 AI</span>
+            <span className="cml-brand-badge">AI Workspace</span>
           </Link>
 
           <nav className="cml-nav-links">
@@ -144,7 +144,7 @@ export default function LandingPage() {
           <div className="cml-pill-tag gsap-hero-pill">
             <span className="cml-live-beacon" />
             <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#E2E8F0' }}>
-              Clientmark 2.0 Launch: AI-Assisted Organization Workspace
+              AI-Assisted Organization Workspace
             </span>
           </div>
 
@@ -823,7 +823,7 @@ export default function LandingPage() {
           {[
             {
               q: 'Can we define custom roles beyond standard Admin and Telecaller?',
-              a: 'Yes, absolutely. Clientmark 2.0 fully decouples role titles from system permissions. You can create roles like "Inbound Marketing SDR", "Delivery Architect", or "Senior Account Lead", attach them to departments, and assign granular view/edit rights.',
+              a: 'Yes, absolutely. Clientmark fully decouples role titles from system permissions. You can create roles like "Inbound Marketing SDR", "Delivery Architect", or "Senior Account Lead", attach them to departments, and assign granular view/edit rights.',
             },
             {
               q: 'How does the AI Workspace Setup Assistant generate our organization?',
@@ -903,7 +903,7 @@ export default function LandingPage() {
         <div style={{ maxWidth: '1240px', margin: '0 auto', padding: '0 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <BrandLogo size={24} />
-            <span style={{ fontWeight: 800, color: '#FFFFFF', fontSize: '15px' }}>Clientmark 2.0</span>
+            <span style={{ fontWeight: 800, color: '#FFFFFF', fontSize: '15px' }}>Clientmark</span>
             <span style={{ color: '#64748B', fontSize: '13px' }}>— AI Organization Workspace SaaS</span>
           </div>
 

@@ -122,7 +122,7 @@ const pricingPlans = [
 const faqs = [
   {
     q: 'Can we define custom roles beyond Admin, Telecaller, and BDE?',
-    a: 'Yes, absolutely. Clientmark 2.0 fully decouples roles from system permissions. You can create titles like "Inside Sales Rep", "DevOps Engineer", or "Project Director", assign them to departments, and grant granular permissions without any hardcoded switch lockouts.',
+    a: 'Yes, absolutely. Clientmark fully decouples roles from system permissions. You can create titles like "Inside Sales Rep", "DevOps Engineer", or "Project Director", assign them to departments, and grant granular permissions without any hardcoded switch lockouts.',
   },
   {
     q: 'How does the AI Workspace Setup Assistant work?',
@@ -180,7 +180,7 @@ export default function LandingPage() {
 
   useEffect(() => {
     resetToDefaultFavicon()
-    document.title = 'Clientmark 2.0 — The AI-Assisted Organization Workspace SaaS'
+    document.title = 'Clientmark — The AI-Assisted Organization Workspace SaaS'
 
     const onScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -250,7 +250,7 @@ export default function LandingPage() {
                 textTransform: 'uppercase',
               }}
             >
-              2.0 AI
+              AI Workspace
             </span>
           </Link>
 
@@ -298,7 +298,7 @@ export default function LandingPage() {
           <div className="gsap-hero-badge d-inline-flex align-items-center justify-content-center">
             <div className="lp2-hero-badge" style={{ gap: '8px' }}>
               <span className="lp2-badge-dot" style={{ backgroundColor: '#10B981' }} />
-              <span>Clientmark 2.0 • AI-Assisted Organization Workspace SaaS</span>
+              <span>AI-Assisted Organization Workspace SaaS</span>
             </div>
           </div>
 
