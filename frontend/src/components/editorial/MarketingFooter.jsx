@@ -10,7 +10,7 @@ const LLM_LINKS = [
   { name: 'Perplexity', url: 'https://www.perplexity.ai/?q=What+is+Clientmark+CRM' },
 ]
 
-export function MarketingFooter() {
+export function MarketingFooter({ light = false }) {
   return (
     <footer className="bf">
       <div className="bf-inner">
@@ -18,7 +18,7 @@ export function MarketingFooter() {
           {/* Left Editorial Column */}
           <div>
             <Link to="/" style={{ textDecoration: 'none', display: 'inline-block', marginBottom: '20px' }}>
-              <ClientmarkLogo size={28} />
+              <ClientmarkLogo size={28} light={light} />
             </Link>
             <h2 className="bf-headline">
               Ship projects calm.

@@ -16,7 +16,6 @@ import MarketingNavbar from '../../components/editorial/MarketingNavbar'
 import MarketingFooter from '../../components/editorial/MarketingFooter'
 import FaqAccordion from '../../components/editorial/FaqAccordion'
 import LivingHeroEcosystem from '../../components/editorial/LivingHeroEcosystem'
-import WinterFrostOverlay from '../../components/editorial/WinterFrostOverlay'
 import '../../styles/myjobb-tokens.css'
 
 const HOW_IT_WORKS_TABS = [
@@ -276,7 +275,6 @@ export default function EditorialLanding() {
   const [portalMode, setPortalMode] = useState('client')
   const [selectedArchetype, setSelectedArchetype] = useState('it')
   const [selectedRole, setSelectedRole] = useState('admin')
-  const [winterActive, setWinterActive] = useState(true)
   const [frameSettled, setFrameSettled] = useState(false)
   const frameRef = useRef(null)
 
@@ -311,10 +309,7 @@ export default function EditorialLanding() {
 
   return (
     <div className="mj-scope" style={{ minHeight: '100vh' }}>
-      <MarketingNavbar
-        winterActive={winterActive}
-        onToggleWinter={() => setWinterActive((v) => !v)}
-      />
+      <MarketingNavbar winterNavbar />
 
       {/* ─── 1. Hero ──────────────────────────────────────────────────────── */}
       <section
@@ -338,9 +333,6 @@ export default function EditorialLanding() {
 
         {/* Living animated ecosystem behind hero edges (center kept quiet) */}
         <LivingHeroEcosystem />
-
-        {/* Subtle winter snowfall tuned for #FAF9F6 */}
-        <WinterFrostOverlay active={winterActive} />
 
         <div style={{ position: 'relative', zIndex: 3, maxWidth: '940px', width: '100%', margin: '0 auto' }}>
           <h1 className="mj-h1">
@@ -398,12 +390,6 @@ export default function EditorialLanding() {
               <span>Free tier up to 3 users</span>
               <span>·</span>
               <span>AI setup in ~90 sec</span>
-              {winterActive && (
-                <>
-                  <span>·</span>
-                  <span style={{ color: '#0B7A51', fontWeight: 500 }}>Winter &apos;26 ❄️</span>
-                </>
-              )}
             </div>
           </div>
 

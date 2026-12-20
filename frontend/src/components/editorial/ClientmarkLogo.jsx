@@ -2,8 +2,8 @@ import React, { useState } from 'react'
 
 /**
  * Clientmark Master Logo — Hexagonal 'C' + Checkmark Apex
- * Pairs with Anthropic-style crisp SVG stroke-draw animation on mount & hover.
- * Optional `festive` prop adds a subtle Santa cap + snow dusting for Winter mode.
+ * `festive` adds a properly proportioned, non-jumping Santa cap + soft snow
+ * resting naturally on top of the Hexagonal 'C'.
  */
 export function ClientmarkLogo({ size = 28, showWordmark = true, light = false, festive = false }) {
   const [hoverTick, setHoverTick] = useState(0)
@@ -45,45 +45,47 @@ export function ClientmarkLogo({ size = 28, showWordmark = true, light = false, 
           className="cm-logo-check"
         />
 
-        {/* Festive Winter Snow Dusting + Santa Cap */}
+        {/* Proper, Smoothly Swaying Santa Cap (No Jumping) */}
         {festive && (
-          <g className="cm-logo-festive">
-            {/* Subtle snow dusting on top-right edge of C */}
-            <path
-              d="M17.2 4.2 Q20.5 5.4 23.8 7.8"
-              stroke="#FFFFFF"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-              opacity="0.95"
-            />
-            {/* Tilted Santa Cap perched on top-left peak */}
-            <g transform="translate(0.5, -5.8) rotate(-14 11 10)">
-              {/* Red hat cone */}
+          <g transform="translate(-0.5, -7)">
+            <g className="cm-cap-group">
+              {/* Subtle base shadow */}
+              <ellipse cx="12" cy="12.4" rx="8.8" ry="1.6" fill="rgba(0,0,0,0.28)" />
+              {/* Cap cone */}
               <path
-                d="M5.5 11.5 C6.8 4.8, 12.2 2.4, 17.5 6.8 C15.2 8.2, 14.5 9.6, 15.6 11.5 Z"
+                d="M3.2 11.8 C5.2 1.4, 14.5 -1.4, 23.2 4.8 C19.8 7.4, 18.2 9.4, 19.8 11.8 Z"
                 fill="#E05E3A"
-                stroke="#B83B1B"
-                strokeWidth="0.6"
+                stroke="#A83214"
+                strokeWidth="0.65"
+              />
+              {/* Soft fabric highlight */}
+              <path
+                d="M7.4 9.5 C9.4 4.2, 14.2 2.6, 18.2 4.9"
+                stroke="rgba(255,255,255,0.34)"
+                strokeWidth="1.15"
+                strokeLinecap="round"
+                fill="none"
               />
               {/* Fluffy white brim */}
               <rect
-                x="4.5"
+                x="1.8"
                 y="10.4"
-                width="12"
-                height="3.2"
-                rx="1.6"
+                width="18.6"
+                height="4.4"
+                rx="2.2"
                 fill="#FFFFFF"
-                stroke="#E2E8F0"
-                strokeWidth="0.6"
+                stroke="#CBD5E1"
+                strokeWidth="0.65"
               />
-              {/* White pom-pom */}
+              {/* Smooth pom-pom */}
               <circle
-                cx="17.8"
-                cy="6.8"
-                r="2.1"
+                cx="23.4"
+                cy="5"
+                r="3.1"
                 fill="#FFFFFF"
-                stroke="#E2E8F0"
-                strokeWidth="0.6"
+                stroke="#CBD5E1"
+                strokeWidth="0.65"
+                className="cm-cap-pom"
               />
             </g>
           </g>
@@ -97,7 +99,7 @@ export function ClientmarkLogo({ size = 28, showWordmark = true, light = false, 
             fontWeight: 700,
             fontSize: size >= 28 ? '17.5px' : '16px',
             letterSpacing: '-0.03em',
-            color: light ? '#F8F1DF' : '#0D0D0D',
+            color: light ? '#F8FAFC' : '#0D0D0D',
             lineHeight: 1,
           }}
         >

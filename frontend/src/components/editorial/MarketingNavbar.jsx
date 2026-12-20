@@ -10,7 +10,6 @@ import {
   Eye,
   BarChart3,
   ArrowRight,
-  Snowflake,
   Sparkles,
 } from 'lucide-react'
 import ClientmarkLogo from './ClientmarkLogo'
@@ -49,7 +48,7 @@ const FEATURE_LINKS = [
   },
 ]
 
-export function MarketingNavbar({ winterActive, onToggleWinter }) {
+export function MarketingNavbar({ winterNavbar = true }) {
   const { pathname } = useLocation()
   const isHome = pathname === '/' || pathname === '/editorial-landing'
   const [scrolled, setScrolled] = useState(false)
@@ -81,10 +80,10 @@ export function MarketingNavbar({ winterActive, onToggleWinter }) {
     <div className="mj-nav-wrap">
       <nav
         aria-label="Primary"
-        className={`mj-nav-pill ${scrolled ? 'is-scrolled' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}
+        className={`mj-nav-pill ${winterNavbar ? 'is-winter-night' : ''} ${scrolled ? 'is-scrolled' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}
       >
-        {/* Subtle festive winter scene across empty navbar pill gaps */}
-        <NavbarWinterVignette active={Boolean(winterActive) && !mobileOpen && !scrolled} />
+        {/* Live Winter Night Scene & Snowfall strictly inside the navbar */}
+        {winterNavbar && !mobileOpen && !scrolled && <NavbarWinterVignette />}
 
         {/* Top Row */}
         <div
@@ -99,7 +98,7 @@ export function MarketingNavbar({ winterActive, onToggleWinter }) {
           }}
         >
           <Link to="/" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
-            <ClientmarkLogo size={26} festive={Boolean(winterActive)} />
+            <ClientmarkLogo size={26} light={winterNavbar} festive={winterNavbar} />
           </Link>
 
           {/* Desktop Center Links */}
@@ -206,34 +205,8 @@ export function MarketingNavbar({ winterActive, onToggleWinter }) {
             </Link>
           </div>
 
-          {/* Desktop Right CTA */}
+          {/* Desktop Right CTA (no snow button) */}
           <div className="mj-desktop-only" style={{ gap: '8px' }}>
-            {typeof onToggleWinter === 'function' && (
-              <button
-                type="button"
-                onClick={onToggleWinter}
-                title={winterActive ? 'Turn off winter frost' : 'Turn on winter frost'}
-                aria-pressed={winterActive}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  height: '32px',
-                  padding: '0 11px',
-                  borderRadius: '9999px',
-                  border: winterActive ? '1px solid rgba(15,167,110,0.35)' : '1px solid #E7E3DA',
-                  background: winterActive ? '#D4FAE8' : '#FAF9F6',
-                  color: winterActive ? '#0B7A51' : '#8A857A',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                  transition: 'all 0.16s ease',
-                }}
-              >
-                <Snowflake size={13} />
-                <span>Winter</span>
-              </button>
-            )}
             <Link to="/login" className="mj-nav-link">
               Log in
             </Link>
@@ -253,7 +226,7 @@ export function MarketingNavbar({ winterActive, onToggleWinter }) {
           {/* Mobile Menu Toggle */}
           <button
             type="button"
-            className="mj-mobile-only"
+            className="mj-mobile-only mj-mobile-toggle"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
@@ -276,10 +249,10 @@ export function MarketingNavbar({ winterActive, onToggleWinter }) {
         {/* Mobile Expanded Card Menu (matches reference 375px behavior) */}
         {mobileOpen && (
           <div
-            className="mj-mobile-only"
+            className="mj-mobile-only mj-mobile-drawer"
             style={{
               display: 'flex',
-              borderTop: '1px solid #E7E3DA',
+              borderTop: winterNavbar ? '1px solid rgba(255,255,255,0.12)' : '1px solid #E7E3DA',
               marginTop: '12px',
               paddingTop: '14px',
               flexDirection: 'column',
