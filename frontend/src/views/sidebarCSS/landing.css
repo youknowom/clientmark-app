@@ -1267,3 +1267,227 @@
     gap: 10px;
   }
 }
+
+/* ─── Clientmark 2.0 State-Of-The-Art SaaS Visual Design System ─────────────── */
+
+.cm-display-heading {
+  font-family: var(--cm-font-heading);
+  font-size: clamp(2.35rem, 5.2vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: #111827;
+}
+
+.cm-serif-italic {
+  font-family: var(--cm-font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.cm-text-gradient-coral {
+  background: linear-gradient(135deg, #E05E3A 0%, #EA580C 50%, #F59E0B 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cm-text-gradient-indigo {
+  background: linear-gradient(135deg, #4F46E5 0%, #6366F1 50%, #06B6D4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cm-hero-glow-bg {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1100px, 100vw);
+  height: 520px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(224, 94, 58, 0.16), rgba(99, 102, 241, 0.08) 40%, transparent 75%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cm-floating-badge {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+  border-radius: 14px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 30;
+  transition: transform 0.2s ease;
+}
+
+.cm-floating-badge:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.cm-interactive-tabs {
+  display: inline-flex;
+  background: #F3F4F6;
+  padding: 5px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  gap: 4px;
+}
+
+.cm-tab-btn {
+  padding: 8px 20px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6B7280;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s ease;
+}
+
+.cm-tab-btn.active {
+  color: #111827;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.cm-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 20px;
+}
+
+.cm-bento-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 20px;
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+
+.cm-bento-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.08);
+  border-color: rgba(224, 94, 58, 0.3);
+}
+
+.cm-bento-col-8 {
+  grid-column: span 8;
+}
+
+.cm-bento-col-4 {
+  grid-column: span 4;
+}
+
+.cm-bento-col-6 {
+  grid-column: span 6;
+}
+
+.cm-roi-card {
+  background: linear-gradient(135deg, #111827 0%, #1F2937 100%);
+  color: #FFFFFF;
+  border-radius: 24px;
+  padding: 44px;
+  box-shadow: 0 24px 64px -12px rgba(17, 24, 39, 0.25);
+}
+
+.cm-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: #374151;
+  outline: none;
+  cursor: pointer;
+}
+
+.cm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #E05E3A;
+  box-shadow: 0 0 0 4px rgba(224, 94, 58, 0.3);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.cm-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.cm-cycle-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: #F3F4F6;
+  padding: 4px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  gap: 4px;
+}
+
+.cm-cycle-btn {
+  padding: 6px 18px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: #6B7280;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cm-cycle-btn.active {
+  background: #FFFFFF;
+  color: #111827;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.cm-faq-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 20px 0;
+}
+
+.cm-faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 600;
+  color: #111827;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cm-faq-answer {
+  margin-top: 10px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #4B5563;
+}
+
+@media (max-width: 992px) {
+  .cm-bento-col-8,
+  .cm-bento-col-4,
+  .cm-bento-col-6 {
+    grid-column: span 12;
+  }
+}
+

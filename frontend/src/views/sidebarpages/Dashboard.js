@@ -8,6 +8,7 @@ import BDEDashboard from './BDEDashboard'
 
 // Lazy imports
 const AdminDashboard = React.lazy(() => import('./AdminDashboard'))
+const RoleWorkspaceDashboard = React.lazy(() => import('./RoleWorkspaceDashboard'))
 
 // Loading fallback
 const SuspenseFallback = memo(() => (
@@ -44,17 +45,71 @@ const HomePage = () => {
 
   useEffect(() => {
     if (!userData) return
-    if (userData.roleId.roleName === 'Admin') {
+
+    const roleName = (userData.roleId?.roleName || '').toLowerCase().trim()
+    const permissions = userData.roleId?.permissions || []
+    const defaultDashboard = (userData.roleId?.defaultDashboard || '').toLowerCase().trim()
+
+    // 1. Explicitly configured default dashboard on role
+    if (defaultDashboard === 'admin') {
       setDashboardComponent(() => AdminDashboard)
-    } else if (userData.roleId.roleName === 'TeleCaller') {
-      setDashboardComponent(() => TeleCallerDashboard)
-    } else if (userData.roleId.roleName === 'Developer') {
-      setDashboardComponent(() => DeveloperDashboard)
-    } else if (userData.roleId.roleName === 'BDE') {
+    } else if (defaultDashboard === 'sales' || defaultDashboard === 'bde') {
       setDashboardComponent(() => BDEDashboard)
+    } else if (defaultDashboard === 'telecaller' || defaultDashboard === 'telecalling') {
+      setDashboardComponent(() => TeleCallerDashboard)
+    } else if (defaultDashboard === 'developer' || defaultDashboard === 'dev') {
+      setDashboardComponent(() => DeveloperDashboard)
+    } else if (defaultDashboard === 'workspace') {
+      setDashboardComponent(() => RoleWorkspaceDashboard)
+
+    // 2. Canonical / fuzzy role name match (backwards compatible)
+    } else if (
+      roleName === 'admin' ||
+      roleName.includes('admin') ||
+      roleName.includes('owner') ||
+      roleName.includes('founder')
+    ) {
+      setDashboardComponent(() => AdminDashboard)
+    } else if (
+      roleName === 'telecaller' ||
+      roleName === 'tele-caller' ||
+      roleName.includes('tele') ||
+      roleName.includes('call')
+    ) {
+      setDashboardComponent(() => TeleCallerDashboard)
+    } else if (
+      roleName === 'developer' ||
+      roleName.includes('dev') ||
+      roleName.includes('engineer') ||
+      roleName.includes('programmer') ||
+      roleName.includes('tech')
+    ) {
+      setDashboardComponent(() => DeveloperDashboard)
+    } else if (
+      roleName === 'bde' ||
+      roleName.includes('sales') ||
+      roleName.includes('business development') ||
+      roleName.includes('account executive')
+    ) {
+      setDashboardComponent(() => BDEDashboard)
+
+    // 3. Capability / permission inference
+    } else if (permissions.includes('view:setting-master') && permissions.includes('view:user-master')) {
+      setDashboardComponent(() => AdminDashboard)
+    } else if (permissions.includes('view:bde-lead-report') || (permissions.includes('view:lead') && permissions.includes('add:lead'))) {
+      setDashboardComponent(() => BDEDashboard)
+    } else if (permissions.includes('view:telecaller-lead-report') || permissions.includes('view:whatsapp-chat-record')) {
+      setDashboardComponent(() => TeleCallerDashboard)
+    } else if (permissions.includes('view:project') && !permissions.includes('view:lead')) {
+      setDashboardComponent(() => DeveloperDashboard)
+
+    // 4. Safe fallback for any custom organization role: tailored Role Workspace
+    } else if (userData.roleId) {
+      setDashboardComponent(() => RoleWorkspaceDashboard)
     } else {
       setNotAllowed(true)
     }
+
     setChecked(true)
   }, [userData])
 

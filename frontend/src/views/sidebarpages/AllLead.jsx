@@ -25,6 +25,8 @@ import EmptyState from '../../components/mycomponent/EmptyState'
 import { RiCustomerService2Line } from 'react-icons/ri'
 import { GrDocumentPerformance } from 'react-icons/gr'
 import { BsFunnel, BsThreeDotsVertical } from 'react-icons/bs'
+import { FiColumns, FiList } from 'react-icons/fi'
+import LeadPipelineBoard from './LeadPipelineBoard'
 import CreatableSelect from 'react-select/creatable'
 import { formatDateTime } from '../../helpers/dateFormater'
 
@@ -89,6 +91,7 @@ function AllLead() {
   const [data, setData] = useState([])
   const [failedLead, setFailedLead] = useState([])
   const [formData, setFormData] = useState({})
+  const [viewMode, setViewMode] = useState('table') // 'table' | 'pipeline'
 
   const [filter, setFilter] = useState(() => {
     if (incomingFilter) {
@@ -468,8 +471,34 @@ function AllLead() {
   return (
     <Container className="mt-4 container-lg p-0">
       <Card>
-        <Card.Header className="mainBGColor text-white fw-bold">All Lead Data</Card.Header>
+        <Card.Header className="mainBGColor text-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span>All Lead Data</span>
+          <div className="btn-group btn-group-sm" role="group">
+            <Button
+              variant={viewMode === 'table' ? 'light' : 'outline-light'}
+              size="sm"
+              onClick={() => setViewMode('table')}
+              className={viewMode === 'table' ? 'text-primary fw-bold' : ''}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            >
+              <FiList size={14} /> Table View
+            </Button>
+            <Button
+              variant={viewMode === 'pipeline' ? 'light' : 'outline-light'}
+              size="sm"
+              onClick={() => setViewMode('pipeline')}
+              className={viewMode === 'pipeline' ? 'text-primary fw-bold' : ''}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            >
+              <FiColumns size={14} /> Pipeline Board
+            </Button>
+          </div>
+        </Card.Header>
         <Card.Body>
+          {viewMode === 'pipeline' ? (
+            <LeadPipelineBoard />
+          ) : (
+            <>
           <div className="d-flex align-items-center mb-3" style={{ gap: '10px' }}>
             {/* Filter Icon Button */}
             <Button
@@ -1086,6 +1115,8 @@ function AllLead() {
               Next
             </Button>
           </div>
+          </>
+          )}
         </Card.Body>
       </Card>
 

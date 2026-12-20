@@ -43,17 +43,18 @@ export const AppHeader = () => {
   return (
     <>
       <header
-        className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border/80 bg-card/80 backdrop-blur-md px-4 sm:px-6 transition-colors"
+        className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border/80 bg-card/80 backdrop-blur-md px-3 sm:px-6 transition-colors"
         role="banner"
       >
         {/* ── Left Actions ──────────────────────────────────────────────── */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {/* Sidebar Toggle Button */}
           <button
             type="button"
             onClick={() => dispatch({ type: 'set', sidebarShow: !sidebarShow })}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-xs"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-xs cursor-pointer focus:outline-none"
             aria-label="Toggle Navigation Sidebar"
+            title={sidebarShow ? 'Collapse sidebar' : 'Expand sidebar'}
           >
             <MenuIcon size={18} />
           </button>
@@ -63,7 +64,7 @@ export const AppHeader = () => {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-xs"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-xs cursor-pointer focus:outline-none"
               aria-label="Go Back"
               title="Go Back"
             >
@@ -73,7 +74,7 @@ export const AppHeader = () => {
         </div>
 
         {/* ── Right Actions ─────────────────────────────────────────────── */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
           {/* Quick Action: New Lead */}
           <Link to="/add-lead" className="hidden md:inline-flex no-underline">
             <Button size="sm" pill leftIcon={<Plus size={14} />}>
@@ -86,9 +87,9 @@ export const AppHeader = () => {
             type="button"
             onClick={() => setShowSetupDrawer(true)}
             title="Open Setup Guide"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/80 bg-background hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full border border-border/80 bg-background hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors shadow-xs cursor-pointer"
           >
-            <Compass size={14} className="text-primary" />
+            <Compass size={14} className="text-primary flex-shrink-0" />
             <span className="hidden sm:inline">Setup Guide</span>
           </button>
 
@@ -104,7 +105,7 @@ export const AppHeader = () => {
             trigger={
               <button
                 type="button"
-                className="inline-flex items-center gap-2 py-1 pl-1.5 pr-2.5 rounded-full border border-border/80 bg-background hover:bg-muted/80 text-foreground transition-colors cursor-pointer shadow-xs focus:outline-none"
+                className="inline-flex items-center gap-1.5 sm:gap-2 py-1 pl-1 pr-2 sm:pr-2.5 rounded-full border border-border/80 bg-background hover:bg-muted/80 text-foreground transition-colors cursor-pointer shadow-xs focus:outline-none"
                 aria-label="User profile menu"
               >
                 {/* User Avatar Circle */}
@@ -164,6 +165,7 @@ export const AppHeader = () => {
 
       {/* Setup Guide Drawer */}
       <SetupGuide
+        mode="drawer"
         isOpen={showSetupDrawer}
         onClose={() => setShowSetupDrawer(false)}
         onOpenWizard={() => {

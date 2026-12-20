@@ -9,14 +9,20 @@ import { SocketProvider } from './SocketContext'
 import { ThemeProvider } from './views/sidebarpages/ThemeContext'
 import { Analytics } from '@vercel/analytics/react'
 
+// Toggle this flag to switch back to the full LandingPage.jsx after the UI/UX revamp
+const USE_REVAMP_WINTER_LANDING = true
+
 // Lazy load pages
 const Landing = React.lazy(() => import('./views/landing/LandingPage'))
+const OriginalLanding = React.lazy(() => import('./views/landing/original_landing/OriginalLandingPage'))
+const RevampWinterLanding = React.lazy(() => import('./views/landing/revamp_winter/RevampWinterLanding'))
 const Register = React.lazy(() => import('./views/sidebarpages/RegisterPage'))
 const Login = React.lazy(() => import('./views/sidebarpages/LoginPage'))
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 const ProjectPreview = React.lazy(() => import('./views/sidebarpages/ProjectPreview'))
 const NotFound = React.lazy(() => import('./views/sidebarpages/NotFound'))
 const ForgotPass = React.lazy(() => import('./views/sidebarpages/ForgotPass'))
+const AcceptInvitation = React.lazy(() => import('./views/sidebarpages/AcceptInvitation'))
 
 import './styles/globals.css'
 import './styles/base.css'
@@ -56,7 +62,7 @@ const FaviconRouteSync = () => {
 
   useEffect(() => {
     const pathname = location.pathname.replace(/\/+$/, '') || '/'
-    if (pathname === '/') {
+    if (pathname === '/' || pathname === '/original-landing' || pathname === '/revamp-winter') {
       resetToDefaultFavicon()
     } else {
       const saved =
@@ -82,12 +88,30 @@ const App = () => {
           <SocketProvider>
             <AuthProvider>
               <Routes>
-                {/* Public Marketing Landing Page */}
+                {/* Public Marketing Landing Page (switch USE_REVAMP_WINTER_LANDING to revert) */}
                 <Route
                   path="/"
                   element={
                     <Suspense fallback={<SuspenseFallback />}>
-                      <Landing />
+                      {USE_REVAMP_WINTER_LANDING ? <RevampWinterLanding /> : <Landing />}
+                    </Suspense>
+                  }
+                />
+
+                {/* Direct Preview Routes during UI/UX Revamp */}
+                <Route
+                  path="/revamp-winter"
+                  element={
+                    <Suspense fallback={<SuspenseFallback />}>
+                      <RevampWinterLanding />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/original-landing"
+                  element={
+                    <Suspense fallback={<SuspenseFallback />}>
+                      <OriginalLanding />
                     </Suspense>
                   }
                 />
@@ -118,6 +142,16 @@ const App = () => {
                   element={
                     <Suspense fallback={<SuspenseFallback />}>
                       <ForgotPass />
+                    </Suspense>
+                  }
+                />
+
+                {/* Accept Workspace Invitation */}
+                <Route
+                  path="/accept-invitation"
+                  element={
+                    <Suspense fallback={<SuspenseFallback />}>
+                      <AcceptInvitation />
                     </Suspense>
                   }
                 />

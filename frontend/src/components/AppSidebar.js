@@ -67,8 +67,8 @@ export const AppSidebar = () => {
       {/* Main Sidebar Shell */}
       <aside
         className={cn(
-          'fixed top-0 bottom-0 left-0 z-40 w-64 flex flex-col bg-card border-r border-border/80 shadow-sm transition-transform duration-200 ease-in-out',
-          sidebarShow ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          'fixed top-0 bottom-0 left-0 z-40 w-64 max-w-[85vw] flex flex-col bg-card border-r border-border/80 shadow-md transition-transform duration-200 ease-in-out',
+          sidebarShow ? 'translate-x-0' : '-translate-x-full'
         )}
         aria-label="Application Sidebar"
       >
@@ -110,7 +110,7 @@ export const AppSidebar = () => {
               key={item.to || index}
               to={item.to}
               onClick={() => {
-                if (window.innerWidth <= 991) {
+                if (window.innerWidth < 1024) {
                   closeSidebar()
                 }
               }}

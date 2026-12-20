@@ -17,6 +17,7 @@ import { getListState, saveListState } from '../../helpers/listStateStorage'
 import toast from 'react-hot-toast'
 
 const ConfirmationModal = React.lazy(() => import('../../components/mycomponent/ConfirmationModal'))
+const InviteUserModal = React.lazy(() => import('../../components/mycomponent/InviteUserModal'))
 
 import '../sidebarCSS/comStyle.css'
 import '../sidebarCSS/table.css'
@@ -68,6 +69,7 @@ function AllUser() {
     message: '',
     onConfirm: () => { },
   })
+  const [showInviteModal, setShowInviteModal] = useState(false)
 
   const handlePageChange = (newPage) => {
     setPagination((prev) => ({
@@ -211,13 +213,22 @@ function AllUser() {
   return (
     <Container className="mt-4 container-lg p-0">
       <Card>
-        <Card.Header className="d-flex justify-content-between mainBGColor text-white fw-bold py-1">
-          {' '}
-          <div>All User</div>
+        <Card.Header className="d-flex justify-content-between align-items-center mainBGColor text-white fw-bold py-2">
+          <div>All Users</div>
           {hasPermission(userData, 'add:user') && (
-            <Button className="button" onClick={() => navigate('/add-user')}>
-              Add User
-            </Button>
+            <div className="d-flex align-items-center gap-2">
+              <Button
+                variant="outline-light"
+                size="sm"
+                style={{ fontWeight: 600, fontSize: '12.5px', borderRadius: '6px' }}
+                onClick={() => setShowInviteModal(true)}
+              >
+                + Invite Colleague
+              </Button>
+              <Button className="button" onClick={() => navigate('/add-user')}>
+                Add User
+              </Button>
+            </div>
           )}
         </Card.Header>
         <Card.Body>
@@ -527,6 +538,14 @@ function AllUser() {
         onConfirm={confirmState.onConfirm}
         onCancel={() => setConfirmState((prev) => ({ ...prev, show: false }))}
       />
+
+      <React.Suspense fallback={null}>
+        <InviteUserModal
+          show={showInviteModal}
+          onHide={() => setShowInviteModal(false)}
+          onInvited={getUserList}
+        />
+      </React.Suspense>
     </Container>
   )
 }

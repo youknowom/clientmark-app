@@ -75,6 +75,27 @@ const LeadSchema = new mongoose.Schema(
       index: true,
     },
 
+    assignedTo: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "users",
+      index: true,
+      default: null,
+    },
+
+    pipelineId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "pipelines",
+      index: true,
+      default: null,
+    },
+
+    stageId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "pipeline_stages",
+      index: true,
+      default: null,
+    },
+
     leadStage: {
       type: String,
       default: "NEW",

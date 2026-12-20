@@ -5,6 +5,8 @@ import {
   getOnboardingStatus,
   completeOnboarding,
   skipOnboarding,
+  generateWorkspaceRecommendation,
+  applyWorkspaceBlueprint,
 } from "../controllers/onboardingController.js";
 
 const onboardingRouter = express.Router();
@@ -13,6 +15,8 @@ const onboardingRouter = express.Router();
 onboardingRouter.use(authUser, tenantMiddleware);
 
 onboardingRouter.get("/status", getOnboardingStatus);
+onboardingRouter.post("/ai-recommendation", generateWorkspaceRecommendation);
+onboardingRouter.post("/apply-blueprint", applyWorkspaceBlueprint);
 onboardingRouter.post("/complete", completeOnboarding);
 onboardingRouter.post("/skip", skipOnboarding);
 

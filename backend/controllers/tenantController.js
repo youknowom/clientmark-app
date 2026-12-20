@@ -10,6 +10,7 @@ import ThemeModel from "../models/themeModel.js";
 import SoftwareSettingModel from "../models/softwareSettingModel.js";
 import { disconnectTenantSockets } from "../services/realtime.js";
 import { normalizeTokenVersion } from "../middlewares/authMiddleware.js";
+import { ensureDefaultPipeline } from "./pipelineController.js";
 
 // ── Permission data (same as seedDatabase) ──
 const PERMISSIONS_DATA = [
@@ -233,6 +234,9 @@ const seedTenantData = async (tenantId, adminData) => {
     logoHeight: 50,
   });
 
+  // 7. Seed default sales pipeline and canonical stages
+  await ensureDefaultPipeline(tenantId, adminUser._id);
+
   return adminUser;
 };
 
@@ -439,72 +443,4 @@ const updateTenant = async (req, res) => {
   }
 };
 
-// ══════════════════════════════════════════════════════════════
-// POST /tenant/demo-login — 1-Click Sandbox Guest Login
-// ══════════════════════════════════════════════════════════════
-const getDemoSession = async (req, res) => {
-  try {
-    let demoTenant = await TenantModel.findOne({ slug: "demo-workspace" });
-    if (!demoTenant) {
-      const { seedDemoTenant } = await import("../config/seedDemoTenant.js");
-      demoTenant = await seedDemoTenant();
-    }
-
-    if (!demoTenant) {
-      return res.status(500).json({
-        success: false,
-        message: "Demo workspace is temporarily unavailable. Please try again shortly.",
-      });
-    }
-
-    const demoUser = await UserModel.findOne({
-      tenantId: demoTenant._id,
-      userName: "demo_admin",
-    });
-
-    if (!demoUser) {
-      return res.status(500).json({
-        success: false,
-        message: "Demo user not found.",
-      });
-    }
-
-    const token = jwt.sign(
-      {
-        userId: demoUser._id,
-        role: "Admin",
-        tenantId: demoTenant._id,
-        tokenVersion: normalizeTokenVersion(demoUser),
-        isDemo: true,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" }
-    );
-
-    return res.status(200).json({
-      success: true,
-      token,
-      isDemo: true,
-      tenant: {
-        id: demoTenant._id,
-        companyName: demoTenant.companyName,
-        slug: demoTenant.slug,
-      },
-      user: {
-        id: demoUser._id,
-        fullName: demoUser.fullName,
-        userName: demoUser.userName,
-        role: "Admin",
-      },
-      message: "Welcome to Acme Digital Agency (Live Demo)!",
-    });
-  } catch (error) {
-    console.error("Demo login error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Could not initialize demo session.",
-    });
-  }
-};
-
-export { registerTenant, getMyTenant, updateTenant, getDemoSession };
+export { registerTenant, getMyTenant, updateTenant };

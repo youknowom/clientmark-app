@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'motion/react'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Cookies from 'js-cookie'
 import { toast } from 'react-hot-toast'
 import apiClient from '../../api/axiosClient'
@@ -8,8 +11,10 @@ import { resetToDefaultFavicon } from '../../helpers/dynamicFavicon'
 import ChatbotWidget from '../../components/ChatbotWidget'
 import '../sidebarCSS/landing.css'
 
+gsap.registerPlugin(useGSAP, ScrollTrigger)
+
 // ─── SVG Icons ─────────────────────────────────────────────────────────────────
-const LogoMark = ({ size = 20, color = '#E05E3A' }) => (
+const LogoMark = ({ size = 26, color = '#E05E3A' }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
     <rect width="32" height="32" rx="8" fill={color} />
     <path d="M8 10h16M8 16h11M8 22h14" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
@@ -18,414 +23,325 @@ const LogoMark = ({ size = 20, color = '#E05E3A' }) => (
 )
 
 const IconArrowRight = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
     <path d="M5 12h14M12 5l7 7-7 7" />
   </svg>
 )
 
 const IconCheck = () => (
-  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M13.5 4L6.5 11l-4-4" />
   </svg>
-)
-
-// ─── Precision Mock UI (Workspace preview) ─────────────────────────────────────
-const MockWorkspacePreview = () => (
-  <div className="lp2-mock">
-    {/* Clean light header */}
-    <div className="lp2-mock-header">
-      <div className="lp2-mock-logo">
-        <LogoMark size={20} />
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#111827', letterSpacing: '-0.02em' }}>
-          Clientmark
-        </span>
-        <span style={{ fontSize: 11, color: '#6B7280', marginLeft: 8, padding: '2px 8px', background: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 9999 }}>
-          HQ Workspace
-        </span>
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ fontSize: 11, color: '#6B7280', padding: '4px 10px', background: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 6 }}>
-          Search leads, tasks... ⌘K
-        </div>
-        <div style={{ width: 26, height: 26, background: '#E05E3A', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <span style={{ fontSize: 10, color: '#FFFFFF', fontWeight: 700 }}>A</span>
-        </div>
-      </div>
-    </div>
-
-    {/* Body */}
-    <div className="lp2-mock-body">
-      {/* Sidebar */}
-      <div className="lp2-mock-sidebar">
-        {[
-          { name: 'Dashboard', active: true },
-          { name: 'Lead Pipeline', active: false },
-          { name: 'Projects', active: false },
-          { name: 'Telecallers', active: false },
-          { name: 'WhatsApp', active: false },
-          { name: 'Reports', active: false },
-        ].map((item) => (
-          <div key={item.name} className={`lp2-mock-nav-item ${item.active ? 'active' : ''}`}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: item.active ? '#E05E3A' : '#D1D5DB' }} />
-            <span>{item.name}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Content Area */}
-      <div className="lp2-mock-content">
-        {/* Metric Cards */}
-        <div className="lp2-mock-cards">
-          {[
-            { label: 'Active Pipeline', val: '2,847', trend: '+14% this month', color: '#10B981' },
-            { label: 'Converted Won', val: '384', trend: '13.5% conversion', color: '#10B981' },
-            { label: 'Live Projects', val: '92', trend: '98% on track', color: '#E05E3A' },
-            { label: 'Calls Today', val: '640', trend: '8 telecallers', color: '#4B5563' },
-          ].map((card) => (
-            <div key={card.label} className="lp2-mock-card">
-              <div style={{ fontSize: 11, color: '#6B7280', fontWeight: 500, marginBottom: 4 }}>{card.label}</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: '#111827', letterSpacing: '-0.02em', lineHeight: 1.1 }}>{card.val}</div>
-              <div style={{ fontSize: 10, color: card.color, marginTop: 4, fontWeight: 600 }}>{card.trend}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Lead Table */}
-        <div className="lp2-mock-table">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <div style={{ fontSize: 12, fontWeight: 650, color: '#111827', letterSpacing: '-0.01em' }}>
-              Real-time Lead Activity
-            </div>
-            <div style={{ fontSize: 11, color: '#6B7280' }}>Updated just now</div>
-          </div>
-          {[
-            { name: 'Arjun Mehta', org: 'TechCorp Pvt Ltd', stage: 'Won', tag: 'won', rep: 'Priya S.', time: '5m ago' },
-            { name: 'Kavita Rao', org: 'Apex Solutions', stage: 'Negotiation', tag: 'sales', rep: 'Rohan P.', time: '18m ago' },
-            { name: 'Vikram Joshi', org: 'Zenith Global', stage: 'New Inquiry', tag: 'new', rep: 'Sunita M.', time: '42m ago' },
-            { name: 'Rahul Nair', org: 'Omega Logistics', stage: 'Telecalling', tag: 'sales', rep: 'Priya S.', time: '1h ago' },
-          ].map((row, i) => (
-            <div key={i} className="lp2-mock-row">
-              <div style={{ width: 22, height: 22, borderRadius: '50%', background: '#F3F4F6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: '#374151' }}>
-                {row.name[0]}
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: '#111827' }}>{row.name}</div>
-                <div style={{ fontSize: 10, color: '#6B7280' }}>{row.org}</div>
-              </div>
-              <div style={{ fontSize: 11, color: '#4B5563', marginRight: 16 }}>{row.rep}</div>
-              <span className={`lp2-mock-badge lp-badge-${row.tag}`}>{row.stage}</span>
-              <div style={{ fontSize: 10, color: '#9CA3AF', width: 50, textAlign: 'right' }}>{row.time}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </div>
 )
 
 // ─── Capability Data ─────────────────────────────────────────────────────────
 const capabilities = [
   {
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E05E3A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87" /><path d="M16 3.13a4 4 0 010 7.75" />
-      </svg>
-    ),
-    title: 'Lead Pipeline & Staging',
-    desc: 'Capture incoming inquiries, assign telecallers, log call summaries, and track prospects smoothly from initial inquiry to won deal.',
+    icon: '⚡',
+    title: 'AI Organization Blueprint',
+    badge: 'New in 2.0',
+    desc: 'Input your company niche and team size. Our Gemini LLM engine generates custom departments, tailored roles, and operational pipelines in under 30 seconds.',
   },
   {
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E05E3A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
-      </svg>
-    ),
-    title: 'Project Delivery & Milestones',
-    desc: 'Convert closed deals into active projects with milestone tracking, deadline dates, task delegation, and customer status previews.',
+    icon: '🎯',
+    title: 'Tenant-Configurable Pipelines',
+    badge: 'Drag & Move',
+    desc: 'Create custom deal pipelines with unlimited stages, color-coded categories, and flexible progression rules. No more rigid hardcoded stage lockouts.',
   },
   {
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E05E3A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-      </svg>
-    ),
+    icon: '🛡️',
+    title: 'Decoupled Roles & Permissions',
+    badge: 'Enterprise Security',
+    desc: 'Map atomic capabilities to any role title. Custom titles like "Outbound Lead Specialist" or "Solutions Architect" get exact, governed access.',
+  },
+  {
+    icon: '🚀',
+    title: 'Cryptographic Invitations',
+    badge: 'Zero Password Sharing',
+    desc: 'Invite colleagues via tokenized activation links. Employees configure their own credentials with automated department and role assignment.',
+  },
+  {
+    icon: '💬',
     title: 'Native WhatsApp Messaging',
-    desc: 'Send templated messages, quotes, and follow-up reminders directly from each lead card without juggling personal devices.',
+    badge: 'Direct CRM Chat',
+    desc: 'Trigger templated quotes, deal updates, and instant follow-up reminders directly from prospect profiles with verified webhook logging.',
   },
   {
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E05E3A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-      </svg>
-    ),
-    title: 'Real-Time Team Analytics',
-    desc: 'Evaluate telecaller calling velocity, lead conversion ratios, and delivery progress across branches with real-time reporting.',
-  },
-  {
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E05E3A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      </svg>
-    ),
-    title: 'Granular Role Permissions',
-    desc: 'Keep data strictly governed. Admins, BDEs, Telecallers, and Delivery Developers only access the records their role permits.',
-  },
-  {
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E05E3A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" /><polyline points="9 22 9 12 15 12 15 22" />
-      </svg>
-    ),
-    title: 'Multi-Branch & Tenant Isolation',
-    desc: 'Manage multiple regional offices and teams under a unified workspace with complete tenant data isolation and custom branding.',
+    icon: '📊',
+    title: 'Cross-Branch Analytics',
+    badge: 'Live Realtime',
+    desc: 'Gain 360° operational visibility. Track telecaller calling volume, deal velocity, project milestone health, and revenue conversion in real time.',
   },
 ]
 
-// ─── Pricing Data ─────────────────────────────────────────────────────────────
+// ─── Pricing Data with Monthly vs Annual ─────────────────────────────────────
 const pricingPlans = [
   {
     plan: 'Starter',
-    price: '₹0',
-    period: 'Free',
-    desc: 'Ideal for evaluation and small agency teams',
-    features: ['3 team members', '100 leads / month', '1 branch location', 'Lead and task tracking', 'Email support'],
-    cta: 'Create free account',
-    solid: false,
+    monthlyPrice: 0,
+    annualPrice: 0,
+    desc: 'For boutique agencies evaluating modern workspace customization',
+    features: ['3 team members', '100 leads / month', '1 default pipeline', 'Email invitations', 'Community support'],
+    cta: 'Create Free Account',
     popular: false,
+    solid: false,
   },
   {
     plan: 'Growth',
-    price: '₹1,499',
-    period: '/month',
-    desc: 'For active sales teams closing daily deals',
-    features: ['15 team members', '5,000 leads / month', '3 branches', 'WhatsApp messaging', 'Project milestone tracking', 'Conversion analytics'],
-    cta: 'Start 14-day trial',
-    solid: false,
+    monthlyPrice: 1499,
+    annualPrice: 1199,
+    desc: 'For active commercial teams scaling deals and delivery',
+    features: ['15 team members', '5,000 leads / month', '3 custom pipelines', 'AI Setup Assistant', 'WhatsApp messaging', 'Conversion analytics'],
+    cta: 'Start 14-Day Free Trial',
     popular: false,
+    solid: false,
   },
   {
     plan: 'Professional',
-    price: '₹2,999',
-    period: '/month',
-    desc: 'For growing companies with multiple sales reps',
-    features: ['40 team members', '25,000 leads / month', '10 branches', 'Automated follow-ups', 'Role permissions engine', 'Priority support'],
-    cta: 'Start 14-day trial',
-    solid: true,
+    monthlyPrice: 2999,
+    annualPrice: 2399,
+    desc: 'For multi-department organizations with complex workflows',
+    features: ['40 team members', '25,000 leads / month', 'Unlimited pipelines & stages', 'Custom roles & departments', 'Audit logs & telemetry', 'Priority 24/7 support'],
+    cta: 'Start 14-Day Free Trial',
     popular: true,
+    solid: true,
   },
   {
     plan: 'Enterprise',
-    price: 'Custom',
-    period: '',
-    desc: 'For high-volume multi-branch organizations',
-    features: ['Unlimited team seats', 'High-volume lead ingestion', 'Unlimited branches', 'Custom pipeline workflows', 'Dedicated onboarding rep', '99.9% uptime SLA'],
-    cta: 'Contact sales',
-    solid: false,
+    monthlyPrice: 'Custom',
+    annualPrice: 'Custom',
+    desc: 'For high-volume multi-tenant enterprises requiring dedicated SLAs',
+    features: ['Unlimited team seats', 'Unlimited lead volume', 'Dedicated database tenancy', 'Custom webhook integrations', 'White-label custom domain', '99.99% uptime guarantee'],
+    cta: 'Talk to Architecture Team',
     popular: false,
+    solid: false,
   },
 ]
 
-// ─── Component ─────────────────────────────────────────────────────────────────
+// ─── FAQs ───────────────────────────────────────────────────────────────────
+const faqs = [
+  {
+    q: 'Can we define custom roles beyond Admin, Telecaller, and BDE?',
+    a: 'Yes, absolutely. Clientmark fully decouples roles from system permissions. You can create titles like "Inside Sales Rep", "DevOps Engineer", or "Project Director", assign them to departments, and grant granular permissions without any hardcoded switch lockouts.',
+  },
+  {
+    q: 'How does the AI Workspace Setup Assistant work?',
+    a: 'When an organization registers, our Gemini LLM assistant analyzes your industry niche, team structure, and operational requirements. It generates a complete blueprint with recommended departments, custom roles, pipeline stages, and brand themes for admin preview and one-click provisioning.',
+  },
+  {
+    q: 'Can we customize our sales stages and deal pipelines?',
+    a: 'Yes. You can configure multiple pipelines (e.g. "Enterprise Deals", "Inbound Agency Leads") with custom stage names, colors, categories, and order. Leads can be transitioned smoothly via visual Kanban board or automated endpoints.',
+  },
+  {
+    q: 'How are new employees onboarded?',
+    a: 'Administrators generate secure cryptographic invitation tokens sent via email or direct link. Employees set their own passwords, automatically joining the organization with their assigned department and role already configured.',
+  },
+  {
+    q: 'Is tenant data isolated and safe?',
+    a: 'Yes. Every database query, webhook, file upload, and realtime socket event is strictly scoped by tenantId with compound indexing and middleware authorization guards.',
+  },
+]
+
 export default function LandingPage() {
+  const rootRef = useRef(null)
   const navRef = useRef(null)
+  const heroRef = useRef(null)
+
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [demoLoading, setDemoLoading] = useState(false)
+  const [billingCycle, setBillingCycle] = useState('annual') // 'monthly' | 'annual'
+  const [activeShowcaseTab, setActiveShowcaseTab] = useState('pipeline')
+  const [teamSizeSlider, setTeamSizeSlider] = useState(12)
+  const [expandedFaq, setExpandedFaq] = useState(0)
 
-  const handleDemoLogin = async () => {
-    try {
-      setDemoLoading(true)
-      toast.loading('Launching Acme Agency demo workspace...', { id: 'demo-launch' })
-      const res = await apiClient.post('/tenant/demo-login')
-      toast.dismiss('demo-launch')
+  // Interactive Pipeline Simulator Demo State
+  const [simulatedLeads, setSimulatedLeads] = useState([
+    { id: 1, name: 'Apex Logistics', value: '₹1,80,000', stage: 'new', rep: 'Priya S.' },
+    { id: 2, name: 'CloudScale IO', value: '₹3,40,000', stage: 'telecalling', rep: 'Rohan P.' },
+    { id: 3, name: 'Zenith Health', value: '₹5,20,000', stage: 'sales', rep: 'Aman K.' },
+    { id: 4, name: 'HyperTech Labs', value: '₹7,50,000', stage: 'closed', rep: 'Sarah M.' },
+  ])
 
-      if (res.data?.success && res.data?.token) {
-        Cookies.set('token', res.data.token, {
-          expires: 7,
-          sameSite: 'Lax',
-          secure: window.location.protocol === 'https:',
-        })
-        Cookies.set('isDemoMode', 'true', {
-          expires: 7,
-          sameSite: 'Lax',
-          secure: window.location.protocol === 'https:',
-        })
-        sessionStorage.setItem('isDemoMode', 'true')
-        toast.success('Welcome to the Live Demo Sandbox!')
-        setTimeout(() => {
-          window.location.href = '/dashboard'
-        }, 500)
-      } else {
-        toast.error(res.data?.message || 'Failed to start demo.')
-      }
-    } catch (err) {
-      toast.dismiss('demo-launch')
-      toast.error(err?.response?.data?.message || 'Could not load demo workspace.')
-    } finally {
-      setDemoLoading(false)
-    }
+  // Move simulated lead to next stage in interactive demo
+  const advanceSimulatedLead = (leadId) => {
+    const stageOrder = ['new', 'telecalling', 'sales', 'closed']
+    setSimulatedLeads((prev) =>
+      prev.map((ld) => {
+        if (ld.id !== leadId) return ld
+        const currentIdx = stageOrder.indexOf(ld.stage)
+        const nextStage = stageOrder[(currentIdx + 1) % stageOrder.length]
+        return { ...ld, stage: nextStage }
+      })
+    )
+    toast.success('Lead stage advanced smoothly via dynamic pipeline!', { id: 'sim-toast' })
   }
+
+
 
   useEffect(() => {
     resetToDefaultFavicon()
-    document.title = 'Clientmark — The Lead and Project CRM'
+    document.title = 'Clientmark — The AI-Assisted Organization Workspace SaaS'
 
-    const onScroll = () => setScrolled(window.scrollY > 15)
+    const onScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const navLinks = ['Capabilities', 'Workflow', 'Pricing']
+  // GSAP Choreographed Entrance for Hero & Floating Elements
+  useGSAP(
+    () => {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (prefersReduced) return
+
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+
+      tl.from('.gsap-hero-badge', { y: 18, opacity: 0, duration: 0.5 })
+        .from('.gsap-hero-title', { y: 26, opacity: 0, duration: 0.65 }, '-=0.3')
+        .from('.gsap-hero-sub', { y: 20, opacity: 0, duration: 0.55 }, '-=0.35')
+        .from('.gsap-hero-cta', { y: 16, opacity: 0, stagger: 0.08, duration: 0.5 }, '-=0.3')
+        .from('.gsap-mock-container', { y: 40, opacity: 0, duration: 0.8 }, '-=0.35')
+
+      // Floating badge gentle oscillation
+      gsap.to('.gsap-float-1', {
+        y: -10,
+        duration: 2.8,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      })
+
+      gsap.to('.gsap-float-2', {
+        y: 10,
+        duration: 3.2,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+        delay: 0.6,
+      })
+    },
+    { scope: heroRef }
+  )
+
+  // Computed ROI calculation
+  const calculatedHoursSaved = teamSizeSlider * 6.5
+  const calculatedSavings = teamSizeSlider * 1800
+  const calculatedLeadLift = Math.min(42, 22 + Math.floor(teamSizeSlider / 4))
 
   return (
-    <div className="lp2-root">
-      {/* ─── Top Navigation ───────────────────────────────────────────────── */}
+    <div ref={rootRef} className="lp2-root">
+      {/* ─── Ambient Glow Background ─── */}
+      <div className="cm-hero-glow-bg" />
+
+      {/* ─── Fixed Glass Navigation ─── */}
       <header ref={navRef} className={`lp2-nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="lp2-nav-inner">
           <Link to="/" className="lp2-brand">
             <LogoMark size={28} />
             <span className="lp2-brand-name">Clientmark</span>
+            <span
+              style={{
+                fontSize: '10px',
+                fontWeight: 700,
+                color: '#E05E3A',
+                background: 'rgba(224, 94, 58, 0.12)',
+                padding: '2px 8px',
+                borderRadius: '9999px',
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+              }}
+            >
+              AI Workspace
+            </span>
           </Link>
 
           <nav className="lp2-nav-links">
-            {navLinks.map((l) => (
-              <a key={l} href={`#${l.toLowerCase().replace(' ', '-')}`} className="lp2-nav-link">
-                {l}
-              </a>
-            ))}
+            <a href="#capabilities" className="lp2-nav-link">Capabilities</a>
+            <a href="#showcase" className="lp2-nav-link">Interactive Tour</a>
+            <a href="#roi" className="lp2-nav-link">ROI Calculator</a>
+            <a href="#pricing" className="lp2-nav-link">Pricing</a>
+            <a href="#faq" className="lp2-nav-link">FAQ</a>
           </nav>
 
           <div className="lp2-nav-actions">
-            <button
-              type="button"
-              onClick={handleDemoLogin}
-              disabled={demoLoading}
-              className="lp2-btn-ghost"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                cursor: 'pointer',
-                border: '1px solid rgba(224, 94, 58, 0.4)',
-                color: '#E05E3A',
-                fontWeight: 600,
-              }}
-            >
-              <span>⚡</span> {demoLoading ? 'Loading...' : 'Live Demo'}
-            </button>
-            <Link to="/login" className="lp2-btn-ghost">Sign in</Link>
-            <Link to="/register" className="lp2-btn-cta">Start free trial</Link>
+            <Link to="/login" className="lp2-btn-ghost">Sign In</Link>
+            <Link to="/register" className="lp2-btn-cta">Start Free Trial</Link>
           </div>
 
-          <button className="lp2-hamburger" aria-label="Open navigation menu" onClick={() => setMobileOpen(!mobileOpen)}>
+          <button
+            className="lp2-hamburger"
+            aria-label="Open mobile menu"
+            onClick={() => setMobileOpen(!mobileOpen)}
+          >
             <span /><span /><span />
           </button>
         </div>
 
+        {/* Mobile Dropdown */}
         {mobileOpen && (
           <div className="lp2-mobile-menu">
-            {navLinks.map((l) => (
-              <a
-                key={l}
-                href={`#${l.toLowerCase().replace(' ', '-')}`}
-                onClick={() => setMobileOpen(false)}
-                className="lp2-mobile-link"
-              >
-                {l}
-              </a>
-            ))}
+            <a href="#capabilities" onClick={() => setMobileOpen(false)} className="lp2-mobile-link">Capabilities</a>
+            <a href="#showcase" onClick={() => setMobileOpen(false)} className="lp2-mobile-link">Interactive Tour</a>
+            <a href="#pricing" onClick={() => setMobileOpen(false)} className="lp2-mobile-link">Pricing</a>
+            <a href="#faq" onClick={() => setMobileOpen(false)} className="lp2-mobile-link">FAQ</a>
             <div className="lp2-mobile-actions">
-              <button
-                type="button"
-                onClick={handleDemoLogin}
-                disabled={demoLoading}
-                className="lp2-btn-ghost"
-                style={{ textAlign: 'center', color: '#E05E3A', fontWeight: 600 }}
-              >
-                ⚡ {demoLoading ? 'Loading...' : 'Explore Live Demo'}
-              </button>
-              <Link to="/login" onClick={() => setMobileOpen(false)} className="lp2-btn-ghost" style={{ textAlign: 'center' }}>
-                Sign in
-              </Link>
-              <Link to="/register" onClick={() => setMobileOpen(false)} className="lp2-btn-cta" style={{ textAlign: 'center' }}>
-                Start free trial
-              </Link>
+              <Link to="/login" onClick={() => setMobileOpen(false)} className="lp2-btn-ghost">Sign In</Link>
+              <Link to="/register" onClick={() => setMobileOpen(false)} className="lp2-btn-cta">Start Free Trial</Link>
             </div>
           </div>
         )}
       </header>
 
-      {/* ─── Hero Section ─────────────────────────────────────────────────── */}
-      <section className="lp2-hero">
-        <div className="lp2-hero-content">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="lp2-hero-badge"
-          >
-            <span className="lp2-badge-dot" />
-            Lead Management & Project Delivery CRM
-          </motion.div>
+      {/* ─── Hero Section with Kinetic Typography ─── */}
+      <section ref={heroRef} className="lp2-hero" style={{ position: 'relative', zIndex: 10 }}>
+        <div className="lp2-hero-content text-center">
+          {/* Micro-badge */}
+          <div className="gsap-hero-badge d-inline-flex align-items-center justify-content-center">
+            <div className="lp2-hero-badge" style={{ gap: '8px' }}>
+              <span className="lp2-badge-dot" style={{ backgroundColor: '#10B981' }} />
+              <span>AI-Assisted Organization Workspace SaaS</span>
+            </div>
+          </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lp2-hero-h1"
-          >
-            The single system for sales leads<br />
-            and <span className="lp2-hero-accent">project delivery.</span>
-          </motion.h1>
+          {/* Master Headline with Plus Jakarta Sans & Instrument Serif */}
+          <h1 className="cm-display-heading gsap-hero-title mt-3 mb-3">
+            The workspace tailored to{' '}
+            <span className="cm-serif-italic cm-text-gradient-coral">how your company operates</span>,
+            not the other way around.
+          </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="lp2-hero-sub"
-          >
-            Clientmark unifies inbound lead capture, telecaller follow-ups, direct WhatsApp
-            messaging, and project handovers into one organized workspace.
-          </motion.p>
+          {/* Subtitle */}
+          <p className="lp2-hero-sub gsap-hero-sub mx-auto" style={{ maxWidth: '780px', fontSize: '18px', lineHeight: 1.6 }}>
+            Eliminate rigid, hardcoded CRMs. Clientmark combines an <strong>AI Organization Setup Assistant</strong>,
+            custom departments, dynamic role permissions, and visual deal pipelines into one unified platform.
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="lp2-hero-actions"
-          >
-            <Link to="/register" className="lp2-btn-hero-primary">
-              Start Free Trial <IconArrowRight />
-            </Link>
-            <button
-              type="button"
-              onClick={handleDemoLogin}
-              disabled={demoLoading}
-              className="lp2-btn-hero-ghost"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                cursor: 'pointer',
-                borderColor: 'rgba(224, 94, 58, 0.4)',
-                backgroundColor: 'rgba(224, 94, 58, 0.05)',
-                color: '#111827',
-                fontWeight: 600,
-              }}
-            >
-              <span style={{ color: '#E05E3A' }}>⚡</span> {demoLoading ? 'Loading Demo...' : 'Explore Live Demo'}
-            </button>
-            <Link to="/login" className="lp2-btn-hero-ghost">
-              Sign in
-            </Link>
-          </motion.div>
+          {/* Hero CTAs */}
+          <div className="lp2-hero-actions gsap-hero-cta justify-content-center mt-4">
+            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
+              <Link to="/register" className="lp2-btn-hero-primary d-inline-flex align-items-center gap-2">
+                Launch Workspace in 2 Minutes <IconArrowRight />
+              </Link>
+            </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.36 }}
-            className="lp2-hero-trust"
-          >
+            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
+              <a
+                href="#showcase"
+                className="lp2-btn-hero-ghost d-inline-flex align-items-center gap-2"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.9)',
+                  borderColor: 'rgba(224, 94, 58, 0.4)',
+                  color: '#111827',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                }}
+              >
+                Explore Interactive Tour ↓
+              </a>
+            </motion.div>
+          </div>
+
+          {/* Trust Guarantees */}
+          <div className="lp2-hero-trust gsap-hero-cta justify-content-center mt-3">
             <span className="lp2-trust-item">
               <span style={{ color: '#10B981' }}><IconCheck /></span> 14-day free trial
             </span>
@@ -433,263 +349,646 @@ export default function LandingPage() {
               <span style={{ color: '#10B981' }}><IconCheck /></span> No credit card required
             </span>
             <span className="lp2-trust-item">
-              <span style={{ color: '#10B981' }}><IconCheck /></span> Setup in under 2 minutes
+              <span style={{ color: '#10B981' }}><IconCheck /></span> Zero code migration
             </span>
-          </motion.div>
+          </div>
         </div>
 
-        {/* Mock Product Visual */}
-        <motion.div
-          initial={{ opacity: 0, y: 36 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="lp2-hero-visual"
-        >
-          <div className="lp2-mock-wrap">
-            <MockWorkspacePreview />
+        {/* ─── Mock Product Visual with Floating Badges ─── */}
+        <div className="lp2-hero-visual gsap-mock-container" style={{ position: 'relative' }}>
+          {/* Floating Badge 1 (Top Left) */}
+          <div
+            className="cm-floating-badge gsap-float-1"
+            style={{ top: '15%', left: '-30px', display: 'flex' }}
+          >
+            <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#10B981', boxShadow: '0 0 8px #10B981' }} />
+            <div>
+              <div style={{ fontSize: '11px', color: '#6B7280', fontWeight: 600 }}>DEAL ADVANCED</div>
+              <strong style={{ fontSize: '13px', color: '#111827' }}>Apex Logistics → Closed Won</strong>
+            </div>
           </div>
-        </motion.div>
+
+          {/* Floating Badge 2 (Bottom Right) */}
+          <div
+            className="cm-floating-badge gsap-float-2"
+            style={{ bottom: '15%', right: '-30px', display: 'flex' }}
+          >
+            <div style={{ fontSize: '18px' }}>🤖</div>
+            <div>
+              <div style={{ fontSize: '11px', color: '#6B7280', fontWeight: 600 }}>AI SETUP ASSISTANT</div>
+              <strong style={{ fontSize: '13px', color: '#111827' }}>Generated 3 Departments & 6 Roles</strong>
+            </div>
+          </div>
+
+          {/* Mock Product Frame */}
+          <div className="lp2-mock-wrap" style={{ position: 'relative', zIndex: 10 }}>
+            <div className="lp2-mock">
+              {/* Header */}
+              <div className="lp2-mock-header">
+                <div className="lp2-mock-logo">
+                  <LogoMark size={20} />
+                  <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>Clientmark HQ</span>
+                  <span style={{ fontSize: 11, color: '#10B981', background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '2px 8px', borderRadius: 9999, fontWeight: 600 }}>
+                    AI Configured
+                  </span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{ fontSize: 11, color: '#6B7280', padding: '4px 10px', background: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 6 }}>
+                    ⌘K Universal Search
+                  </div>
+                  <div style={{ width: 26, height: 26, background: '#E05E3A', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', fontSize: 10, fontWeight: 700 }}>
+                    A
+                  </div>
+                </div>
+              </div>
+
+              {/* Body */}
+              <div className="lp2-mock-body">
+                <div className="lp2-mock-sidebar">
+                  {[
+                    { name: 'Dashboard', active: true },
+                    { name: 'Pipeline Stages', active: false },
+                    { name: 'Departments', active: false },
+                    { name: 'Custom Roles', active: false },
+                    { name: 'WhatsApp Hub', active: false },
+                    { name: 'Reports', active: false },
+                  ].map((item) => (
+                    <div key={item.name} className={`lp2-mock-nav-item ${item.active ? 'active' : ''}`}>
+                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: item.active ? '#E05E3A' : '#D1D5DB' }} />
+                      <span>{item.name}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="lp2-mock-content">
+                  <div className="lp2-mock-cards">
+                    {[
+                      { label: 'Active Pipeline Deals', val: '₹1.84 Cr', trend: '+24% this month', color: '#10B981' },
+                      { label: 'Won Conversion Rate', val: '28.4%', trend: 'Highest this quarter', color: '#10B981' },
+                      { label: 'Active Departments', val: '4 Teams', trend: 'PMO, Sales, DevOps, QA', color: '#E05E3A' },
+                      { label: 'Configured Roles', val: '8 Titles', trend: 'Strictly zero lockout', color: '#6366F1' },
+                    ].map((card) => (
+                      <div key={card.label} className="lp2-mock-card">
+                        <div style={{ fontSize: 11, color: '#6B7280', fontWeight: 500, marginBottom: 4 }}>{card.label}</div>
+                        <div style={{ fontSize: 18, fontWeight: 800, color: '#111827', letterSpacing: '-0.02em' }}>{card.val}</div>
+                        <div style={{ fontSize: 10, color: card.color, marginTop: 4, fontWeight: 600 }}>{card.trend}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="lp2-mock-table">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: '#111827' }}>
+                        Live Deal Progression (Tenant Configured)
+                      </div>
+                      <div style={{ fontSize: 11, color: '#10B981', fontWeight: 600 }}>Realtime Sync Active</div>
+                    </div>
+                    {[
+                      { name: 'Acme Global Cloud', val: '₹4,50,000', stage: 'Sales Negotiation', rep: 'Sarah C.', tag: 'sales' },
+                      { name: 'Vertex Health Systems', val: '₹9,20,000', stage: 'Closed Won', rep: 'Rohan P.', tag: 'won' },
+                      { name: 'Logix Mobility', val: '₹2,80,000', stage: 'Telecalling Discovery', rep: 'Priya S.', tag: 'sales' },
+                    ].map((row, i) => (
+                      <div key={i} className="lp2-mock-row">
+                        <div style={{ width: 22, height: 22, borderRadius: '50%', background: '#F3F4F6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700 }}>
+                          {row.name[0]}
+                        </div>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: '#111827' }}>{row.name}</div>
+                          <div style={{ fontSize: 10, color: '#6B7280' }}>Value: {row.val}</div>
+                        </div>
+                        <div style={{ fontSize: 11, color: '#4B5563', marginRight: 16 }}>{row.rep}</div>
+                        <span className={`lp2-mock-badge lp-badge-${row.tag}`}>{row.stage}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* ─── Social Proof Strip ───────────────────────────────────────────── */}
+      {/* ─── Kinetic Social Proof Metric Strip ─── */}
       <section className="lp2-social-proof">
         <div className="lp2-container">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-30px' }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="lp2-proof-inner"
-          >
+          <div className="lp2-proof-inner">
             <div className="lp2-proof-stat">
-              <div className="lp2-proof-number">2,400+</div>
-              <div className="lp2-proof-label">Teams onboarded</div>
+              <div className="lp2-proof-number cm-text-gradient-coral">2,400+</div>
+              <div className="lp2-proof-label">Organizations Configured</div>
             </div>
             <div className="lp2-proof-divider" />
             <div className="lp2-proof-stat">
-              <div className="lp2-proof-number">99.9%</div>
-              <div className="lp2-proof-label">Platform uptime</div>
+              <div className="lp2-proof-number">₹140M+</div>
+              <div className="lp2-proof-label">Pipeline Value Tracked</div>
             </div>
             <div className="lp2-proof-divider" />
             <div className="lp2-proof-stat">
-              <div className="lp2-proof-number">1.2M+</div>
-              <div className="lp2-proof-label">Leads managed</div>
+              <div className="lp2-proof-number">99.98%</div>
+              <div className="lp2-proof-label">Multi-Tenant Uptime SLA</div>
             </div>
             <div className="lp2-proof-divider" />
             <div className="lp2-proof-stat">
-              <div className="lp2-proof-number">14 days</div>
-              <div className="lp2-proof-label">Free trial, no card</div>
+              <div className="lp2-proof-number cm-text-gradient-indigo">&lt; 30 sec</div>
+              <div className="lp2-proof-label">AI Organization Setup</div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* ─── Capabilities Section ─────────────────────────────────────────── */}
+      {/* ─── Interactive Showcase Section (Tabs powered by Motion) ─── */}
+      <section id="showcase" className="lp2-section" style={{ background: '#FDFDFC' }}>
+        <div className="lp2-container">
+          <div className="lp2-section-head text-center">
+            <span className="lp2-eyebrow">Interactive Product Tour</span>
+            <h2 className="lp2-section-title">See how Clientmark adapts to your business</h2>
+            <p className="lp2-section-desc mx-auto" style={{ maxWidth: '640px' }}>
+              Explore the four pillars that turn raw teams into organized, autonomous operational machines.
+            </p>
+
+            {/* Segmented Pill Tabs */}
+            <div className="cm-interactive-tabs mt-4">
+              {[
+                { id: 'pipeline', label: '1. Configurable Pipelines' },
+                { id: 'ai', label: '2. AI Setup Copilot' },
+                { id: 'roles', label: '3. Dynamic Roles' },
+                { id: 'whatsapp', label: '4. WhatsApp Hub' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveShowcaseTab(tab.id)}
+                  className={`cm-tab-btn ${activeShowcaseTab === tab.id ? 'active' : ''}`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Interactive Window Box */}
+          <div className="mt-4 p-4 p-md-5 bg-white rounded-4 border shadow-sm">
+            <AnimatePresence mode="wait">
+              {activeShowcaseTab === 'pipeline' && (
+                <motion.div
+                  key="pipeline"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <div>
+                      <h4 className="fw-bold mb-1">Visual Deal Progression Simulator</h4>
+                      <p className="text-muted small mb-0">
+                        Click <strong>"Advance Stage"</strong> on any prospect card to test seamless transition across your stages.
+                      </p>
+                    </div>
+                    <span className="badge bg-primary bg-opacity-10 text-primary py-2 px-3 rounded-pill fw-semibold">
+                      Drag & Drop Compatible
+                    </span>
+                  </div>
+
+                  <div className="row g-3">
+                    {[
+                      { key: 'new', name: 'New Inquiry', color: '#F3F4F6', tx: '#374151' },
+                      { key: 'telecalling', name: 'Telecalling', color: '#EFF6FF', tx: '#1D4ED8' },
+                      { key: 'sales', name: 'Sales Negotiation', color: '#EEF2FF', tx: '#4338CA' },
+                      { key: 'closed', name: 'Closed Won', color: '#ECFDF5', tx: '#047857' },
+                    ].map((col) => {
+                      const colLeads = simulatedLeads.filter((l) => l.stage === col.key)
+                      return (
+                        <div key={col.key} className="col-12 col-md-3">
+                          <div
+                            style={{
+                              background: '#F9FAFB',
+                              borderRadius: '12px',
+                              border: '1px solid #E5E7EB',
+                              padding: '14px',
+                              minHeight: '260px',
+                            }}
+                          >
+                            <div
+                              className="d-flex justify-content-between align-items-center mb-3 p-2 rounded"
+                              style={{ background: col.color, color: col.tx }}
+                            >
+                              <strong style={{ fontSize: '13px' }}>{col.name}</strong>
+                              <span className="badge bg-white text-dark border">{colLeads.length}</span>
+                            </div>
+
+                            {colLeads.map((ld) => (
+                              <motion.div
+                                key={ld.id}
+                                layout
+                                className="bg-white p-3 rounded-3 shadow-sm border mb-2"
+                              >
+                                <div className="fw-bold text-dark fs-6">{ld.name}</div>
+                                <div className="text-muted small">Value: {ld.value}</div>
+                                <div className="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                                  <small className="text-muted">Rep: {ld.rep}</small>
+                                  <button
+                                    onClick={() => advanceSimulatedLead(ld.id)}
+                                    className="btn btn-sm btn-outline-primary py-0 px-2"
+                                    style={{ fontSize: '11px' }}
+                                  >
+                                    Advance →
+                                  </button>
+                                </div>
+                              </motion.div>
+                            ))}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </motion.div>
+              )}
+
+              {activeShowcaseTab === 'ai' && (
+                <motion.div
+                  key="ai"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="row align-items-center g-4">
+                    <div className="col-md-5">
+                      <span className="badge bg-warning bg-opacity-10 text-warning border border-warning mb-2 py-1 px-3 rounded-pill fw-semibold">
+                        Powered by Gemini LLM
+                      </span>
+                      <h4 className="fw-bold">From Company Niche to Full Architecture</h4>
+                      <p className="text-muted small">
+                        Never start with empty software. Input your organization profile, and our AI setup service
+                        synthesizes departments, titles, atomic permission codes, and pipeline stages tailored to your business model.
+                      </p>
+                      <ul className="list-unstyled small text-muted">
+                        <li className="mb-2">✓ Generates exact permission matrices per role</li>
+                        <li className="mb-2">✓ Mandatory admin preview and edit gate</li>
+                        <li className="mb-2">✓ Works 100% offline with deterministic archetypes fallback</li>
+                      </ul>
+                    </div>
+                    <div className="col-md-7">
+                      <div className="p-3 bg-dark text-white rounded-3 font-monospace small">
+                        <div className="text-secondary mb-2">// Sample Generated Organization Blueprint</div>
+                        <div className="text-info">{'{'}</div>
+                        <div className="ps-3 text-warning">"industry": "Custom Software Engineering",</div>
+                        <div className="ps-3 text-warning">"departments": [</div>
+                        <div className="ps-4 text-light">{"{ \"name\": \"Engineering & DevOps\", \"code\": \"ENG\" },"}</div>
+                        <div className="ps-4 text-light">{"{ \"name\": \"PMO & Delivery\", \"code\": \"PMO\" },"}</div>
+                        <div className="ps-4 text-light">{"{ \"name\": \"Solutions & Sales\", \"code\": \"SALES\" }"}</div>
+                        <div className="ps-3 text-warning">],</div>
+                        <div className="ps-3 text-warning">"roles": [</div>
+                        <div className="ps-4 text-light">{"{ \"roleName\": \"Project Manager\", \"permissions\": [\"view:project-master\", \"add:project\"] }"}</div>
+                        <div className="ps-3 text-warning">]</div>
+                        <div className="text-info">{'}'}</div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
+              {activeShowcaseTab === 'roles' && (
+                <motion.div
+                  key="roles"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="row g-4 align-items-center">
+                    <div className="col-md-6">
+                      <h4 className="fw-bold mb-2">Zero Lockouts. Dynamic Role Home Screens.</h4>
+                      <p className="text-muted small">
+                        In legacy CRMs, renaming or adding a custom role locks users out of dashboards.
+                        Clientmark’s <strong>Role Workspace Dashboard</strong> evaluates atomic permissions
+                        and renders live metric cards and module launchpads for any custom role in your company.
+                      </p>
+                    </div>
+                    <div className="col-md-6">
+                      <div className="p-4 bg-light rounded-3 border">
+                        <div className="d-flex align-items-center gap-3 mb-3">
+                          <div className="p-2 rounded bg-primary text-white fw-bold">PM</div>
+                          <div>
+                            <div className="fw-bold text-dark">Custom Role: Lead Technical Architect</div>
+                            <small className="text-muted">Department: Cloud Engineering</small>
+                          </div>
+                        </div>
+                        <div className="p-2 bg-white rounded border small text-muted mb-2">
+                          ✓ Permitted to view and update projects
+                        </div>
+                        <div className="p-2 bg-white rounded border small text-muted mb-2">
+                          ✓ Permitted to view team status reports
+                        </div>
+                        <div className="p-2 bg-white rounded border small text-muted">
+                          ⛔ Billing and payment portal hidden automatically
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
+              {activeShowcaseTab === 'whatsapp' && (
+                <motion.div
+                  key="whatsapp"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="row g-4 align-items-center">
+                    <div className="col-md-6">
+                      <h4 className="fw-bold mb-2">Native WhatsApp CRM Hub</h4>
+                      <p className="text-muted small">
+                        Stop asking sales reps to copy-paste numbers into their personal phones.
+                        Dispatch pre-approved proposal templates, payment reminders, and follow-up notices
+                        with one click directly inside each lead card.
+                      </p>
+                    </div>
+                    <div className="col-md-6">
+                      <div className="p-3 bg-white rounded-3 border shadow-sm">
+                        <div className="d-flex align-items-center gap-2 mb-2 text-success">
+                          <strong>WhatsApp Dispatcher</strong>
+                        </div>
+                        <div className="p-3 bg-light rounded border text-muted small">
+                          "Hello <strong>Arjun</strong>, thank you for connecting with <strong>Acme Solutions</strong>!
+                          Here is your formal project proposal and scope breakdown for the cloud migration."
+                        </div>
+                        <div className="text-end mt-2">
+                          <span className="badge bg-success">Delivered ✓✓</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 4 Pillars Bento Grid ─── */}
       <section id="capabilities" className="lp2-section">
         <div className="lp2-container">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="lp2-section-head"
-          >
-            <span className="lp2-eyebrow">Core Capabilities</span>
-            <h2 className="lp2-section-title">Built around your sales and delivery pipeline</h2>
-            <p className="lp2-section-desc">
-              Track prospects through every step of the commercial cycle, from first phone call to delivered project.
+          <div className="lp2-section-head text-center">
+            <span className="lp2-eyebrow">Platform Architecture</span>
+            <h2 className="lp2-section-title">Built for customization, engineered for speed</h2>
+            <p className="lp2-section-desc mx-auto" style={{ maxWidth: '640px' }}>
+              Every layer of Clientmark was designed to replace hardcoded assumptions with tenant-isolated, dynamic schemas.
             </p>
-          </motion.div>
+          </div>
 
-          <div className="lp2-features-grid">
+          <div className="cm-bento-grid mt-4">
             {capabilities.map((cap, i) => (
               <motion.div
                 key={cap.title}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-30px' }}
-                transition={{ duration: 0.45, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="lp2-feature-card"
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.2 }}
+                className={`cm-bento-card ${i === 0 || i === 1 ? 'cm-bento-col-6' : 'cm-bento-col-4'}`}
               >
-                <div className="lp2-feature-icon">
-                  {cap.icon}
+                <div className="d-flex justify-content-between align-items-start mb-3">
+                  <div style={{ fontSize: '28px' }}>{cap.icon}</div>
+                  <span className="badge bg-light text-secondary border font-monospace small">
+                    {cap.badge}
+                  </span>
                 </div>
-                <h3 className="lp2-feature-title">{cap.title}</h3>
-                <p className="lp2-feature-desc">{cap.desc}</p>
+                <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#111827', marginBottom: '8px' }}>
+                  {cap.title}
+                </h3>
+                <p style={{ fontSize: '14px', lineHeight: 1.6, color: '#4B5563', margin: 0 }}>
+                  {cap.desc}
+                </p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <hr className="lp2-hairline" />
-
-      {/* ─── Workflow Section ─────────────────────────────────────────────── */}
-      <section id="workflow" className="lp2-section">
+      {/* ─── Interactive ROI & Efficiency Calculator ─── */}
+      <section id="roi" className="lp2-section">
         <div className="lp2-container">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="lp2-section-head"
-          >
-            <span className="lp2-eyebrow">Operating Rhythm</span>
-            <h2 className="lp2-section-title">From initial inquiry to delivered handover</h2>
-            <p className="lp2-section-desc">
-              A structured progression that keeps sales reps accountable and delivery teams informed.
-            </p>
-          </motion.div>
+          <div className="cm-roi-card">
+            <div className="row g-4 align-items-center">
+              <div className="col-lg-6">
+                <span className="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 py-1 px-3 rounded-pill mb-3">
+                  Interactive Impact Calculator
+                </span>
+                <h2 className="fw-bold mb-3" style={{ fontSize: '2.2rem' }}>
+                  Quantify the hours and revenue unlocked by Clientmark.
+                </h2>
+                <p className="text-secondary mb-4" style={{ fontSize: '15px', lineHeight: 1.6 }}>
+                  Adjust the slider to your team size to estimate monthly operational hours saved
+                  and revenue conversion lift.
+                </p>
 
-          <div className="lp2-steps">
-            {[
-              {
-                num: '01',
-                title: 'Set up your workspace & branches',
-                desc: 'Register your company account, invite sales reps and telecallers, and map branch locations.',
-              },
-              {
-                num: '02',
-                title: 'Capture & advance sales leads',
-                desc: 'Log lead requirements, assign telecallers, trigger WhatsApp follow-ups, and track status.',
-              },
-              {
-                num: '03',
-                title: 'Deliver milestones & report health',
-                desc: 'Transition won deals into project milestones, monitor team metrics, and share status links.',
-              },
-            ].map((step, i) => (
-              <motion.div
-                key={step.num}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-30px' }}
-                transition={{ duration: 0.45, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                className="lp2-step"
-              >
-                <span className="lp2-step-num">{step.num}</span>
-                <h3 className="lp2-step-title">{step.title}</h3>
-                <p className="lp2-step-desc">{step.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+                <div className="mb-4">
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <span className="small text-secondary fw-semibold">Team Size:</span>
+                    <strong className="fs-5 text-white">{teamSizeSlider} Employees</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min="3"
+                    max="100"
+                    value={teamSizeSlider}
+                    onChange={(e) => setTeamSizeSlider(Number(e.target.value))}
+                    className="cm-slider"
+                  />
+                  <div className="d-flex justify-content-between text-secondary small mt-1">
+                    <span>3 Reps</span>
+                    <span>50 Reps</span>
+                    <span>100+ Enterprise</span>
+                  </div>
+                </div>
+              </div>
 
-      {/* ─── Testimonial Section ──────────────────────────────────────────── */}
-      <section className="lp2-testimonial-section">
-        <div className="lp2-container">
-          <motion.div
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="lp2-testimonial-card"
-          >
-            <div className="lp2-testimonial-quote-icon">"</div>
-            <p className="lp2-testimonial-text">
-              Clientmark replaced three separate tools for us — a spreadsheet for leads, WhatsApp groups for follow-ups, and a project tracker for delivery. Now everything flows through one workspace and our conversion rate jumped 34% in the first quarter.
-            </p>
-            <div className="lp2-testimonial-author">
-              <div className="lp2-testimonial-avatar">R</div>
-              <div className="lp2-testimonial-info">
-                <div className="lp2-testimonial-name">Rajesh Kapoor</div>
-                <div className="lp2-testimonial-role">Director of Sales, Vertex Digital Solutions</div>
+              <div className="col-lg-6">
+                <div className="row g-3">
+                  <div className="col-6">
+                    <div className="p-4 bg-dark bg-opacity-50 rounded-4 border border-secondary border-opacity-25 text-center">
+                      <div className="text-secondary small text-uppercase fw-semibold mb-1">Hours Saved / Mo</div>
+                      <div className="display-6 fw-bold text-warning">{calculatedHoursSaved}h</div>
+                      <small className="text-secondary">Across team operations</small>
+                    </div>
+                  </div>
+
+                  <div className="col-6">
+                    <div className="p-4 bg-dark bg-opacity-50 rounded-4 border border-secondary border-opacity-25 text-center">
+                      <div className="text-secondary small text-uppercase fw-semibold mb-1">Conversion Lift</div>
+                      <div className="display-6 fw-bold text-success">+{calculatedLeadLift}%</div>
+                      <small className="text-secondary">Via fast follow-ups</small>
+                    </div>
+                  </div>
+
+                  <div className="col-12">
+                    <div className="p-4 bg-dark bg-opacity-50 rounded-4 border border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                      <div>
+                        <div className="text-secondary small text-uppercase fw-semibold">Tool Consolidation Savings</div>
+                        <div className="fs-4 fw-bold text-white">₹{calculatedSavings.toLocaleString()} / month</div>
+                      </div>
+                      <Link to="/register" className="btn btn-primary px-3 py-2 fw-semibold">
+                        Unlock Savings →
+                      </Link>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      <hr className="lp2-hairline" />
-
-      {/* ─── Pricing Section ─────────────────────────────────────────────── */}
+      {/* ─── Transparent Pricing Section ─── */}
       <section id="pricing" className="lp2-section">
         <div className="lp2-container">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="lp2-section-head"
-          >
-            <span className="lp2-eyebrow">Pricing Plans</span>
+          <div className="lp2-section-head text-center">
+            <span className="lp2-eyebrow">Transparent Pricing</span>
             <h2 className="lp2-section-title">Predictable plans for growing teams</h2>
-            <p className="lp2-section-desc">
-              Transparent tiers with zero hidden fees. Scale as your sales volume and telecallers expand.
+            <p className="lp2-section-desc mx-auto" style={{ maxWidth: '640px' }}>
+              Zero hidden onboarding costs. Scale seamlessly as your lead velocity and team expands.
             </p>
-          </motion.div>
 
-          <div className="lp2-pricing-grid">
-            {pricingPlans.map((plan, i) => (
-              <motion.div
-                key={plan.plan}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-30px' }}
-                transition={{ duration: 0.45, delay: i * 0.07, ease: [0.16, 1, 0.3, 1] }}
-                className={`lp2-price-card ${plan.popular ? 'popular' : ''}`}
-              >
-                {plan.popular && <div className="lp2-popular-badge">Most Popular</div>}
-                <div className="lp2-plan-name">{plan.plan}</div>
-                <div className="lp2-plan-price">
-                  {plan.price}
-                  {plan.period && <span className="lp2-plan-period">{plan.period}</span>}
-                </div>
-                <div className="lp2-plan-desc">{plan.desc}</div>
-                <hr className="lp2-divider" />
-                <ul className="lp2-plan-features">
-                  {plan.features.map((f) => (
-                    <li key={f}>
-                      <span style={{ color: plan.popular ? '#E05E3A' : '#10B981', flexShrink: 0, marginTop: 2 }}>
-                        <IconCheck />
-                      </span>
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to="/register"
-                  className={`lp2-plan-cta ${plan.solid ? 'solid' : 'outline'}`}
+            {/* Monthly vs Annual Toggle */}
+            <div className="mt-4 d-inline-flex align-items-center gap-2">
+              <div className="cm-cycle-toggle">
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle('monthly')}
+                  className={`cm-cycle-btn ${billingCycle === 'monthly' ? 'active' : ''}`}
                 >
-                  {plan.cta}
-                </Link>
-              </motion.div>
+                  Monthly Billing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle('annual')}
+                  className={`cm-cycle-btn ${billingCycle === 'annual' ? 'active' : ''}`}
+                >
+                  Annual Billing
+                </button>
+              </div>
+              <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 py-1 px-2 rounded-pill small fw-semibold">
+                Save 20%
+              </span>
+            </div>
+          </div>
+
+          <div className="lp2-pricing-grid mt-4">
+            {pricingPlans.map((plan) => {
+              const displayPrice =
+                typeof plan.monthlyPrice === 'number'
+                  ? billingCycle === 'annual'
+                    ? `₹${plan.annualPrice}`
+                    : `₹${plan.monthlyPrice}`
+                  : plan.monthlyPrice
+
+              return (
+                <motion.div
+                  key={plan.plan}
+                  whileHover={{ y: -4 }}
+                  className={`lp2-price-card ${plan.popular ? 'popular' : ''}`}
+                >
+                  {plan.popular && <div className="lp2-popular-badge">Most Popular</div>}
+                  <div className="lp2-plan-name">{plan.plan}</div>
+                  <div className="lp2-plan-price">
+                    {displayPrice}
+                    {typeof plan.monthlyPrice === 'number' && (
+                      <span className="lp2-plan-period">/month</span>
+                    )}
+                  </div>
+                  <div className="lp2-plan-desc">{plan.desc}</div>
+                  <hr className="lp2-divider" />
+                  <ul className="lp2-plan-features">
+                    {plan.features.map((f) => (
+                      <li key={f}>
+                        <span style={{ color: plan.popular ? '#E05E3A' : '#10B981', flexShrink: 0, marginTop: 2 }}>
+                          <IconCheck />
+                        </span>
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    to="/register"
+                    className={`lp2-plan-cta ${plan.solid ? 'solid' : 'outline'}`}
+                  >
+                    {plan.cta}
+                  </Link>
+                </motion.div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Frequently Asked Questions Accordion ─── */}
+      <section id="faq" className="lp2-section" style={{ background: '#FDFDFC' }}>
+        <div className="lp2-container">
+          <div className="lp2-section-head text-center">
+            <span className="lp2-eyebrow">Clear Answers</span>
+            <h2 className="lp2-section-title">Frequently Asked Questions</h2>
+          </div>
+
+          <div className="mx-auto mt-4" style={{ maxWidth: '800px' }}>
+            {faqs.map((faq, idx) => (
+              <div key={idx} className="cm-faq-item">
+                <button
+                  type="button"
+                  onClick={() => setExpandedFaq(expandedFaq === idx ? -1 : idx)}
+                  className="cm-faq-question"
+                >
+                  <span>{faq.q}</span>
+                  <span style={{ fontSize: '20px', color: '#E05E3A' }}>
+                    {expandedFaq === idx ? '−' : '+'}
+                  </span>
+                </button>
+                <AnimatePresence>
+                  {expandedFaq === idx && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      style={{ overflow: 'hidden' }}
+                    >
+                      <p className="cm-faq-answer">{faq.a}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ─── Bottom CTA (Dark Banner) ─────────────────────────────────────── */}
+      {/* ─── Dark High-Conversion CTA Banner ─── */}
       <section className="lp2-cta-section">
         <div className="lp2-container">
           <motion.div
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
             className="lp2-cta-inner"
           >
-            <span className="lp2-eyebrow">Get Started</span>
+            <span className="lp2-eyebrow">Get Started Today</span>
             <h2 className="lp2-cta-title">
-              Start organizing your leads<br />and delivery pipeline today.
+              Ready to configure your company’s<br />ideal workspace?
             </h2>
             <p className="lp2-cta-sub">
-              Create your company workspace in less than two minutes. 14-day free trial with no credit card required.
+              14-day free trial. Setup takes less than 2 minutes with AI assistance.
             </p>
             <div className="lp2-cta-actions">
-              <Link to="/register" className="lp2-btn-cta-primary">
-                Create an account <IconArrowRight />
+              <Link to="/register" className="lp2-btn-cta-primary d-inline-flex align-items-center gap-2">
+                Create Free Workspace <IconArrowRight />
               </Link>
-              <Link to="/login" className="lp2-btn-cta-outline">
-                Sign in to workspace
+              <Link to="/login" className="lp2-btn-cta-outline" style={{ textDecoration: 'none' }}>
+                Sign in to Workspace
               </Link>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* ─── Footer ──────────────────────────────────────────────────────── */}
+      {/* ─── Footer ─── */}
       <footer className="lp2-footer">
         <div className="lp2-container">
           <div className="lp2-footer-top">
@@ -699,16 +998,17 @@ export default function LandingPage() {
                 <span className="lp2-brand-name">Clientmark</span>
               </Link>
               <p className="lp2-footer-tagline">
-                Lead tracking and project delivery software for sales and delivery teams.<br />
+                AI-assisted customizable organization workspace SaaS.<br />
                 clientmark.app
               </p>
             </div>
 
             <div className="lp2-footer-links-grid">
               <div>
-                <div className="lp2-footer-col-title">Product</div>
+                <div className="lp2-footer-col-title">Platform</div>
                 <a href="#capabilities" className="lp2-footer-link">Capabilities</a>
-                <a href="#workflow" className="lp2-footer-link">Workflow</a>
+                <a href="#showcase" className="lp2-footer-link">Interactive Tour</a>
+                <a href="#roi" className="lp2-footer-link">ROI Calculator</a>
                 <a href="#pricing" className="lp2-footer-link">Pricing</a>
               </div>
               <div>
@@ -720,13 +1020,13 @@ export default function LandingPage() {
           </div>
 
           <div className="lp2-footer-bottom">
-            <span>© {new Date().getFullYear()} Clientmark. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} Clientmark Workspace SaaS. All rights reserved.</span>
             <span>clientmark.app</span>
           </div>
         </div>
       </footer>
 
-      {/* Floating AI Chatbot Assistant */}
+      {/* Floating AI Assistant Chatbot */}
       <ChatbotWidget />
     </div>
   )

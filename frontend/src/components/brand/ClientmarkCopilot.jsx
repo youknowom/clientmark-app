@@ -23,7 +23,7 @@ export const ClientmarkCopilot = () => {
       } else if (lower.includes('whatsapp')) {
         reply = 'With our native WhatsApp integration, you can dispatch quotes and updates directly from any lead card without manual typing.'
       } else if (lower.includes('demo') || lower.includes('try')) {
-        reply = 'You can click "Live Sandbox" at the top of the page right now to test the fully functional interactive environment!'
+        reply = 'You can explore our interactive tour right on the page or sign up for a free 14-day trial!'
       }
       setMessages((prev) => [...prev, { sender: 'bot', text: reply }])
     }, 600)

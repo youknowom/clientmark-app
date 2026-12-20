@@ -45,21 +45,6 @@ export const LandingNavbar = ({ scrolled, onDemoClick, demoLoading }) => {
 
           {/* Right Action: Pill Button with Arrow Up-Right Disc */}
           <div className="cm-flex cm-items-center cm-gap-3" style={{ zIndex: 20 }}>
-            {/* Quick Demo Sandbox Trigger */}
-            <button
-              type="button"
-              onClick={onDemoClick}
-              disabled={demoLoading}
-              className="cm-btn-white d-none d-sm-inline-flex"
-              style={{
-                height: '40px',
-                fontSize: '13px',
-                gap: '6px',
-              }}
-            >
-              <Sparkles size={14} color="#E05E3A" />
-              <span>{demoLoading ? 'Launching...' : 'Live Sandbox'}</span>
-            </button>
 
             {/* Book a Call / Sign In Action Button */}
             <Link to="/login" style={{ textDecoration: 'none' }} className="d-none d-md-inline-flex">
@@ -134,19 +119,6 @@ export const LandingNavbar = ({ scrolled, onDemoClick, demoLoading }) => {
           </nav>
 
           <div style={{ marginTop: '36px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false)
-                onDemoClick()
-              }}
-              disabled={demoLoading}
-              className="cm-btn-white"
-              style={{ width: '100%', height: '48px', fontSize: '15px' }}
-            >
-              <Sparkles size={16} color="#E05E3A" style={{ marginRight: '8px' }} />
-              {demoLoading ? 'Launching...' : 'Try Instant Sandbox'}
-            </button>
 
             <Link
               to="/login"

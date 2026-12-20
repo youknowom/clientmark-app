@@ -5,14 +5,12 @@ import {
   registerTenant,
   getMyTenant,
   updateTenant,
-  getDemoSession,
 } from "../controllers/tenantController.js";
 
 const tenantRouter = express.Router();
 
-// Public — registration & 1-click sandbox demo
+// Public — registration
 tenantRouter.post("/register", registerTenant);
-tenantRouter.post("/demo-login", getDemoSession);
 
 // ── Protected Routes (Strictly Tenant Isolated) ──
 tenantRouter.use(authUser, tenantMiddleware);

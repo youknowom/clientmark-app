@@ -42,6 +42,15 @@ const WorkspacePreferencesSchema = new mongoose.Schema(
       type: String,
       default: "#E05E3A",
     },
+    setupMode: {
+      type: String,
+      enum: ["ai_assisted", "manual", "skipped"],
+      default: "ai_assisted",
+    },
+    appliedBlueprint: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
     completedAt: {
       type: Date,
     },

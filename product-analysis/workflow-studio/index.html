@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clientmark — Interactive Workflow Studio</title>
+  <style>
+    :root {
+      --bg-root: #08090D;
+      --bg-panel: #0E1118;
+      --bg-card: #131823;
+      --bg-card-hover: #181F2D;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F3F5F8;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --grid-dot: rgba(255, 255, 255, 0.10);
+      --accent: #FF5734;
+      --accent-soft: rgba(255, 87, 52, 0.14);
+      --edge-stroke: #4B5563;
+      --edge-active: #FF5734;
+      --edge-label-bg: #151A26;
+      --shadow-node: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.45);
+      --proposed-bg: rgba(16, 185, 129, 0.09);
+      --proposed-border: rgba(16, 185, 129, 0.35);
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-root: #F4F5F7;
+      --bg-panel: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F8FAFC;
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #64748B;
+      --grid-dot: rgba(15, 23, 42, 0.14);
+      --edge-stroke: #94A3B8;
+      --edge-label-bg: #FFFFFF;
+      --shadow-node: 0 6px 20px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-float: 0 14px 34px rgba(15, 23, 42, 0.14);
+      --proposed-bg: rgba(16, 185, 129, 0.08);
+      --proposed-border: rgba(16, 185, 129, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      background: var(--bg-root);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout Shell */
+    .app {
+      display: grid;
+      grid-template-rows: 52px 1fr;
+      grid-template-columns: 276px 1fr 312px;
+      height: 100vh;
+      width: 100vw;
+      transition: grid-template-columns 0.18s ease;
+    }
+    .app.hide-left { grid-template-columns: 0px 1fr 312px; }
+    .app.hide-right { grid-template-columns: 276px 1fr 0px; }
+    .app.hide-left.hide-right { grid-template-columns: 0px 1fr 0px; }
+
+    /* Top Bar */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 12px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 26px; height: 26px; border-radius: 7px;
+      background: linear-gradient(135deg, #FF5734 0%, #FF7A59 100%);
+      display: grid; place-items: center;
+      color: #fff; font-weight: 800; font-size: 13px;
+      box-shadow: 0 0 18px rgba(255, 87, 52, 0.35);
+    }
+    .brand span.sub {
+      color: var(--text-muted); font-weight: 500; font-size: 12px;
+      padding-left: 8px; border-left: 1px solid var(--border);
+    }
+    .toolbar-group {
+      display: flex; align-items: center; gap: 5px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 30px; padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 12px; font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.primary {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.active {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+    }
+    .btn.danger:hover {
+      background: rgba(244, 63, 94, 0.14); border-color: #F43F5E; color: #F43F5E;
+    }
+    .btn.icon-only { width: 30px; padding: 0; }
+    .divider { width: 1px; height: 20px; background: var(--border); margin: 0 3px; }
+    .save-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding: 3px 7px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .save-dot { width: 6px; height: 6px; border-radius: 50%; background: #10B981; }
+
+    /* Dropdown Menu */
+    .menu-wrap { position: relative; }
+    .dropdown {
+      position: absolute; right: 0; top: 36px; min-width: 210px;
+      background: var(--bg-panel); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 5px;
+      box-shadow: var(--shadow-float);
+      display: none; z-index: 100;
+    }
+    .dropdown.open { display: block; }
+    .dropdown button {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 9px; border: none; border-radius: 6px;
+      background: transparent; color: var(--text); font-size: 12px;
+      cursor: pointer; text-align: left;
+    }
+    .dropdown button:hover { background: var(--bg-card-hover); }
+    .dropdown button small { color: var(--text-dim); font-family: var(--font-mono); font-size: 10px; }
+    .dropdown hr { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+    /* Sidebars */
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .sidebar.right { border-right: none; border-left: 1px solid var(--border); }
+    .sidebar-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .sidebar-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-muted);
+    }
+    .search-box {
+      margin: 8px 10px 4px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%; height: 30px; padding: 0 9px 0 28px;
+      border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text); font-size: 12px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box svg {
+      position: absolute; left: 8px; top: 8px; width: 14px; height: 14px; color: var(--text-dim);
+    }
+    .sidebar-scroll {
+      flex: 1; overflow-y: auto; padding: 6px 8px 18px;
+    }
+    .cat-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-dim);
+      padding: 12px 6px 5px;
+    }
+    .wf-item {
+      width: 100%; display: flex; align-items: flex-start; gap: 8px;
+      padding: 8px 9px; margin-bottom: 2px;
+      border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--text);
+      text-align: left; cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .wf-item:hover { background: var(--bg-card-hover); }
+    .wf-item.active {
+      background: var(--accent-soft);
+      border-color: rgba(255, 87, 52, 0.35);
+    }
+    .wf-item.proposed.active {
+      background: var(--proposed-bg);
+      border-color: var(--proposed-border);
+    }
+    .wf-code {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      padding: 2px 5px; border-radius: 5px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-muted); margin-top: 1px;
+    }
+    .wf-item.proposed .wf-code {
+      color: #10B981; border-color: rgba(16, 185, 129, 0.35);
+    }
+    .wf-meta { flex: 1; min-width: 0; }
+    .wf-name {
+      font-size: 12px; font-weight: 600; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .wf-counts {
+      font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); margin-top: 2px;
+    }
+
+    /* Main Canvas */
+    .canvas-stage {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-root);
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+      user-select: none;
+      cursor: grab;
+    }
+    .canvas-stage.panning { cursor: grabbing; }
+    .canvas-stage.connecting { cursor: crosshair; }
+
+    .diagram-banner {
+      position: absolute; top: 12px; left: 14px; max-width: 520px;
+      background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px;
+      z-index: 20; pointer-events: auto;
+      box-shadow: var(--shadow-float);
+    }
+    .diagram-banner.proposed {
+      border-color: var(--proposed-border);
+      background: color-mix(in srgb, var(--bg-panel) 86%, rgba(16, 185, 129, 0.14));
+    }
+    .banner-top { display: flex; align-items: center; gap: 7px; }
+    .kind-pill {
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+      padding: 2px 6px; border-radius: 99px; letter-spacing: 0.05em; text-transform: uppercase;
+      background: rgba(2, 132, 199, 0.15); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .kind-pill.proposed {
+      background: rgba(16, 185, 129, 0.16); color: #34D399; border-color: rgba(52, 211, 153, 0.35);
+    }
+    .banner-title { font-size: 13.5px; font-weight: 700; letter-spacing: -0.015em; }
+    .banner-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+
+    /* Floating Add Palette */
+    .palette-bar {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 4px;
+      padding: 5px 7px;
+      background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-float);
+      z-index: 25;
+    }
+    .palette-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 8px; border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent; color: var(--text);
+      font-size: 11px; font-weight: 500; cursor: pointer;
+    }
+    .palette-btn:hover { background: var(--bg-card-hover); border-color: var(--border); }
+    .palette-dot { width: 8px; height: 8px; border-radius: 3px; }
+
+    /* Zoom Controls */
+    .zoom-bar {
+      position: absolute; bottom: 14px; left: 14px;
+      display: flex; align-items: center; gap: 3px;
+      padding: 4px; border-radius: 9px;
+      background: var(--bg-panel); border: 1px solid var(--border);
+      box-shadow: var(--shadow-float); z-index: 25;
+    }
+    .zoom-readout {
+      font-family: var(--font-mono); font-size: 11px; min-width: 42px; text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* Minimap */
+    .minimap {
+      position: absolute; bottom: 14px; right: 14px;
+      width: 170px; height: 108px;
+      background: color-mix(in srgb, var(--bg-panel) 90%, transparent);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px; overflow: hidden;
+      z-index: 25; box-shadow: var(--shadow-float);
+    }
+    .minimap svg { width: 100%; height: 100%; display: block; cursor: pointer; }
+    .minimap.hidden { display: none; }
+
+    /* World Layer */
+    .world {
+      position: absolute; left: 0; top: 0;
+      transform-origin: 0 0;
+      width: 1px; height: 1px;
+    }
+    svg.edges-layer {
+      position: absolute; left: 0; top: 0;
+      width: 5000px; height: 4000px;
+      overflow: visible; pointer-events: none; z-index: 5;
+    }
+    svg.edges-layer path.edge-hit {
+      fill: none; stroke: transparent; stroke-width: 16;
+      pointer-events: stroke; cursor: pointer;
+    }
+    svg.edges-layer path.edge-line {
+      fill: none; stroke: var(--edge-stroke); stroke-width: 2;
+      transition: stroke 0.14s ease;
+    }
+    svg.edges-layer path.edge-line.dashed {
+      stroke-dasharray: 6 5;
+      animation: flowDash 18s linear infinite;
+    }
+    svg.edges-layer path.edge-line.selected {
+      stroke: var(--edge-active); stroke-width: 2.8;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -220; }
+    }
+
+    .edge-label {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 2px 7px; border-radius: 99px;
+      background: var(--edge-label-bg);
+      border: 1px solid var(--border-strong);
+      font-size: 10px; font-weight: 600; color: var(--text-muted);
+      white-space: nowrap; cursor: pointer; z-index: 7;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+    }
+    .edge-label.selected {
+      border-color: var(--accent); color: var(--accent);
+    }
+
+    /* Group Frames */
+    .group-frame {
+      position: absolute;
+      border-radius: 14px;
+      border: 1.5px dashed rgba(255,255,255,0.2);
+      z-index: 1;
+      transition: box-shadow 0.14s ease;
+    }
+    .group-frame.selected {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .group-header {
+      padding: 7px 11px;
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; cursor: move;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .group-resize {
+      position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px;
+      cursor: nwse-resize; border-radius: 3px;
+      background: linear-gradient(135deg, transparent 50%, rgba(148,163,184,0.6) 50%);
+    }
+
+    /* Nodes */
+    .node {
+      position: absolute;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-node);
+      z-index: 10;
+      cursor: move;
+      display: flex; flex-direction: column;
+      padding: 9px 11px;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .node:hover { border-color: rgba(255,255,255,0.32); }
+    html[data-theme="light"] .node:hover { border-color: rgba(15,23,42,0.36); }
+    .node.selected {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2px rgba(255, 87, 52, 0.35), var(--shadow-node);
+      z-index: 15;
+    }
+    .node.status-NEW, .node.status-PROPOSED {
+      border-style: dashed;
+      border-color: rgba(16, 185, 129, 0.65);
+    }
+    .node-stripe {
+      position: absolute; left: 0; top: 8px; bottom: 8px; width: 3.5px; border-radius: 0 3px 3px 0;
+    }
+    .node-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 4px;
+    }
+    .node-type {
+      font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .status-badge {
+      font-family: var(--font-mono); font-size: 8.5px; font-weight: 700;
+      padding: 1px 5px; border-radius: 4px; text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .st-VERIFIED { background: rgba(16,185,129,0.16); color: #34D399; }
+    .st-GAP { background: rgba(245,158,11,0.18); color: #FBBF24; }
+    .st-BUG { background: rgba(244,63,94,0.18); color: #FB7185; }
+    .st-ASSUMPTION { background: rgba(139,92,246,0.18); color: #C4B5FD; }
+    .st-UNKNOWN { background: rgba(100,116,139,0.22); color: #CBD5E1; }
+    .st-NEW, .st-PROPOSED { background: rgba(16,185,129,0.22); color: #34D399; }
+    .st-CHANGED { background: rgba(56,189,248,0.2); color: #38BDF8; }
+    html[data-theme="light"] .st-VERIFIED, html[data-theme="light"] .st-NEW, html[data-theme="light"] .st-PROPOSED { color: #047857; }
+    html[data-theme="light"] .st-GAP { color: #B45309; }
+    html[data-theme="light"] .st-BUG { color: #BE123C; }
+    html[data-theme="light"] .st-ASSUMPTION { color: #6D28D9; }
+    html[data-theme="light"] .st-UNKNOWN { color: #334155; }
+    html[data-theme="light"] .st-CHANGED { color: #0369A1; }
+
+    .node-title {
+      font-size: 12.2px; font-weight: 700; line-height: 1.25;
+      letter-spacing: -0.01em; margin-bottom: 3px;
+    }
+    .node-desc {
+      font-size: 10.5px; color: var(--text-muted); line-height: 1.32;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+      flex: 1;
+    }
+    .node-src {
+      font-family: var(--font-mono); font-size: 8.5px; color: var(--text-dim);
+      margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .node-inline-input {
+      width: 100%; background: var(--bg-root); color: var(--text);
+      border: 1px solid var(--accent); border-radius: 4px; padding: 2px 4px;
+      font-size: 12px; font-weight: 700; outline: none;
+    }
+
+    /* Ports */
+    .port {
+      position: absolute; width: 11px; height: 11px; border-radius: 50%;
+      background: var(--bg-panel); border: 2px solid var(--text-dim);
+      z-index: 16; opacity: 0; cursor: crosshair;
+      transition: transform 0.12s ease, opacity 0.12s ease, border-color 0.12s ease;
+    }
+    .node:hover .port, .node.selected .port, .canvas-stage.connecting .port { opacity: 1; }
+    .port:hover { transform: scale(1.35); border-color: var(--accent); background: var(--accent); }
+    .port.right { right: -6px; top: calc(50% - 5.5px); }
+    .port.left { left: -6px; top: calc(50% - 5.5px); }
+    .port.top { top: -6px; left: calc(50% - 5.5px); }
+    .port.bottom { bottom: -6px; left: calc(50% - 5.5px); }
+
+    /* Inspector Form */
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-muted); margin-bottom: 4px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 7px 9px; border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card); color: var(--text);
+      font-family: var(--font-ui); font-size: 12px; outline: none;
+    }
+    .field textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .inspector-empty {
+      padding: 18px 14px; color: var(--text-muted); font-size: 12px; line-height: 1.55;
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 8px; font-size: 11.5px; margin-bottom: 6px;
+    }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .kbd {
+      font-family: var(--font-mono); font-size: 10px; padding: 1px 5px;
+      border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text);
+      background: var(--bg-card);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: none; place-items: center; z-index: 200; backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(680px, 92vw); max-height: 85vh;
+      background: var(--bg-panel); border: 1px solid var(--border-strong);
+      border-radius: 14px; display: flex; flex-direction: column;
+      box-shadow: var(--shadow-float); overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 700; font-size: 13.5px;
+    }
+    .modal-body { padding: 14px 16px; overflow: auto; flex: 1; }
+    .modal-body pre {
+      margin: 0; padding: 12px; border-radius: 8px;
+      background: var(--bg-root); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--text);
+      white-space: pre-wrap; word-break: break-word; max-height: 55vh; overflow: auto;
+    }
+    .modal-foot {
+      padding: 10px 16px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      background: var(--bg-panel); color: var(--text);
+      border: 1px solid var(--accent); border-radius: 8px;
+      padding: 7px 14px; font-size: 12px; font-weight: 500;
+      box-shadow: var(--shadow-float); opacity: 0; pointer-events: none;
+      transition: all 0.2s ease; z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 0px 1fr 0px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="toolbar-group">
+        <button class="btn icon-only" id="btnToggleLeft" title="Toggle Diagrams Sidebar">☰</button>
+        <div class="brand">
+          <div class="brand-mark">C</div>
+          Clientmark
+          <span class="sub">Interactive Workflow Studio</span>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <button class="btn icon-only" id="btnUndo" title="Undo (Ctrl+Z)">↶</button>
+        <button class="btn icon-only" id="btnRedo" title="Redo (Ctrl+Y)">↷</button>
+        <div class="divider"></div>
+        <button class="btn" id="btnConnectMode" title="Click source then target node to connect">☍ Connect</button>
+        <button class="btn" id="btnAddGroup" title="Add module group frame">▢ Group</button>
+        <button class="btn" id="btnAutoLayout" title="Auto-arrange nodes left-to-right">⇄ Layout</button>
+        <button class="btn active" id="btnSnap" title="Snap dragging to 20px grid">⊞ Snap</button>
+        <button class="btn" id="btnFit" title="Fit diagram to viewport">⊡ Fit</button>
+        <button class="btn active" id="btnMinimap" title="Toggle minimap">◳ Map</button>
+      </div>
+
+      <div class="toolbar-group">
+        <span class="save-pill" id="saveStatus"><span class="save-dot"></span>Saved</span>
+        <button class="btn icon-only" id="btnTheme" title="Toggle Dark/Light Theme">◐</button>
+        <div class="menu-wrap">
+          <button class="btn primary" id="btnExportMenu">Export ▾</button>
+          <div class="dropdown" id="exportDropdown">
+            <button id="expJsonOne">Export Diagram JSON <small>.json</small></button>
+            <button id="expJsonAll">Export All Diagrams JSON <small>.json</small></button>
+            <button id="impJson">Import JSON <small>load</small></button>
+            <hr />
+            <button id="expSvg">Export Vector SVG <small>.svg</small></button>
+            <button id="expPng">Export High-DPI PNG <small>.png</small></button>
+            <button id="expMermaid">Export Mermaid Code <small>.md</small></button>
+            <hr />
+            <button id="btnResetOne">Reset This Diagram</button>
+            <button id="btnResetAll" style="color:#FB7185;">Reset All to Default</button>
+          </div>
+        </div>
+        <button class="btn icon-only" id="btnToggleRight" title="Toggle Inspector Panel">◫</button>
+      </div>
+    </header>
+
+    <!-- LEFT SIDEBAR: WORKFLOW LIBRARY -->
+    <aside class="sidebar left">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Workflows (14)</span>
+        <button class="btn" style="height:24px;font-size:11px;padding:0 7px;" id="btnNewDiagram">+ New</button>
+      </div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="wfSearch" placeholder="Search workflows or nodes…" />
+      </div>
+      <div class="sidebar-scroll" id="wfList"></div>
+    </aside>
+
+    <!-- CENTER CANVAS -->
+    <main class="canvas-stage" id="stage">
+      <div class="diagram-banner" id="banner">
+        <div class="banner-top">
+          <span class="kind-pill" id="bannerKind">EXISTING</span>
+          <span class="banner-title" id="bannerTitle">Loading…</span>
+        </div>
+        <div class="banner-sub" id="bannerSub"></div>
+      </div>
+
+      <div class="world" id="world">
+        <div id="groupsLayer"></div>
+        <svg class="edges-layer" id="edgesSvg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"></path>
+            </marker>
+            <marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#FF5734"></path>
+            </marker>
+          </defs>
+        </svg>
+        <div id="edgeLabelsLayer"></div>
+        <div id="nodesLayer"></div>
+      </div>
+
+      <!-- Zoom -->
+      <div class="zoom-bar">
+        <button class="btn icon-only" style="height:24px;width:24px;" id="zoomOut">−</button>
+        <span class="zoom-readout" id="zoomReadout">100%</span>
+        <button class="btn icon-only" style="height:24px;width:24px;" id="zoomIn">+</button>
+      </div>
+
+      <!-- Add Node Floating Palette -->
+      <div class="palette-bar" id="paletteBar">
+        <span style="font-size:10px;color:var(--text-dim);font-weight:700;padding:0 4px;letter-spacing:.05em;">ADD:</span>
+        <button class="palette-btn" data-add="user"><span class="palette-dot" style="background:#FF5734"></span>User</button>
+        <button class="palette-btn" data-add="action"><span class="palette-dot" style="background:#0284C7"></span>Action</button>
+        <button class="palette-btn" data-add="decision"><span class="palette-dot" style="background:#F59E0B"></span>Decision</button>
+        <button class="palette-btn" data-add="system"><span class="palette-dot" style="background:#8B5CF6"></span>System</button>
+        <button class="palette-btn" data-add="database"><span class="palette-dot" style="background:#10B981"></span>Database</button>
+        <button class="palette-btn" data-add="external"><span class="palette-dot" style="background:#EC4899"></span>External</button>
+        <button class="palette-btn" data-add="outcome"><span class="palette-dot" style="background:#14B8A6"></span>Outcome</button>
+      </div>
+
+      <!-- Minimap -->
+      <div class="minimap" id="minimap">
+        <svg id="minimapSvg" viewBox="0 0 1400 800"></svg>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: INSPECTOR -->
+    <aside class="sidebar right">
+      <div class="sidebar-header">
+        <span class="sidebar-title" id="inspectorTitle">Inspector</span>
+        <div id="inspectorActions" style="display:flex;gap:4px;"></div>
+      </div>
+      <div class="sidebar-scroll" id="inspectorBody"></div>
+    </aside>
+  </div>
+
+  <!-- Mermaid / Export Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="modalTitle">Export</span>
+        <button class="btn icon-only" style="height:26px;width:26px;" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre id="modalCode"></pre>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="modalCopy">Copy to Clipboard</button>
+        <button class="btn primary" id="modalDownload">Download File</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="importFileInput" accept=".json" style="display:none" />
+  <div class="toast" id="toast"></div>
+
+  <script src="workflows-data.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = 'clientmark_workflow_studio_v1';
+      const NODE_TYPES = {
+        user:     { label: 'User',     color: '#FF5734', icon: '👤' },
+        action:   { label: 'Action',   color: '#0284C7', icon: '⚡' },
+        decision: { label: 'Decision', color: '#F59E0B', icon: '◆' },
+        system:   { label: 'System',   color: '#8B5CF6', icon: '⚙' },
+        database: { label: 'Database', color: '#10B981', icon: '🗄' },
+        external: { label: 'External', color: '#EC4899', icon: '⇄' },
+        outcome:  { label: 'Outcome',  color: '#14B8A6', icon: '✓' }
+      };
+      const STATUSES = ['VERIFIED', 'GAP', 'BUG', 'ASSUMPTION', 'UNKNOWN', 'NEW', 'CHANGED', 'PROPOSED'];
+
+      // State
+      let diagrams = [];
+      let activeId = null;
+      let selection = null; // { kind: 'node'|'edge'|'group', id }
+      let panX = 40, panY = 95, zoom = 0.88;
+      let snap = true;
+      let connectMode = false;
+      let connectFrom = null;
+      let dragState = null;
+      let history = [];
+      let future = [];
+      let modalPayload = { filename: 'workflow.md', content: '' };
+
+      const $ = (id) => document.getElementById(id);
+      const clone = (x) => JSON.parse(JSON.stringify(x));
+      const uid = (p) => `${p}-${Math.random().toString(36).slice(2, 8)}`;
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) return parsed;
+          }
+        } catch (e) {}
+        return clone(window.CLIENTMARK_WORKFLOWS || []);
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(diagrams));
+          $('saveStatus').innerHTML = '<span class="save-dot"></span>Saved';
+        } catch (e) {
+          $('saveStatus').textContent = 'Memory only';
+        }
+      }
+
+      function getActive() {
+        return diagrams.find((d) => d.id === activeId) || diagrams[0];
+      }
+
+      function pushHistory() {
+        history.push(JSON.stringify(getActive()));
+        if (history.length > 40) history.shift();
+        future = [];
+        updateUndoRedo();
+      }
+
+      function updateUndoRedo() {
+        $('btnUndo').disabled = history.length === 0;
+        $('btnRedo').disabled = future.length === 0;
+      }
+
+      function undo() {
+        if (!history.length) return;
+        future.push(JSON.stringify(getActive()));
+        const prev = JSON.parse(history.pop());
+        replaceActive(prev);
+        showToast('Undid last change');
+      }
+
+      function redo() {
+        if (!future.length) return;
+        history.push(JSON.stringify(getActive()));
+        const next = JSON.parse(future.pop());
+        replaceActive(next);
+        showToast('Redid change');
+      }
+
+      function replaceActive(wf) {
+        const idx = diagrams.findIndex((d) => d.id === activeId);
+        if (idx >= 0) diagrams[idx] = wf;
+        selection = null;
+        persist();
+        renderAll();
+        updateUndoRedo();
+      }
+
+      // Render Sidebar
+      function renderSidebar() {
+        const q = ($('wfSearch').value || '').toLowerCase().trim();
+        const container = $('wfList');
+        container.innerHTML = '';
+
+        const filtered = diagrams.filter((d) => {
+          if (!q) return true;
+          if (d.title.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)) return true;
+          return d.nodes.some((n) => (n.title + ' ' + n.desc + ' ' + (n.module || '')).toLowerCase().includes(q));
+        });
+
+        const groups = {};
+        filtered.forEach((d) => {
+          const cat = d.category || 'Custom Workflows';
+          if (!groups[cat]) groups[cat] = [];
+          groups[cat].push(d);
+        });
+
+        Object.keys(groups).forEach((cat) => {
+          const lbl = document.createElement('div');
+          lbl.className = 'cat-label';
+          lbl.textContent = cat;
+          container.appendChild(lbl);
+
+          groups[cat].forEach((d) => {
+            const btn = document.createElement('button');
+            btn.className = `wf-item ${d.id === activeId ? 'active' : ''} ${d.kind === 'proposed' ? 'proposed' : ''}`;
+            const gaps = d.nodes.filter((n) => n.status === 'GAP' || n.status === 'BUG').length;
+            btn.innerHTML = `
+              <span class="wf-code">${d.code || '★'}</span>
+              <div class="wf-meta">
+                <div class="wf-name">${escapeHtml(d.title)}</div>
+                <div class="wf-counts">${d.nodes.length} nodes · ${d.edges.length} edges${gaps ? ` · ${gaps} gap/bug` : ''}</div>
+              </div>`;
+            btn.onclick = () => {
+              activeId = d.id;
+              selection = null;
+              history = []; future = [];
+              updateUndoRedo();
+              renderAll();
+              fitToView();
+            };
+            container.appendChild(btn);
+          });
+        });
+
+        document.querySelector('.sidebar.left .sidebar-title').textContent = `Workflows (${diagrams.length})`;
+      }
+
+      // Apply Transform
+      function applyTransform() {
+        $('world').style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+        $('zoomReadout').textContent = Math.round(zoom * 100) + '%';
+        renderMinimap();
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      // Edge Path Calculation
+      function getEdgeGeometry(src, tgt) {
+        const scx = src.x + src.w / 2, scy = src.y + src.h / 2;
+        const tcx = tgt.x + tgt.w / 2, tcy = tgt.y + tgt.h / 2;
+        const dx = tcx - scx, dy = tcy - scy;
+
+        let x1, y1, x2, y2, c1x, c1y, c2x, c2y;
+        if (Math.abs(dx) >= Math.abs(dy) * 0.7) {
+          if (dx >= 0) {
+            x1 = src.x + src.w; y1 = scy; x2 = tgt.x; y2 = tcy;
+            const bend = Math.max(48, Math.abs(x2 - x1) * 0.45);
+            c1x = x1 + bend; c1y = y1; c2x = x2 - bend; c2y = y2;
+          } else {
+            x1 = src.x; y1 = scy; x2 = tgt.x + tgt.w; y2 = tcy;
+            const bend = Math.max(48, Math.abs(x1 - x2) * 0.45);
+            c1x = x1 - bend; c1y = y1; c2x = x2 + bend; c2y = y2;
+          }
+        } else {
+          if (dy >= 0) {
+            x1 = scx; y1 = src.y + src.h; x2 = tcx; y2 = tgt.y;
+            const bend = Math.max(40, Math.abs(y2 - y1) * 0.45);
+            c1x = x1; c1y = y1 + bend; c2x = x2; c2y = y2 - bend;
+          } else {
+            x1 = scx; y1 = src.y; x2 = tcx; y2 = tgt.y + tgt.h;
+            const bend = Math.max(40, Math.abs(y1 - y2) * 0.45);
+            c1x = x1; c1y = y1 - bend; c2x = x2; c2y = y2 + bend;
+          }
+        }
+        const d = `M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}`;
+        const mx = 0.125 * x1 + 0.375 * c1x + 0.375 * c2x + 0.125 * x2;
+        const my = 0.125 * y1 + 0.375 * c1y + 0.375 * c2y + 0.125 * y2;
+        return { d, mx, my, x1, y1, x2, y2 };
+      }
+
+      // Render Canvas
+      function renderCanvas() {
+        const wf = getActive();
+        if (!wf) return;
+
+        // Banner
+        const banner = $('banner');
+        banner.className = `diagram-banner ${wf.kind === 'proposed' ? 'proposed' : ''}`;
+        const kp = $('bannerKind');
+        kp.className = `kind-pill ${wf.kind === 'proposed' ? 'proposed' : ''}`;
+        kp.textContent = wf.kind === 'proposed' ? 'PROPOSED FUTURE' : 'EXISTING AS-BUILT';
+        $('bannerTitle').textContent = `${wf.code ? wf.code + ' · ' : ''}${wf.title}`;
+        $('bannerSub').textContent = wf.subtitle || '';
+
+        // Groups
+        const groupsLayer = $('groupsLayer');
+        groupsLayer.innerHTML = '';
+        (wf.groups || []).forEach((g) => {
+          const el = document.createElement('div');
+          el.className = `group-frame ${selection?.kind === 'group' && selection.id === g.id ? 'selected' : ''}`;
+          el.style.left = g.x + 'px'; el.style.top = g.y + 'px';
+          el.style.width = g.w + 'px'; el.style.height = g.h + 'px';
+          el.style.borderColor = g.color + '66';
+          el.style.background = g.color + '10';
+
+          const hdr = document.createElement('div');
+          hdr.className = 'group-header';
+          hdr.style.color = g.color;
+          hdr.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${g.color};display:inline-block;"></span>${escapeHtml(g.title)}`;
+          hdr.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+            selection = { kind: 'group', id: g.id };
+            pushHistory();
+            dragState = { kind: 'group', id: g.id, sx: e.clientX, sy: e.clientY, ox: g.x, oy: g.y };
+            renderInspector();
+            renderCanvas();
+          });
+          el.appendChild(hdr);
+
+          const res = document.createElement('div');
+          res.className = 'group-resize';
+          res.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+            selection = { kind: 'group', id: g.id };
+            pushHistory();
+            dragState = { kind: 'group-resize', id: g.id, sx: e.clientX, sy: e.clientY, ow: g.w, oh: g.h };
+          });
+          el.appendChild(res);
+          groupsLayer.appendChild(el);
+        });
+
+        // Edges
+        const svg = $('edgesSvg');
+        const defs = svg.querySelector('defs').outerHTML;
+        svg.innerHTML = defs;
+        const labelsLayer = $('edgeLabelsLayer');
+        labelsLayer.innerHTML = '';
+
+        wf.edges.forEach((edge) => {
+          const src = wf.nodes.find((n) => n.id === edge.source);
+          const tgt = wf.nodes.find((n) => n.id === edge.target);
+          if (!src || !tgt) return;
+          const geom = getEdgeGeometry(src, tgt);
+          const isSel = selection?.kind === 'edge' && selection.id === edge.id;
+
+          const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          hit.setAttribute('d', geom.d);
+          hit.setAttribute('class', 'edge-hit');
+          hit.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+            selection = { kind: 'edge', id: edge.id };
+            renderCanvas(); renderInspector();
+          });
+
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          line.setAttribute('d', geom.d);
+          line.setAttribute('class', `edge-line ${edge.style === 'dashed' ? 'dashed' : ''} ${isSel ? 'selected' : ''}`);
+          line.setAttribute('marker-end', isSel ? 'url(#arrow-active)' : 'url(#arrow)');
+          svg.appendChild(line);
+          svg.appendChild(hit);
+
+          if (edge.label) {
+            const lbl = document.createElement('div');
+            lbl.className = `edge-label ${isSel ? 'selected' : ''}`;
+            lbl.style.left = geom.mx + 'px';
+            lbl.style.top = geom.my + 'px';
+            lbl.textContent = edge.label;
+            lbl.addEventListener('mousedown', (e) => {
+              e.stopPropagation();
+              selection = { kind: 'edge', id: edge.id };
+              renderCanvas(); renderInspector();
+            });
+            labelsLayer.appendChild(lbl);
+          }
+        });
+
+        // Temporary connection line
+        if (dragState?.kind === 'connect') {
+          const src = wf.nodes.find((n) => n.id === dragState.fromId);
+          if (src) {
+            const sx = src.x + src.w / 2, sy = src.y + src.h / 2;
+            const temp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            temp.setAttribute('d', `M ${sx} ${sy} L ${dragState.wx} ${dragState.wy}`);
+            temp.setAttribute('stroke', '#FF5734');
+            temp.setAttribute('stroke-width', '2.5');
+            temp.setAttribute('stroke-dasharray', '5 4');
+            temp.setAttribute('fill', 'none');
+            svg.appendChild(temp);
+          }
+        }
+
+        // Nodes
+        const nodesLayer = $('nodesLayer');
+        nodesLayer.innerHTML = '';
+        wf.nodes.forEach((n) => {
+          const meta = NODE_TYPES[n.type] || NODE_TYPES.action;
+          const isSel = selection?.kind === 'node' && selection.id === n.id;
+          const el = document.createElement('div');
+          el.className = `node status-${n.status || 'VERIFIED'} ${isSel ? 'selected' : ''}`;
+          el.dataset.nodeId = n.id;
+          el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+          el.style.width = (n.w || 220) + 'px'; el.style.minHeight = (n.h || 78) + 'px';
+          if (connectFrom === n.id) {
+            el.style.boxShadow = '0 0 0 2.5px #10B981';
+          }
+
+          el.innerHTML = `
+            <div class="node-stripe" style="background:${meta.color};"></div>
+            <div class="node-top">
+              <span class="node-type" style="color:${meta.color};">${meta.icon} ${meta.label}</span>
+              ${n.status ? `<span class="status-badge st-${n.status}">${n.status}</span>` : ''}
+            </div>
+            <div class="node-title">${escapeHtml(n.title)}</div>
+            <div class="node-desc">${escapeHtml(n.desc || '')}</div>
+            ${n.source ? `<div class="node-src">${escapeHtml(n.source)}</div>` : ''}
+            <div class="port top" data-port="top"></div>
+            <div class="port right" data-port="right"></div>
+            <div class="port bottom" data-port="bottom"></div>
+            <div class="port left" data-port="left"></div>
+          `;
+
+          // Port drag to connect
+          el.querySelectorAll('.port').forEach((p) => {
+            p.addEventListener('mousedown', (e) => {
+              e.stopPropagation();
+              const pt = clientToWorld(e.clientX, e.clientY);
+              dragState = { kind: 'connect', fromId: n.id, wx: pt.x, wy: pt.y };
+              $('stage').classList.add('connecting');
+            });
+          });
+
+          // Select / Drag / Connect-mode click
+          el.addEventListener('mousedown', (e) => {
+            if (e.target.classList.contains('port') || e.target.classList.contains('node-inline-input')) return;
+            e.stopPropagation();
+            if (connectMode) {
+              if (!connectFrom) {
+                connectFrom = n.id;
+                showToast(`Select target node to connect from "${n.title}"`);
+                renderCanvas();
+              } else if (connectFrom !== n.id) {
+                addEdge(connectFrom, n.id);
+                connectFrom = null;
+                connectMode = false;
+                $('btnConnectMode').classList.remove('active');
+                $('stage').classList.remove('connecting');
+              }
+              return;
+            }
+            selection = { kind: 'node', id: n.id };
+            dragState = { kind: 'node', id: n.id, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y, moved: false };
+            renderInspector();
+            document.querySelectorAll('.node').forEach((nd) => nd.classList.toggle('selected', nd.dataset.nodeId === n.id));
+          });
+
+          // Double click inline rename
+          el.querySelector('.node-title').addEventListener('dblclick', (e) => {
+            e.stopPropagation();
+            const titleEl = e.currentTarget;
+            const input = document.createElement('input');
+            input.className = 'node-inline-input';
+            input.value = n.title;
+            titleEl.replaceWith(input);
+            input.focus();
+            input.select();
+            const commit = () => {
+              const val = input.value.trim();
+              if (val && val !== n.title) {
+                pushHistory();
+                n.title = val;
+                persist();
+                renderSidebar();
+              }
+              renderCanvas(); renderInspector();
+            };
+            input.addEventListener('blur', commit);
+            input.addEventListener('keydown', (ke) => {
+              if (ke.key === 'Enter') input.blur();
+              if (ke.key === 'Escape') { input.value = n.title; input.blur(); }
+            });
+          });
+
+          nodesLayer.appendChild(el);
+        });
+
+        applyTransform();
+      }
+
+      // Render Minimap
+      function renderMinimap() {
+        const wf = getActive();
+        if (!wf || $('minimap').classList.contains('hidden')) return;
+        const svg = $('minimapSvg');
+        let minX = 0, minY = 0, maxX = 1280, maxY = 660;
+        wf.nodes.forEach((n) => {
+          minX = Math.min(minX, n.x - 40); minY = Math.min(minY, n.y - 40);
+          maxX = Math.max(maxX, n.x + (n.w || 220) + 40); maxY = Math.max(maxY, n.y + (n.h || 80) + 40);
+        });
+        const w = Math.max(400, maxX - minX), h = Math.max(300, maxY - minY);
+        svg.setAttribute('viewBox', `${minX} ${minY} ${w} ${h}`);
+
+        let html = '';
+        (wf.groups || []).forEach((g) => {
+          html += `<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="12" fill="${g.color}22" stroke="${g.color}66" stroke-width="4" />`;
+        });
+        wf.edges.forEach((e) => {
+          const s = wf.nodes.find((n) => n.id === e.source);
+          const t = wf.nodes.find((n) => n.id === e.target);
+          if (!s || !t) return;
+          html += `<line x1="${s.x + s.w / 2}" y1="${s.y + s.h / 2}" x2="${t.x + t.w / 2}" y2="${t.y + t.h / 2}" stroke="#64748B" stroke-width="4" opacity="0.55" />`;
+        });
+        wf.nodes.forEach((n) => {
+          const col = (NODE_TYPES[n.type] || NODE_TYPES.action).color;
+          html += `<rect x="${n.x}" y="${n.y}" width="${n.w || 220}" height="${n.h || 80}" rx="8" fill="${col}" opacity="0.88" />`;
+        });
+        const st = $('stage').getBoundingClientRect();
+        const vx = -panX / zoom, vy = -panY / zoom, vw = st.width / zoom, vh = st.height / zoom;
+        html += `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="rgba(255,87,52,0.08)" stroke="#FF5734" stroke-width="6" />`;
+        svg.innerHTML = html;
+      }
+
+      // Render Right Inspector
+      function renderInspector() {
+        const wf = getActive();
+        const body = $('inspectorBody');
+        const actions = $('inspectorActions');
+        actions.innerHTML = '';
+
+        if (!selection) {
+          $('inspectorTitle').textContent = 'Diagram & Guide';
+          body.innerHTML = `
+            <div class="field">
+              <label>Workflow Title</label>
+              <input id="wfTitleInp" value="${escapeHtml(wf.title)}" />
+            </div>
+            <div class="field">
+              <label>Description</label>
+              <textarea id="wfSubInp">${escapeHtml(wf.subtitle || '')}</textarea>
+            </div>
+            <div class="field">
+              <label>State Kind</label>
+              <select id="wfKindSel">
+                <option value="existing" ${wf.kind === 'existing' ? 'selected' : ''}>Existing (As-Built)</option>
+                <option value="proposed" ${wf.kind === 'proposed' ? 'selected' : ''}>Proposed (Future State)</option>
+              </select>
+            </div>
+            ${wf.kind === 'custom' || !window.CLIENTMARK_WORKFLOWS.some(d => d.id === wf.id) ? `<button class="btn danger" style="width:100%;margin-bottom:14px;" id="btnDelDiagram">Delete Custom Diagram</button>` : ''}
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+            <div class="sidebar-title" style="margin-bottom:8px;">Node Types</div>
+            ${Object.entries(NODE_TYPES).map(([k, v]) => `<div class="legend-item"><span class="legend-swatch" style="background:${v.color}"></span>${v.icon} ${v.label}</div>`).join('')}
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+            <div class="sidebar-title" style="margin-bottom:8px;">Status Tags</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;">
+              ${STATUSES.map((s) => `<span class="status-badge st-${s}">${s}</span>`).join('')}
+            </div>
+            <div class="sidebar-title" style="margin-bottom:8px;">Quick Shortcuts</div>
+            <div class="inspector-empty" style="padding:0;font-size:11px;">
+              • Drag empty canvas to <b>Pan</b><br>
+              • Mouse wheel to <b>Zoom</b><br>
+              • Hover node → drag dot port to <b>Connect</b><br>
+              • Double-click node title to <b>Rename</b><br>
+              • Double-click canvas to <b>Add Node</b><br>
+              • <span class="kbd">Delete</span> removes selected item<br>
+              • <span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span> Undo / Redo
+            </div>
+          `;
+          $('wfTitleInp').oninput = (e) => { wf.title = e.target.value; persist(); renderSidebar(); renderCanvas(); };
+          $('wfSubInp').oninput = (e) => { wf.subtitle = e.target.value; persist(); renderCanvas(); };
+          $('wfKindSel').onchange = (e) => { wf.kind = e.target.value; persist(); renderSidebar(); renderCanvas(); };
+          const delD = $('btnDelDiagram');
+          if (delD) delD.onclick = () => {
+            diagrams = diagrams.filter((d) => d.id !== wf.id);
+            activeId = diagrams[0].id;
+            selection = null; persist(); renderAll(); fitToView();
+            showToast('Deleted diagram');
+          };
+          return;
+        }
+
+        if (selection.kind === 'node') {
+          const n = wf.nodes.find((x) => x.id === selection.id);
+          if (!n) { selection = null; return renderInspector(); }
+          $('inspectorTitle').textContent = 'Edit Node';
+          actions.innerHTML = `
+            <button class="btn icon-only" style="height:24px;width:24px;" id="btnDupNode" title="Duplicate">⧉</button>
+            <button class="btn icon-only danger" style="height:24px;width:24px;" id="btnDelSel" title="Delete">✕</button>`;
+          body.innerHTML = `
+            <div class="field"><label>Node Title</label><input id="nTitle" value="${escapeHtml(n.title)}" /></div>
+            <div class="field"><label>Description</label><textarea id="nDesc">${escapeHtml(n.desc || '')}</textarea></div>
+            <div class="row2">
+              <div class="field"><label>Type</label>
+                <select id="nType">${Object.entries(NODE_TYPES).map(([k, v]) => `<option value="${k}" ${n.type === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select>
+              </div>
+              <div class="field"><label>Status Badge</label>
+                <select id="nStatus">${STATUSES.map((s) => `<option value="${s}" ${n.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field"><label>Module</label><input id="nMod" value="${escapeHtml(n.module || '')}" /></div>
+              <div class="field"><label>Width (px)</label><input id="nWidth" type="number" min="130" max="480" value="${n.w || 220}" /></div>
+            </div>
+            <div class="field"><label>Source File / Endpoint / Note</label><input id="nSrc" value="${escapeHtml(n.source || '')}" /></div>
+            <button class="btn" style="width:100%;" id="btnStartConnect">☍ Connect From This Node</button>
+          `;
+          $('nTitle').oninput = (e) => { n.title = e.target.value; persist(); renderCanvas(); renderSidebar(); };
+          $('nDesc').oninput = (e) => { n.desc = e.target.value; persist(); renderCanvas(); };
+          $('nType').onchange = (e) => { pushHistory(); n.type = e.target.value; persist(); renderCanvas(); };
+          $('nStatus').onchange = (e) => { pushHistory(); n.status = e.target.value; persist(); renderCanvas(); renderSidebar(); };
+          $('nMod').oninput = (e) => { n.module = e.target.value; persist(); };
+          $('nWidth').oninput = (e) => { n.w = Math.max(130, Number(e.target.value) || 220); persist(); renderCanvas(); };
+          $('nSrc').oninput = (e) => { n.source = e.target.value; persist(); renderCanvas(); };
+          $('btnDupNode').onclick = () => {
+            pushHistory();
+            const copy = { ...clone(n), id: uid('n'), x: n.x + 30, y: n.y + 30, title: n.title + ' (copy)' };
+            wf.nodes.push(copy);
+            selection = { kind: 'node', id: copy.id };
+            persist(); renderAll();
+          };
+          $('btnDelSel').onclick = deleteSelected;
+          $('btnStartConnect').onclick = () => {
+            connectMode = true; connectFrom = n.id;
+            $('btnConnectMode').classList.add('active');
+            $('stage').classList.add('connecting');
+            renderCanvas();
+            showToast('Click a target node to connect');
+          };
+          return;
+        }
+
+        if (selection.kind === 'edge') {
+          const e = wf.edges.find((x) => x.id === selection.id);
+          if (!e) { selection = null; return renderInspector(); }
+          $('inspectorTitle').textContent = 'Edit Connection';
+          actions.innerHTML = `<button class="btn icon-only danger" style="height:24px;width:24px;" id="btnDelSel" title="Disconnect">✕</button>`;
+          body.innerHTML = `
+            <div class="field"><label>Edge Label</label><input id="eLabel" value="${escapeHtml(e.label || '')}" placeholder="e.g., Approve, Fallback, Webhook" /></div>
+            <div class="field"><label>Line Style</label>
+              <select id="eStyle">
+                <option value="solid" ${e.style !== 'dashed' ? 'selected' : ''}>Solid (Primary Flow)</option>
+                <option value="dashed" ${e.style === 'dashed' ? 'selected' : ''}>Dashed (Async / Optional / Loop)</option>
+              </select>
+            </div>
+            <button class="btn danger" style="width:100%;" id="btnReverseEdge">⇄ Reverse Direction</button>
+          `;
+          $('eLabel').oninput = (ev) => { e.label = ev.target.value; persist(); renderCanvas(); };
+          $('eStyle').onchange = (ev) => { pushHistory(); e.style = ev.target.value; persist(); renderCanvas(); };
+          $('btnReverseEdge').onclick = () => {
+            pushHistory();
+            const tmp = e.source; e.source = e.target; e.target = tmp;
+            persist(); renderCanvas();
+          };
+          $('btnDelSel').onclick = deleteSelected;
+          return;
+        }
+
+        if (selection.kind === 'group') {
+          const g = (wf.groups || []).find((x) => x.id === selection.id);
+          if (!g) { selection = null; return renderInspector(); }
+          $('inspectorTitle').textContent = 'Edit Module Group';
+          actions.innerHTML = `<button class="btn icon-only danger" style="height:24px;width:24px;" id="btnDelSel" title="Delete Group">✕</button>`;
+          body.innerHTML = `
+            <div class="field"><label>Group Name</label><input id="gTitle" value="${escapeHtml(g.title)}" /></div>
+            <div class="field"><label>Accent Color</label><input id="gColor" type="color" value="${g.color || '#FF5734'}" style="height:36px;padding:3px;" /></div>
+            <div class="row2">
+              <div class="field"><label>Width</label><input id="gW" type="number" value="${g.w}" /></div>
+              <div class="field"><label>Height</label><input id="gH" type="number" value="${g.h}" /></div>
+            </div>
+          `;
+          $('gTitle').oninput = (ev) => { g.title = ev.target.value; persist(); renderCanvas(); };
+          $('gColor').oninput = (ev) => { g.color = ev.target.value; persist(); renderCanvas(); };
+          $('gW').oninput = (ev) => { g.w = Math.max(120, Number(ev.target.value) || 300); persist(); renderCanvas(); };
+          $('gH').oninput = (ev) => { g.h = Math.max(100, Number(ev.target.value) || 220); persist(); renderCanvas(); };
+          $('btnDelSel').onclick = deleteSelected;
+        }
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderCanvas();
+        renderInspector();
+      }
+
+      // Helpers
+      function clientToWorld(cx, cy) {
+        const rect = $('stage').getBoundingClientRect();
+        return { x: (cx - rect.left - panX) / zoom, y: (cy - rect.top - panY) / zoom };
+      }
+
+      function addNode(type, wx, wy) {
+        const wf = getActive();
+        pushHistory();
+        const pt = wx != null ? { x: wx, y: wy } : clientToWorld($('stage').getBoundingClientRect().left + $('stage').clientWidth / 2, $('stage').getBoundingClientRect().top + $('stage').clientHeight / 2);
+        const node = {
+          id: uid('n'),
+          type,
+          status: wf.kind === 'proposed' ? 'NEW' : 'VERIFIED',
+          title: `New ${NODE_TYPES[type].label}`,
+          desc: 'Double-click title or edit details in the right Inspector.',
+          x: Math.round((pt.x - 105) / 20) * 20,
+          y: Math.round((pt.y - 40) / 20) * 20,
+          w: 210, h: 80, module: 'Custom', source: ''
+        };
+        wf.nodes.push(node);
+        selection = { kind: 'node', id: node.id };
+        persist(); renderAll();
+        showToast(`Added ${NODE_TYPES[type].label} node`);
+      }
+
+      function addEdge(fromId, toId) {
+        const wf = getActive();
+        if (fromId === toId) return;
+        if (wf.edges.some((e) => e.source === fromId && e.target === toId)) {
+          showToast('Connection already exists');
+          return;
+        }
+        pushHistory();
+        const edge = { id: uid('e'), source: fromId, target: toId, label: '', style: 'solid' };
+        wf.edges.push(edge);
+        selection = { kind: 'edge', id: edge.id };
+        persist(); renderAll();
+        showToast('Nodes connected');
+      }
+
+      function deleteSelected() {
+        if (!selection) return;
+        const wf = getActive();
+        pushHistory();
+        if (selection.kind === 'node') {
+          wf.nodes = wf.nodes.filter((n) => n.id !== selection.id);
+          wf.edges = wf.edges.filter((e) => e.source !== selection.id && e.target !== selection.id);
+        } else if (selection.kind === 'edge') {
+          wf.edges = wf.edges.filter((e) => e.id !== selection.id);
+        } else if (selection.kind === 'group') {
+          wf.groups = (wf.groups || []).filter((g) => g.id !== selection.id);
+        }
+        selection = null;
+        persist(); renderAll();
+        showToast('Deleted selected item');
+      }
+
+      function fitToView() {
+        const wf = getActive();
+        if (!wf || !wf.nodes.length) return;
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        wf.nodes.forEach((n) => {
+          minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+          maxX = Math.max(maxX, n.x + (n.w || 220)); maxY = Math.max(maxY, n.y + (n.h || 85));
+        });
+        (wf.groups || []).forEach((g) => {
+          minX = Math.min(minX, g.x); minY = Math.min(minY, g.y);
+          maxX = Math.max(maxX, g.x + g.w); maxY = Math.max(maxY, g.y + g.h);
+        });
+        const stage = $('stage').getBoundingClientRect();
+        const padX = 70, padTop = 104, padBot = 76;
+        const bw = Math.max(200, maxX - minX);
+        const bh = Math.max(150, maxY - minY);
+        zoom = Math.min(1.15, Math.max(0.35, Math.min((stage.width - padX * 2) / bw, (stage.height - padTop - padBot) / bh)));
+        panX = (stage.width - bw * zoom) / 2 - minX * zoom;
+        panY = padTop + (stage.height - padTop - padBot - bh * zoom) / 2 - minY * zoom;
+        applyTransform();
+      }
+
+      function autoLayout() {
+        const wf = getActive();
+        if (!wf.nodes.length) return;
+        pushHistory();
+        const indeg = {};
+        const adj = {};
+        wf.nodes.forEach((n) => { indeg[n.id] = 0; adj[n.id] = []; });
+        wf.edges.forEach((e) => {
+          if (adj[e.source] && indeg[e.target] !== undefined) {
+            adj[e.source].push(e.target); indeg[e.target]++;
+          }
+        });
+        const col = {};
+        const q = wf.nodes.filter((n) => indeg[n.id] === 0).map((n) => n.id);
+        if (!q.length) q.push(wf.nodes[0].id);
+        q.forEach((id) => (col[id] = 0));
+        const seen = new Set(q);
+        while (q.length) {
+          const u = q.shift();
+          (adj[u] || []).forEach((v) => {
+            col[v] = Math.max(col[v] || 0, (col[u] || 0) + 1);
+            if (!seen.has(v)) { seen.add(v); q.push(v); }
+          });
+        }
+        const buckets = {};
+        wf.nodes.forEach((n) => {
+          const c = col[n.id] || 0;
+          if (!buckets[c]) buckets[c] = [];
+          buckets[c].push(n);
+        });
+        Object.keys(buckets).sort((a, b) => a - b).forEach((c) => {
+          buckets[c].forEach((n, row) => {
+            n.x = 60 + Number(c) * 290;
+            n.y = 90 + row * 130;
+          });
+        });
+        persist(); renderCanvas(); fitToView();
+        showToast('Auto-arranged workflow');
+      }
+
+      // Export Generators
+      function buildSvgString() {
+        const wf = getActive();
+        let minX = 0, minY = 0, maxX = 1260, maxY = 620;
+        wf.nodes.forEach((n) => {
+          minX = Math.min(minX, n.x - 40); minY = Math.min(minY, n.y - 40);
+          maxX = Math.max(maxX, n.x + (n.w || 220) + 40); maxY = Math.max(maxY, n.y + (n.h || 90) + 40);
+        });
+        (wf.groups || []).forEach((g) => {
+          minX = Math.min(minX, g.x - 20); minY = Math.min(minY, g.y - 20);
+          maxX = Math.max(maxX, g.x + g.w + 20); maxY = Math.max(maxY, g.y + g.h + 20);
+        });
+        const w = maxX - minX, h = maxY - minY;
+        const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+        const bg = isDark ? '#08090D' : '#F4F5F7';
+        const cardBg = isDark ? '#131823' : '#FFFFFF';
+        const textCol = isDark ? '#F3F5F8' : '#0F172A';
+        const mutCol = isDark ? '#94A3B8' : '#475569';
+        let out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${minX} ${minY} ${w} ${h}" style="font-family:Inter,Arial,sans-serif;background:${bg}">`;
+        out += `<defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#64748B"/></marker></defs>`;
+        out += `<rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="${bg}"/>`;
+        (wf.groups || []).forEach((g) => {
+          out += `<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="12" fill="${g.color}14" stroke="${g.color}77" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+          out += `<text x="${g.x + 12}" y="${g.y + 20}" fill="${g.color}" font-size="11" font-weight="700">${escapeHtml(g.title.toUpperCase())}</text>`;
+        });
+        wf.edges.forEach((e) => {
+          const s = wf.nodes.find((n) => n.id === e.source);
+          const t = wf.nodes.find((n) => n.id === e.target);
+          if (!s || !t) return;
+          const g = getEdgeGeometry(s, t);
+          out += `<path d="${g.d}" fill="none" stroke="#64748B" stroke-width="2" ${e.style === 'dashed' ? 'stroke-dasharray="6 5"' : ''} marker-end="url(#arw)"/>`;
+          if (e.label) {
+            const lw = e.label.length * 6.2 + 16;
+            out += `<rect x="${g.mx - lw / 2}" y="${g.my - 9}" width="${lw}" height="18" rx="9" fill="${cardBg}" stroke="#64748B" stroke-width="1"/>`;
+            out += `<text x="${g.mx}" y="${g.my + 3.5}" text-anchor="middle" fill="${mutCol}" font-size="10" font-weight="600">${escapeHtml(e.label)}</text>`;
+          }
+        });
+        wf.nodes.forEach((n) => {
+          const col = (NODE_TYPES[n.type] || NODE_TYPES.action).color;
+          out += `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${cardBg}" stroke="rgba(148,163,184,0.38)" stroke-width="1.2"/>`;
+          out += `<rect x="${n.x}" y="${n.y + 8}" width="4" height="${n.h - 16}" rx="2" fill="${col}"/>`;
+          out += `<text x="${n.x + 13}" y="${n.y + 18}" fill="${col}" font-size="9" font-weight="700">${escapeHtml(n.type.toUpperCase())} · ${escapeHtml(n.status || '')}</text>`;
+          out += `<text x="${n.x + 13}" y="${n.y + 36}" fill="${textCol}" font-size="12" font-weight="700">${escapeHtml(n.title)}</text>`;
+          const d = (n.desc || '').slice(0, 62) + ((n.desc || '').length > 62 ? '…' : '');
+          out += `<text x="${n.x + 13}" y="${n.y + 53}" fill="${mutCol}" font-size="9.5">${escapeHtml(d)}</text>`;
+        });
+        out += `</svg>`;
+        return { svg: out, w, h };
+      }
+
+      function buildMermaid() {
+        const wf = getActive();
+        let lines = [`%% ${wf.title} (${wf.kind})`, 'flowchart LR'];
+        wf.nodes.forEach((n) => {
+          const safe = n.title.replace(/"/g, "'");
+          const id = n.id.replace(/[^a-zA-Z0-9_]/g, '_');
+          if (n.type === 'decision') lines.push(`  ${id}{"${safe}"}`);
+          else if (n.type === 'database') lines.push(`  ${id}[("${safe}")]`);
+          else if (n.type === 'user' || n.type === 'outcome') lines.push(`  ${id}(["${safe}"])`);
+          else lines.push(`  ${id}["${safe}"]`);
+        });
+        wf.edges.forEach((e) => {
+          const s = e.source.replace(/[^a-zA-Z0-9_]/g, '_');
+          const t = e.target.replace(/[^a-zA-Z0-9_]/g, '_');
+          const arrow = e.style === 'dashed' ? '-.->' : '-->';
+          if (e.label) lines.push(`  ${s} ${arrow}|"${e.label.replace(/"/g, "'")}"| ${t}`);
+          else lines.push(`  ${s} ${arrow} ${t}`);
+        });
+        return lines.join('\n');
+      }
+
+      function downloadFile(name, content, type = 'text/plain') {
+        const blob = new Blob([content], { type });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      // Pointer Events
+      window.addEventListener('mousemove', (e) => {
+        if (!dragState) return;
+        const wf = getActive();
+        if (dragState.kind === 'pan') {
+          panX = dragState.ox + (e.clientX - dragState.sx);
+          panY = dragState.oy + (e.clientY - dragState.sy);
+          applyTransform();
+        } else if (dragState.kind === 'node') {
+          const n = wf.nodes.find((x) => x.id === dragState.id);
+          if (!n) return;
+          if (!dragState.moved) { pushHistory(); dragState.moved = true; }
+          let nx = dragState.ox + (e.clientX - dragState.sx) / zoom;
+          let ny = dragState.oy + (e.clientY - dragState.sy) / zoom;
+          if (snap) { nx = Math.round(nx / 20) * 20; ny = Math.round(ny / 20) * 20; }
+          n.x = nx; n.y = ny;
+          renderCanvas();
+        } else if (dragState.kind === 'group') {
+          const g = wf.groups.find((x) => x.id === dragState.id);
+          if (!g) return;
+          let nx = dragState.ox + (e.clientX - dragState.sx) / zoom;
+          let ny = dragState.oy + (e.clientY - dragState.sy) / zoom;
+          if (snap) { nx = Math.round(nx / 20) * 20; ny = Math.round(ny / 20) * 20; }
+          g.x = nx; g.y = ny;
+          renderCanvas();
+        } else if (dragState.kind === 'group-resize') {
+          const g = wf.groups.find((x) => x.id === dragState.id);
+          if (!g) return;
+          g.w = Math.max(160, dragState.ow + (e.clientX - dragState.sx) / zoom);
+          g.h = Math.max(120, dragState.oh + (e.clientY - dragState.sy) / zoom);
+          renderCanvas();
+        } else if (dragState.kind === 'connect') {
+          const pt = clientToWorld(e.clientX, e.clientY);
+          dragState.wx = pt.x; dragState.wy = pt.y;
+          renderCanvas();
+        }
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (!dragState) return;
+        if (dragState.kind === 'connect') {
+          const targetEl = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.node');
+          if (targetEl && targetEl.dataset.nodeId !== dragState.fromId) {
+            addEdge(dragState.fromId, targetEl.dataset.nodeId);
+          }
+          $('stage').classList.remove('connecting');
+          dragState = null;
+          renderCanvas();
+          return;
+        }
+        if (dragState.moved || dragState.kind === 'group' || dragState.kind === 'group-resize') {
+          persist();
+        }
+        $('stage').classList.remove('panning');
+        dragState = null;
+      });
+
+      $('stage').addEventListener('mousedown', (e) => {
+        if (e.target === $('stage') || e.target === $('world') || e.target === $('edgesSvg')) {
+          selection = null;
+          connectFrom = null;
+          renderInspector();
+          renderCanvas();
+          dragState = { kind: 'pan', sx: e.clientX, sy: e.clientY, ox: panX, oy: panY };
+          $('stage').classList.add('panning');
+        }
+      });
+
+      $('stage').addEventListener('dblclick', (e) => {
+        if (e.target === $('stage') || e.target === $('world')) {
+          const pt = clientToWorld(e.clientX, e.clientY);
+          addNode('action', pt.x, pt.y);
+        }
+      });
+
+      $('stage').addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.09 : 0.92;
+        const rect = $('stage').getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const nextZoom = Math.min(2.2, Math.max(0.28, zoom * factor));
+        panX = mx - ((mx - panX) / zoom) * nextZoom;
+        panY = my - ((my - panY) / zoom) * nextZoom;
+        zoom = nextZoom;
+        applyTransform();
+      }, { passive: false });
+
+      // Toolbar Buttons
+      $('btnToggleLeft').onclick = () => $('app').classList.toggle('hide-left');
+      $('btnToggleRight').onclick = () => $('app').classList.toggle('hide-right');
+      $('btnUndo').onclick = undo;
+      $('btnRedo').onclick = redo;
+      $('btnFit').onclick = fitToView;
+      $('btnAutoLayout').onclick = autoLayout;
+      $('btnSnap').onclick = () => { snap = !snap; $('btnSnap').classList.toggle('active', snap); };
+      $('btnMinimap').onclick = () => {
+        $('minimap').classList.toggle('hidden');
+        $('btnMinimap').classList.toggle('active');
+        renderMinimap();
+      };
+      $('btnConnectMode').onclick = () => {
+        connectMode = !connectMode; connectFrom = null;
+        $('btnConnectMode').classList.toggle('active', connectMode);
+        $('stage').classList.toggle('connecting', connectMode);
+        if (connectMode) showToast('Connect mode ON — click source, then target node');
+        renderCanvas();
+      };
+      $('btnAddGroup').onclick = () => {
+        const wf = getActive();
+        pushHistory();
+        const g = { id: uid('g'), title: 'New Module Group', x: 80, y: 120, w: 320, h: 240, color: '#8B5CF6' };
+        if (!wf.groups) wf.groups = [];
+        wf.groups.push(g);
+        selection = { kind: 'group', id: g.id };
+        persist(); renderAll();
+      };
+      $('zoomIn').onclick = () => { zoom = Math.min(2.2, zoom * 1.15); applyTransform(); };
+      $('zoomOut').onclick = () => { zoom = Math.max(0.28, zoom / 1.15); applyTransform(); };
+      $('btnTheme').onclick = () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+      };
+      $('wfSearch').oninput = renderSidebar;
+      $('btnNewDiagram').onclick = () => {
+        const d = {
+          id: uid('wf'), code: '★', category: 'F. Custom Diagrams', kind: 'custom',
+          title: 'Untitled Workflow', subtitle: 'Double-click the canvas or use the bottom bar to add nodes.',
+          groups: [], nodes: [], edges: []
+        };
+        diagrams.push(d); activeId = d.id; selection = null;
+        persist(); renderAll(); showToast('Created blank diagram');
+      };
+
+      document.querySelectorAll('.palette-btn').forEach((btn) => {
+        btn.onclick = () => addNode(btn.dataset.add);
+      });
+
+      // Export Menu
+      $('btnExportMenu').onclick = (e) => { e.stopPropagation(); $('exportDropdown').classList.toggle('open'); };
+      document.addEventListener('click', () => $('exportDropdown').classList.remove('open'));
+      $('expJsonOne').onclick = () => downloadFile(`${getActive().id}.json`, JSON.stringify(getActive(), null, 2), 'application/json');
+      $('expJsonAll').onclick = () => downloadFile('clientmark-all-workflows.json', JSON.stringify(diagrams, null, 2), 'application/json');
+      $('impJson').onclick = () => $('importFileInput').click();
+      $('importFileInput').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(r.result);
+            if (Array.isArray(parsed)) { diagrams = parsed; activeId = parsed[0].id; }
+            else if (parsed.nodes && parsed.edges) { parsed.id = uid('imp'); diagrams.push(parsed); activeId = parsed.id; }
+            persist(); renderAll(); fitToView(); showToast('Imported JSON successfully');
+          } catch (err) { showToast('Invalid JSON file'); }
+        };
+        r.readAsText(file);
+        e.target.value = '';
+      };
+      $('expSvg').onclick = () => downloadFile(`${getActive().id}.svg`, buildSvgString().svg, 'image/svg+xml');
+      $('expPng').onclick = () => {
+        const { svg, w, h } = buildSvgString();
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = w * 2; canvas.height = h * 2;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(2, 2);
+          ctx.drawImage(img, 0, 0);
+          canvas.toBlob((blob) => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${getActive().id}.png`;
+            a.click();
+            showToast('Exported 2x PNG');
+          });
+        };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      };
+      $('expMermaid').onclick = () => {
+        const code = buildMermaid();
+        modalPayload = { filename: `${getActive().id}.mmd`, content: code };
+        $('modalTitle').textContent = `Mermaid Export — ${getActive().title}`;
+        $('modalCode').textContent = code;
+        $('modalBackdrop').classList.add('open');
+      };
+      $('btnResetOne').onclick = () => {
+        const orig = (window.CLIENTMARK_WORKFLOWS || []).find((d) => d.id === activeId);
+        if (!orig) return showToast('Custom diagram has no default');
+        replaceActive(clone(orig)); fitToView(); showToast('Reset diagram to default');
+      };
+      $('btnResetAll').onclick = () => {
+        if (!confirm('Reset all 14 diagrams back to the original codebase defaults?')) return;
+        diagrams = clone(window.CLIENTMARK_WORKFLOWS || []);
+        activeId = diagrams[0].id; selection = null;
+        persist(); renderAll(); fitToView(); showToast('Reset all diagrams');
+      };
+
+      // Modal
+      $('modalClose').onclick = () => $('modalBackdrop').classList.remove('open');
+      $('modalBackdrop').onclick = (e) => { if (e.target === $('modalBackdrop')) $('modalBackdrop').classList.remove('open'); };
+      $('modalCopy').onclick = () => { navigator.clipboard?.writeText(modalPayload.content); showToast('Copied Mermaid code!'); };
+      $('modalDownload').onclick = () => downloadFile(modalPayload.filename, modalPayload.content, 'text/plain');
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if ((e.key === 'Delete' || e.key === 'Backspace') && selection) {
+          e.preventDefault(); deleteSelected();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          e.preventDefault(); undo();
+        } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+          e.preventDefault(); redo();
+        } else if (e.key === 'Escape') {
+          connectMode = false; connectFrom = null;
+          $('btnConnectMode').classList.remove('active');
+          $('stage').classList.remove('connecting');
+          selection = null; renderInspector(); renderCanvas();
+        }
+      });
+
+      // Minimap click to pan
+      $('minimapSvg').addEventListener('mousedown', (e) => {
+        const svg = $('minimapSvg');
+        const vb = svg.viewBox.baseVal;
+        const r = svg.getBoundingClientRect();
+        const wx = vb.x + ((e.clientX - r.left) / r.width) * vb.width;
+        const wy = vb.y + ((e.clientY - r.top) / r.height) * vb.height;
+        const st = $('stage').getBoundingClientRect();
+        panX = st.width / 2 - wx * zoom;
+        panY = st.height / 2 - wy * zoom;
+        applyTransform();
+      });
+
+      // Boot
+      diagrams = loadState();
+      activeId = diagrams[0]?.id;
+      renderAll();
+      setTimeout(fitToView, 60);
+    })();
+  </script>
+</body>
+</html>

@@ -17,7 +17,7 @@ export const AppFooter = () => {
       <div>
         <span>Clientmark CRM</span>
         <span style={{ margin: '0 8px' }}>•</span>
-        <span>Version 2.0</span>
+        <span>Workspace Platform</span>
       </div>
       <div>
         <span>All systems operational</span>

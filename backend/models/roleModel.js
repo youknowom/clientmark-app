@@ -27,6 +27,34 @@ const RoleSchema = new mongoose.Schema(
         trim: true,
       },
     ],
+
+    departmentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "departments",
+      default: null,
+    },
+
+    description: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    defaultDashboard: {
+      type: String,
+      enum: ["admin", "sales", "telecalling", "developer", "workspace", "custom"],
+      default: "workspace",
+    },
+
+    dashboardLayout: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+
+    isSystemRole: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

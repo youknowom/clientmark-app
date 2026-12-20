@@ -77,16 +77,6 @@ export const PreFooterCta = ({ onDemoClick, demoLoading }) => {
               </span>
             </span>
           </Link>
-
-          <button
-            type="button"
-            onClick={onDemoClick}
-            disabled={demoLoading}
-            className="cm-btn-white"
-            style={{ height: '52px', padding: '0 26px', fontSize: '15px' }}
-          >
-            {demoLoading ? 'Launching Sandbox...' : 'Test live demo sandbox'}
-          </button>
         </div>
       </div>
     </section>

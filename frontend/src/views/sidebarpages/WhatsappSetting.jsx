@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Container, Card, Form, Row, Col, Button, Spinner } from 'react-bootstrap'
 import { Helmet } from 'react-helmet'
 import toast from 'react-hot-toast'
@@ -59,68 +59,70 @@ const WhatsappSetting = () => {
   }
 
   return (
-    <Container className="mt-4 container-lg gap-2 d-md-flex p-0">
+    <div className="w-100 mt-2">
       <Helmet>
         <title>WhatsApp Settings — Clientmark</title>
       </Helmet>
 
-      <Col xs={12} sm={12} md={12} lg={12} xl={8}>
-        <Card>
-          <Card.Header className="mainBGColor text-white py-1 fw-bold">
-            WhatsApp Settings
-          </Card.Header>
+      <Row className="g-3">
+        <Col xs={12} xl={8} xxl={7}>
+          <Card className="shadow-xs border">
+            <Card.Header className="mainBGColor text-white py-2 fw-bold">
+              WhatsApp Cloud Credentials
+            </Card.Header>
 
-          <Card.Body>
-            <Row className="g-3">
-              <Col md={7}>
-                <Form.Group className="mb-3">
-                  <Form.Label>
-                    WhatsApp Instance ID <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={waCred.instanceId}
-                    onChange={(e) => {
-                      setWaCred({ ...waCred, instanceId: e.target.value })
-                      setError({ ...error, instanceId: '' })
-                    }}
-                    className="underline-input"
-                    placeholder="Enter Instance ID"
-                  />
-                  {error.instanceId && (
-                    <div className="text-danger small">{error.instanceId}</div>
-                  )}
-                </Form.Group>
+            <Card.Body>
+              <Row className="g-3">
+                <Col md={12}>
+                  <Form.Group className="mb-3">
+                    <Form.Label>
+                      WhatsApp Instance ID <span className="text-danger">*</span>
+                    </Form.Label>
+                    <Form.Control
+                      type="text"
+                      value={waCred.instanceId}
+                      onChange={(e) => {
+                        setWaCred({ ...waCred, instanceId: e.target.value })
+                        setError({ ...error, instanceId: '' })
+                      }}
+                      className="underline-input"
+                      placeholder="Enter Instance ID"
+                    />
+                    {error.instanceId && (
+                      <div className="text-danger small">{error.instanceId}</div>
+                    )}
+                  </Form.Group>
 
-                <Form.Group className="mb-3">
-                  <Form.Label>
-                    WhatsApp Token <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={waCred.token}
-                    onChange={(e) => {
-                      setWaCred({ ...waCred, token: e.target.value })
-                      setError({ ...error, token: '' })
-                    }}
-                    className="underline-input"
-                    placeholder="Enter WhatsApp Token"
-                  />
-                  {error.token && (
-                    <div className="text-danger small">{error.token}</div>
-                  )}
-                </Form.Group>
+                  <Form.Group className="mb-3">
+                    <Form.Label>
+                      WhatsApp Token <span className="text-danger">*</span>
+                    </Form.Label>
+                    <Form.Control
+                      type="text"
+                      value={waCred.token}
+                      onChange={(e) => {
+                        setWaCred({ ...waCred, token: e.target.value })
+                        setError({ ...error, token: '' })
+                      }}
+                      className="underline-input"
+                      placeholder="Enter WhatsApp Token"
+                    />
+                    {error.token && (
+                      <div className="text-danger small">{error.token}</div>
+                    )}
+                  </Form.Group>
 
-                {/* UPDATE BUTTON */}
-                <Button className="button" onClick={updateWaCred} disabled={isLoading}>
-                  {isLoading ? <Spinner size="sm" animation="border" /> : 'Update Credentials'}
-                </Button>
-              </Col>
-            </Row>
-          </Card.Body>
-        </Card>
-      </Col>
-    </Container>
+                  {/* UPDATE BUTTON */}
+                  <Button className="button" onClick={updateWaCred} disabled={isLoading}>
+                    {isLoading ? <Spinner size="sm" animation="border" /> : 'Update Credentials'}
+                  </Button>
+                </Col>
+              </Row>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+    </div>
   )
 }
 

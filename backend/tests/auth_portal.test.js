@@ -890,48 +890,9 @@ describe("Phase 1B: OTP, Password Reset, and Client Portal Security", () => {
       expect(decodedReg).toBeDefined();
       expect(decodedReg.tokenVersion).toBe(1);
 
-      // 2. Test demoLogin
-      // Ensure demo tenant and user exist
-      const demoTenant = await TenantModel.findOneAndUpdate(
-        { slug: "demo-workspace" },
-        {
-          $setOnInsert: {
-            companyName: "Clientmark Demo",
-            slug: "demo-workspace",
-            status: "Active",
-            isDemo: true,
-          },
-        },
-        { upsert: true, new: true }
-      );
-
-      const adminRole = await RoleModel.findOne({ roleName: "Admin" });
-      await UserModel.findOneAndUpdate(
-        { userName: "demo_admin", tenantId: demoTenant._id },
-        {
-          $setOnInsert: {
-            tenantId: demoTenant._id,
-            roleId: adminRole._id,
-            fullName: "Demo Admin",
-            userName: "demo_admin",
-            email: "demo@clientmark.com",
-            mobileNo: "+919999999999",
-            password: await bcrypt.hash("Demo1234!", 10),
-            status: "Active",
-            tokenVersion: 1,
-            isDemo: true,
-          },
-        },
-        { upsert: true, new: true }
-      );
-
+      // Verify /tenant/demo-login is no longer an open public endpoint
       const demoRes = await request(app).post("/tenant/demo-login");
-      expect(demoRes.status).toBe(200);
-      expect(demoRes.body.token).toBeDefined();
-
-      const decodedDemo = jwt.decode(demoRes.body.token);
-      expect(decodedDemo).toBeDefined();
-      expect(decodedDemo.tokenVersion).toBe(1);
+      expect([401, 404]).toContain(demoRes.status);
     });
   });
 });
