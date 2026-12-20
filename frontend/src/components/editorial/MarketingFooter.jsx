@@ -81,7 +81,6 @@ export function MarketingFooter({ light = false }) {
               <Link to="/about" className="bf-link">About</Link>
               <Link to="/privacy" className="bf-link">Privacy Policy</Link>
               <Link to="/terms" className="bf-link">Terms of Service</Link>
-              <Link to="/revamp-winter" className="bf-link">Winter &apos;26 Preview</Link>
             </div>
             <div>
               <h3 className="bf-col-title">Connect</h3>

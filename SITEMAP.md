@@ -40,9 +40,3 @@
 - [x] `editorial-workspace.css` — unified `#FAF9F6` canvas, `#FFFFFF` cards, `#E7E3DA` borders, `EB Garamond` headings, `DM Sans` UI, `Geist Mono` table headers, `#0FA76E` emerald focus rings, `#26251F`/`#E3A94F` amber-lip primary buttons, warm `NotificationsPanel` & `ChatbotWidget`
 - [ ] Per-screen bespoke polish & side-by-side `375px / 768px / 1280px / 1920px` screenshot pass on `BillingPage.jsx`, `AdminDashboard.jsx`, `AllLead.jsx`, `LeadPipelineBoard.jsx`, `ProjectDetails.jsx`, `ProjectPreview.jsx`
 - [ ] Extra roadmap features (per `product-analysis/FEATURE_ROADMAP.md` P0/P1 list — awaiting user priority confirmation)
-
-### Legacy Preview Routes Preserved
-- `/revamp-winter` — Winter '26 3D Christmas revamp page
-- `/original-landing` — Light-mode landing page restored from `fbf2174`
-- `/dark-landing` — Previous dark obsidian landing page
-*(Switch `ACTIVE_LANDING` at top of `frontend/src/App.js` anytime.)*

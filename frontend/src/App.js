@@ -9,9 +9,6 @@ import { SocketProvider } from './SocketContext'
 import { ThemeProvider } from './views/sidebarpages/ThemeContext'
 import { Analytics } from '@vercel/analytics/react'
 
-// Design-system mode flag for / ('editorial' | 'winter' | 'dark' | 'original')
-const ACTIVE_LANDING = 'editorial'
-
 // Lazy load pages
 const EditorialLanding = React.lazy(() => import('./views/editorial/EditorialLanding'))
 const EditorialPricing = React.lazy(() => import('./views/editorial/EditorialPricing'))
@@ -19,9 +16,6 @@ const EditorialFeatures = React.lazy(() => import('./views/editorial/EditorialFe
 const EditorialAbout = React.lazy(() => import('./views/editorial/EditorialInfoPages').then((m) => ({ default: m.EditorialAbout })))
 const EditorialPrivacy = React.lazy(() => import('./views/editorial/EditorialInfoPages').then((m) => ({ default: m.EditorialPrivacy })))
 const EditorialTerms = React.lazy(() => import('./views/editorial/EditorialInfoPages').then((m) => ({ default: m.EditorialTerms })))
-const Landing = React.lazy(() => import('./views/landing/LandingPage'))
-const OriginalLanding = React.lazy(() => import('./views/landing/original_landing/OriginalLandingPage'))
-const RevampWinterLanding = React.lazy(() => import('./views/landing/revamp_winter/RevampWinterLanding'))
 const Register = React.lazy(() => import('./views/sidebarpages/RegisterPage'))
 const Login = React.lazy(() => import('./views/sidebarpages/LoginPage'))
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
@@ -82,9 +76,6 @@ const FaviconRouteSync = () => {
       '/forgot-password',
       '/accept-invitation',
       '/pagenotfound',
-      '/original-landing',
-      '/revamp-winter',
-      '/dark-landing',
     ].includes(pathname)
     if (isPublicEditorial) {
       resetToDefaultFavicon()
@@ -112,56 +103,22 @@ const App = () => {
           <SocketProvider>
             <AuthProvider>
               <Routes>
-                {/* Public Marketing Landing Page (switch ACTIVE_LANDING at top of App.js) */}
+                {/* Public Marketing Landing Page */}
                 <Route
                   path="/"
                   element={
                     <Suspense fallback={<SuspenseFallback />}>
-                      {ACTIVE_LANDING === 'editorial' ? (
-                        <EditorialLanding />
-                      ) : ACTIVE_LANDING === 'winter' ? (
-                        <RevampWinterLanding />
-                      ) : ACTIVE_LANDING === 'original' ? (
-                        <OriginalLanding />
-                      ) : (
-                        <Landing />
-                      )}
+                      <EditorialLanding />
                     </Suspense>
                   }
                 />
 
-                {/* Public Editorial Subpages (myjobb.ai Design System) */}
+                {/* Public Editorial Subpages */}
                 <Route path="/pricing" element={<Suspense fallback={<SuspenseFallback />}><EditorialPricing /></Suspense>} />
                 <Route path="/features" element={<Suspense fallback={<SuspenseFallback />}><EditorialFeatures /></Suspense>} />
                 <Route path="/about" element={<Suspense fallback={<SuspenseFallback />}><EditorialAbout /></Suspense>} />
                 <Route path="/privacy" element={<Suspense fallback={<SuspenseFallback />}><EditorialPrivacy /></Suspense>} />
                 <Route path="/terms" element={<Suspense fallback={<SuspenseFallback />}><EditorialTerms /></Suspense>} />
-
-                {/* Direct Preview Routes */}
-                <Route
-                  path="/revamp-winter"
-                  element={
-                    <Suspense fallback={<SuspenseFallback />}>
-                      <RevampWinterLanding />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/original-landing"
-                  element={
-                    <Suspense fallback={<SuspenseFallback />}>
-                      <OriginalLanding />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/dark-landing"
-                  element={
-                    <Suspense fallback={<SuspenseFallback />}>
-                      <Landing />
-                    </Suspense>
-                  }
-                />
 
                 {/* Public Registration Page */}
                 <Route
