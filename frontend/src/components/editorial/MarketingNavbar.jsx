@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import ClientmarkLogo from './ClientmarkLogo'
+import NavbarWinterVignette from './NavbarWinterVignette'
 
 const FEATURE_LINKS = [
   {
@@ -82,6 +83,9 @@ export function MarketingNavbar({ winterActive, onToggleWinter }) {
         aria-label="Primary"
         className={`mj-nav-pill ${scrolled ? 'is-scrolled' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}
       >
+        {/* Subtle festive winter scene across empty navbar pill gaps */}
+        <NavbarWinterVignette active={Boolean(winterActive) && !mobileOpen && !scrolled} />
+
         {/* Top Row */}
         <div
           style={{
@@ -90,10 +94,12 @@ export function MarketingNavbar({ winterActive, onToggleWinter }) {
             justifyContent: 'space-between',
             width: '100%',
             gap: '16px',
+            position: 'relative',
+            zIndex: 2,
           }}
         >
           <Link to="/" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
-            <ClientmarkLogo size={26} />
+            <ClientmarkLogo size={26} festive={Boolean(winterActive)} />
           </Link>
 
           {/* Desktop Center Links */}

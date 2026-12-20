@@ -3,8 +3,9 @@ import React, { useState } from 'react'
 /**
  * Clientmark Master Logo — Hexagonal 'C' + Checkmark Apex
  * Pairs with Anthropic-style crisp SVG stroke-draw animation on mount & hover.
+ * Optional `festive` prop adds a subtle Santa cap + snow dusting for Winter mode.
  */
-export function ClientmarkLogo({ size = 28, showWordmark = true, light = false }) {
+export function ClientmarkLogo({ size = 28, showWordmark = true, light = false, festive = false }) {
   const [hoverTick, setHoverTick] = useState(0)
 
   return (
@@ -19,6 +20,7 @@ export function ClientmarkLogo({ size = 28, showWordmark = true, light = false }
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="cm-logo-svg"
+        style={{ overflow: 'visible' }}
         aria-hidden="true"
       >
         {/* Hexagonal 'C' frame */}
@@ -42,6 +44,50 @@ export function ClientmarkLogo({ size = 28, showWordmark = true, light = false }
           pathLength="100"
           className="cm-logo-check"
         />
+
+        {/* Festive Winter Snow Dusting + Santa Cap */}
+        {festive && (
+          <g className="cm-logo-festive">
+            {/* Subtle snow dusting on top-right edge of C */}
+            <path
+              d="M17.2 4.2 Q20.5 5.4 23.8 7.8"
+              stroke="#FFFFFF"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              opacity="0.95"
+            />
+            {/* Tilted Santa Cap perched on top-left peak */}
+            <g transform="translate(0.5, -5.8) rotate(-14 11 10)">
+              {/* Red hat cone */}
+              <path
+                d="M5.5 11.5 C6.8 4.8, 12.2 2.4, 17.5 6.8 C15.2 8.2, 14.5 9.6, 15.6 11.5 Z"
+                fill="#E05E3A"
+                stroke="#B83B1B"
+                strokeWidth="0.6"
+              />
+              {/* Fluffy white brim */}
+              <rect
+                x="4.5"
+                y="10.4"
+                width="12"
+                height="3.2"
+                rx="1.6"
+                fill="#FFFFFF"
+                stroke="#E2E8F0"
+                strokeWidth="0.6"
+              />
+              {/* White pom-pom */}
+              <circle
+                cx="17.8"
+                cy="6.8"
+                r="2.1"
+                fill="#FFFFFF"
+                stroke="#E2E8F0"
+                strokeWidth="0.6"
+              />
+            </g>
+          </g>
+        )}
       </svg>
 
       {showWordmark && (
