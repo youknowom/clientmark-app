@@ -9,10 +9,24 @@
   overflow-x: auto;
   overflow-y: visible;
   max-width: 100%;
+  width: 100%;
   border-radius: var(--radius, 12px);
   border: 1px solid hsl(var(--border));
   background-color: hsl(var(--card));
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-scroll-container::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.table-scroll-container::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.03);
+}
+.table-scroll-container::-webkit-scrollbar-thumb {
+  background: rgba(150, 150, 150, 0.35);
+  border-radius: 3px;
 }
 
 /* Table row styles */
@@ -22,6 +36,7 @@
   border-collapse: separate !important;
   border-spacing: 0 !important;
   color: hsl(var(--foreground)) !important;
+  width: 100% !important;
 }
 
 .user-table tbody tr {
@@ -42,6 +57,12 @@
   text-align: left;
   white-space: nowrap;
   border-bottom: 1px solid hsl(var(--border) / 0.6);
+}
+
+.user-table td.text-wrap,
+.user-table th.text-wrap {
+  white-space: normal !important;
+  word-break: break-word;
 }
 
 .user-table th {

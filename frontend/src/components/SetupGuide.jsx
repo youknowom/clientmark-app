@@ -30,7 +30,7 @@ const CATEGORIES = [
 
 const SetupGuide = ({
   mode = 'inline', // 'inline' | 'drawer'
-  isOpen = true,
+  isOpen = false,
   onClose,
   onLaunchWizard,
   onOpenChatbot,

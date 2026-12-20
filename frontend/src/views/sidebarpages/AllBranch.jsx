@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useContext } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import { Container, Card, Form, Row, Col, Button, Table, Spinner } from 'react-bootstrap'
 import { Helmet } from 'react-helmet'
 import { FaPencilAlt, FaTrashAlt } from 'react-icons/fa'
@@ -135,167 +135,195 @@ const AllBranch = () => {
   }, [])
 
   return (
-    <Container className="mt-4 container-lg gap-2 d-md-flex p-0">
+    <div className="w-100 mt-2">
       <Helmet>
         <title>Branches — Clientmark</title>
       </Helmet>
-      {/* left side section */}
-      <Col md={6}>
-        <Card>
-          <Card.Header className="mainBGColor text-white py-1 fw-bold">
-            {isEdit ? 'Update Branch' : 'Add New Branch'}
-          </Card.Header>
-          <Card.Body>
-            <Row className="g-3">
-              <Col md={6}>
-                <Form.Group className="mb-3">
-                  <Form.Label>
-                    Branch Name <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={formData.branchName}
-                    onChange={(e) => {
-                      setFormData({ ...formData, branchName: e.target.value })
-                      setError({ ...error, branchName: '' })
-                    }}
-                    className="underline-input"
-                    placeholder="Enter branch name"
-                  />
-                  {error.branchName && <div className="text-danger small">{error.branchName}</div>}
-                </Form.Group>
-              </Col>
 
-              <Col md={6}>
-                <Form.Group className="mb-3">
-                  <Form.Label>
-                    Branch Code <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={formData.branchCode}
-                    onChange={(e) => {
-                      setFormData({ ...formData, branchCode: e.target.value.trim() })
-                      setError({ ...error, branchCode: '' })
-                    }}
-                    className="underline-input"
-                    placeholder="Enter branch code"
-                  />
-                  {error.branchCode && <div className="text-danger small">{error.branchCode}</div>}
-                </Form.Group>
-              </Col>
+      <Row className="g-3">
+        {/* left side section */}
+        <Col xs={12} lg={6}>
+          <Card className="shadow-xs border h-100">
+            <Card.Header className="mainBGColor text-white py-2 fw-bold">
+              {isEdit ? 'Update Branch' : 'Add New Branch'}
+            </Card.Header>
+            <Card.Body>
+              <Row className="g-3">
+                <Col md={6}>
+                  <Form.Group className="mb-3">
+                    <Form.Label>
+                      Branch Name <span className="text-danger">*</span>
+                    </Form.Label>
+                    <Form.Control
+                      type="text"
+                      value={formData.branchName}
+                      onChange={(e) => {
+                        setFormData({ ...formData, branchName: e.target.value })
+                        setError({ ...error, branchName: '' })
+                      }}
+                      className="underline-input"
+                      placeholder="Enter branch name"
+                    />
+                    {error.branchName && <div className="text-danger small">{error.branchName}</div>}
+                  </Form.Group>
+                </Col>
 
-              <Col md={12}>
-                {hasPermission(userData, 'add:branch') && !isEdit && (
-                  <Button
-                    className="button"
-                    onClick={handleSubmit}
-                    disabled={isLoading === 'submit'}
-                  >
-                    {isLoading === 'submit' ? (
-                      <Spinner size="sm" animation="border" />
-                    ) : (
-                      'Add Branch'
-                    )}
-                  </Button>
-                )}
+                <Col md={6}>
+                  <Form.Group className="mb-3">
+                    <Form.Label>
+                      Branch Code <span className="text-danger">*</span>
+                    </Form.Label>
+                    <Form.Control
+                      type="text"
+                      value={formData.branchCode}
+                      onChange={(e) => {
+                        setFormData({ ...formData, branchCode: e.target.value.trim() })
+                        setError({ ...error, branchCode: '' })
+                      }}
+                      className="underline-input"
+                      placeholder="Enter branch code"
+                    />
+                    {error.branchCode && <div className="text-danger small">{error.branchCode}</div>}
+                  </Form.Group>
+                </Col>
 
-                {hasPermission(userData, 'update:branch') && isEdit && (
-                  <Button
-                    className="button"
-                    onClick={handleSubmit}
-                    disabled={isLoading === 'submit'}
-                  >
-                    {isLoading === 'submit' ? (
-                      <Spinner size="sm" animation="border" />
-                    ) : (
-                      'Update Branch'
-                    )}
-                  </Button>
-                )}
+                <Col md={12}>
+                  {hasPermission(userData, 'add:branch') && !isEdit && (
+                    <Button
+                      className="button"
+                      onClick={handleSubmit}
+                      disabled={isLoading === 'submit'}
+                    >
+                      {isLoading === 'submit' ? (
+                        <Spinner size="sm" animation="border" />
+                      ) : (
+                        'Add Branch'
+                      )}
+                    </Button>
+                  )}
 
-                {isEdit && (
-                  <Button className="button ms-2" onClick={resetForm}>
-                    Cancel
-                  </Button>
-                )}
-              </Col>
-            </Row>
-          </Card.Body>
-        </Card>
-      </Col>
+                  {hasPermission(userData, 'update:branch') && isEdit && (
+                    <Button
+                      className="button"
+                      onClick={handleSubmit}
+                      disabled={isLoading === 'submit'}
+                    >
+                      {isLoading === 'submit' ? (
+                        <Spinner size="sm" animation="border" />
+                      ) : (
+                        'Update Branch'
+                      )}
+                    </Button>
+                  )}
 
-      {/* right Side section */}
-      <Col md={6} className='mt-2 mt-lg-0'>
-        <Card>
-          <Card.Header className="mainBGColor text-white py-1 fw-bold">All Branch</Card.Header>
-          <Card.Body>
-            <Table bordered hover striped responsive className="user-table">
-              <thead>
-                <tr>
-                  <th>Sr No</th>
-                  <th>Branch Name</th>
-                  <th>Branch Code</th>
-                  <th>No Of Users</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
+                  {isEdit && (
+                    <Button className="button ms-2" onClick={resetForm}>
+                      Cancel
+                    </Button>
+                  )}
+                </Col>
+              </Row>
+            </Card.Body>
+          </Card>
+        </Col>
 
-              <tbody>
-                {isLoading === 'branch-loading' ? (
-                  <tr>
-                    <td colSpan="5" className="text-center">
-                      <Spinner size="sm" animation="border" />
-                    </td>
-                  </tr>
-                ) : data.length === 0 ? (
-                  <tr>
-                    <td colSpan="5" className="text-center">
-                      --- No branch Found ---
-                    </td>
-                  </tr>
-                ) : (
-                  data?.map((d, idx) => (
-                    <tr key={d._id}>
-                      <td>{idx + 1}</td>
-                      <td>{d.branchName}</td>
-                      <td>{d.branchCode}</td>
-                      <td>{d.employeeCount}</td>
-                      <td>
-                        {hasPermission(userData, 'update:branch') && (
-                          <Button className="editSpan" onClick={() => handleEdit(d)}>
-                            <FaPencilAlt />
-                          </Button>
-                        )}
-                        {hasPermission(userData, 'delete:branch') && (
-                          <Button
-                            className="deleteicon"
-                            disabled={isLoading === 'delete'}
-                            onClick={() => deleteBranch(d._id)}
-                          >
-                            {isLoading === 'delete' ? (
-                              <Spinner animation="border" size="sm" />
-                            ) : (
-                              <FaTrashAlt size={10} />
-                            )}
-                          </Button>
-                        )}
-                      </td>
+        {/* right Side section */}
+        <Col xs={12} lg={6}>
+          <Card className="shadow-xs border h-100">
+            <Card.Header className="mainBGColor text-white py-2 fw-bold d-flex justify-content-between align-items-center">
+              <span>All Branches</span>
+              <span className="badge bg-secondary text-white font-monospace" style={{ fontSize: '11px' }}>
+                {data.length} Branches
+              </span>
+            </Card.Header>
+            <Card.Body className="p-0">
+              <div className="table-scroll-container border-0 rounded-0" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+                <Table bordered hover striped className="user-table align-middle mb-0">
+                  <thead className="sticky-top">
+                    <tr>
+                      <th style={{ width: '45px', textAlign: 'center' }}>Sr</th>
+                      <th>Branch Name</th>
+                      <th style={{ width: '110px' }}>Branch Code</th>
+                      <th style={{ width: '70px', textAlign: 'center' }}>Users</th>
+                      <th style={{ width: '85px', textAlign: 'center' }}>Action</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </Table>
-          </Card.Body>
-        </Card>
-      </Col>
+                  </thead>
+
+                  <tbody>
+                    {isLoading === 'branch-loading' ? (
+                      <tr>
+                        <td colSpan="5" className="text-center py-4">
+                          <Spinner size="sm" animation="border" />
+                        </td>
+                      </tr>
+                    ) : data.length === 0 ? (
+                      <tr>
+                        <td colSpan="5" className="text-center py-4 text-muted">
+                          --- No branch Found ---
+                        </td>
+                      </tr>
+                    ) : (
+                      data?.map((d, idx) => (
+                        <tr key={d._id}>
+                          <td className="text-center font-monospace text-muted">{idx + 1}</td>
+                          <td className="fw-semibold">{d.branchName}</td>
+                          <td>
+                            <code className="text-muted">{d.branchCode}</code>
+                          </td>
+                          <td className="text-center">
+                            <span className="badge bg-light text-dark border font-monospace">
+                              {d.employeeCount || 0}
+                            </span>
+                          </td>
+                          <td className="text-center" style={{ whiteSpace: 'nowrap' }}>
+                            <div className="d-inline-flex gap-1 justify-content-center">
+                              {hasPermission(userData, 'update:branch') && (
+                                <Button
+                                  variant="outline-primary"
+                                  size="sm"
+                                  className="p-1 px-2"
+                                  onClick={() => handleEdit(d)}
+                                  title="Edit Branch"
+                                >
+                                  <FaPencilAlt size={12} />
+                                </Button>
+                              )}
+                              {hasPermission(userData, 'delete:branch') && (
+                                <Button
+                                  variant="outline-danger"
+                                  size="sm"
+                                  className="p-1 px-2"
+                                  disabled={isLoading === 'delete'}
+                                  onClick={() => deleteBranch(d._id)}
+                                  title="Delete Branch"
+                                >
+                                  {isLoading === 'delete' ? (
+                                    <Spinner animation="border" size="sm" />
+                                  ) : (
+                                    <FaTrashAlt size={12} />
+                                  )}
+                                </Button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </Table>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
       <ConfirmationModal
         show={confirmState.show}
         message={confirmState.message}
         onConfirm={confirmState.onConfirm}
         onCancel={() => setConfirmState((prev) => ({ ...prev, show: false }))}
       />
-    </Container>
+    </div>
   )
 }
 

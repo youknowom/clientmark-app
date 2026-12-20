@@ -14,10 +14,10 @@
     left: 0;
     right: 0;
     height: 60px;
-    background: #FFFFFF;
-    border-top: 1px solid #E8E8E5;
+    background: var(--cm-bg-card, #FFFFFF);
+    border-top: 1px solid var(--cm-border-subtle, #E8E8E5);
     z-index: 1040;
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
   }
 
   .mobile-bottom-sidebar .nav {
@@ -34,7 +34,7 @@
     justify-content: center;
     gap: 3px;
     text-decoration: none;
-    color: #9CA3AF;
+    color: var(--cm-text-muted, #9CA3AF);
     padding: 6px 12px;
     border-radius: 8px;
     transition: color 0.15s;
@@ -43,12 +43,12 @@
   }
 
   .bottom-nav-item:hover {
-    color: var(--primary-color, #1A1F36);
+    color: var(--cm-brand-500, #E05E3A);
     text-decoration: none;
   }
 
   .bottom-nav-item.active {
-    color: var(--primary-color, #1A1F36);
+    color: var(--cm-brand-500, #E05E3A);
   }
 
   .bottom-nav-item .nav-icon {

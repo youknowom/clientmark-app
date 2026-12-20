@@ -314,11 +314,20 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 767px) {
+  .chatbot-launcher {
+    bottom: 74px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+  }
+
   .chatbot-window {
     right: 12px;
-    bottom: 80px;
+    bottom: 74px;
     width: calc(100vw - 24px);
-    height: 480px;
+    max-width: 380px;
+    height: calc(100vh - 120px);
+    max-height: 480px;
   }
 }

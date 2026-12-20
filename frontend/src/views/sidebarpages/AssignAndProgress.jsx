@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useContext } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import { Container, Card, Form, Row, Col, Button, Table, Spinner } from 'react-bootstrap'
 import { Helmet } from 'react-helmet'
 import { AuthContext } from '../../AuthContext'
@@ -131,14 +131,16 @@ const AssignAndProgress = ({ leadId }) => {
   }, [leadId])
 
   return (
-    <Container className="mt-4 container-lg gap-2 d-md-flex p-0">
+    <div className="w-100 mt-2">
       <Helmet>
         <title>Progress — Clientmark</title>
       </Helmet>
-      {/* left side section -- details and assignment */}
-      <Col md={6}>
-        <Card>
-          <Card.Header className="mainBGColor text-white py-1 fw-bold">Lead Details</Card.Header>
+
+      <Row className="g-3">
+        {/* left side section -- details and assignment */}
+        <Col xs={12} lg={6}>
+          <Card className="shadow-xs border h-100">
+            <Card.Header className="mainBGColor text-white py-2 fw-bold">Lead Details</Card.Header>
           <Card.Body>
             <Row className="g-2">
               <Col md={6}>
@@ -432,50 +434,53 @@ const AssignAndProgress = ({ leadId }) => {
       </Col>
 
       {/* right Side section -- progress hisotry */}
-      <Col md={6} className="mt-2 mt-lg-0">
-        <Card>
-          <Card.Header className="mainBGColor text-white py-1 fw-bold">
+      <Col xs={12} lg={6}>
+        <Card className="shadow-xs border h-100">
+          <Card.Header className="mainBGColor text-white py-2 fw-bold">
             Progress History
           </Card.Header>
-          <Card.Body>
-            <Table bordered hover striped responsive className="user-table">
-              <thead>
-                <tr>
-                  <th>Sr No</th>
-                  <th>Assign By</th>
-                  <th>Assign To</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
+          <Card.Body className="p-0">
+            <div className="table-scroll-container border-0 rounded-0" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+              <Table bordered hover striped className="user-table align-middle mb-0">
+                <thead className="sticky-top">
+                  <tr>
+                    <th style={{ width: '45px', textAlign: 'center' }}>Sr</th>
+                    <th>Assign By</th>
+                    <th>Assign To</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
 
-              <tbody>
-                {isLoading === 'progress-loading' ? (
-                  <tr>
-                    <td colSpan="5" className="text-center">
-                      <Spinner size="sm" animation="border" />
-                    </td>
-                  </tr>
-                ) : leadProgress.length === 0 ? (
-                  <tr>
-                    <td colSpan="5" className="text-center">
-                      --- No Progess Found ---
-                    </td>
-                  </tr>
-                ) : (
-                  leadProgress?.map((d, idx) => (
-                    <tr key={d._id}>
-                      <td>{idx + 1}</td>
-                      <td>{d.assignById.fullName}</td>
-                      <td>{d.assignToId.fullName}</td>
-                      <td>{formatDateTime(d.createdAt)}</td>
+                <tbody>
+                  {isLoading === 'progress-loading' ? (
+                    <tr>
+                      <td colSpan="4" className="text-center py-4">
+                        <Spinner size="sm" animation="border" />
+                      </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </Table>
+                  ) : leadProgress.length === 0 ? (
+                    <tr>
+                      <td colSpan="4" className="text-center py-4 text-muted">
+                        --- No Progress Found ---
+                      </td>
+                    </tr>
+                  ) : (
+                    leadProgress?.map((d, idx) => (
+                      <tr key={d._id}>
+                        <td className="text-center font-monospace text-muted">{idx + 1}</td>
+                        <td className="fw-semibold">{d.assignById?.fullName || 'System'}</td>
+                        <td>{d.assignToId?.fullName || '-'}</td>
+                        <td className="font-monospace text-muted" style={{ fontSize: '11.5px' }}>{formatDateTime(d.createdAt)}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </Table>
+            </div>
           </Card.Body>
         </Card>
       </Col>
+      </Row>
 
       <AssignAdminToTelecaller
         showAdminToTC={showAdminToTC}
@@ -503,7 +508,7 @@ const AssignAndProgress = ({ leadId }) => {
         onConfirm={confirmState.onConfirm}
         onCancel={() => setConfirmState((prev) => ({ ...prev, show: false }))}
       />
-    </Container>
+    </div>
   )
 }
 
