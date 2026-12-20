@@ -6,6 +6,7 @@ import ProtectedRoute from '../ProtectedRoute'
 import PermissionRoute from '../PermissionRoute'
 import routes from '../routes'
 import PageWrapper from './mycomponent/PageWrapper'
+import { EditorialNotFound } from '../views/editorial/EditorialInfoPages'
 
 const AppContent = () => {
   const location = useLocation()
@@ -34,6 +35,7 @@ const AppContent = () => {
             )
           })}
           <Route path="/" element={<Navigate to="dashboard" replace />} />
+          <Route path="*" element={<EditorialNotFound />} />
         </Routes>
       </AnimatePresence>
     </div>

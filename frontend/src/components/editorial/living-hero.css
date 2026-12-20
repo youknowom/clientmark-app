@@ -1,0 +1,360 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Clientmark — Living Animated Hero Ecosystem (living-hero.css)
+   Calm, GPU-composited floating pipeline/project/portal cards + organic SVG
+   workflow paths around the hero edges. Center stays 100% quiet.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.lhe-root {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Soft quiet radial mask keeping center text crisp & readable */
+.lhe-center-quiet {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 48% 54% at 50% 44%,
+    rgba(250, 249, 246, 0.56) 0%,
+    rgba(250, 249, 246, 0.16) 62%,
+    transparent 100%
+  );
+  z-index: 1;
+}
+
+/* SVG Workflow Curves Layer */
+.lhe-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.lhe-path-base {
+  fill: none;
+  stroke: rgba(15, 167, 110, 0.17);
+  stroke-width: 1.35;
+  stroke-linecap: round;
+}
+
+.lhe-path-soft {
+  fill: none;
+  stroke: rgba(15, 167, 110, 0.2);
+  stroke-width: 1.15;
+  stroke-dasharray: 5 8;
+  animation: lheDashDrift 16s linear infinite;
+}
+
+.lhe-node-halo {
+  fill: rgba(24, 226, 153, 0.2);
+  animation: lheNodePulse 4s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.lhe-node-core {
+  fill: #0fa76e;
+  opacity: 0.72;
+}
+
+@keyframes lheDashDrift {
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+
+@keyframes lheNodePulse {
+  0%, 100% {
+    opacity: 0.32;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.22);
+  }
+}
+
+/* Edge Floating Cards Base */
+.lhe-cards-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+
+.lhe-card {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(231, 227, 218, 0.92);
+  border-radius: 16px;
+  box-shadow:
+    0 14px 36px -20px rgba(38, 37, 31, 0.2),
+    0 2px 8px -2px rgba(15, 167, 110, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  color: #272620;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  will-change: transform, opacity;
+  transition: border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+.lhe-pill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(231, 227, 218, 0.92);
+  box-shadow: 0 10px 26px -16px rgba(38, 37, 31, 0.18);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #4f4b42;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+/* Staggered Positioning — Left Edge (Lead → Telecaller → Sales) */
+.lhe-lead-main {
+  left: 3.2%;
+  top: 25%;
+  width: 214px;
+  padding: 13px 14px;
+  animation: lheFloatA 9.5s ease-in-out infinite;
+}
+
+.lhe-lead-pill {
+  left: 5.5%;
+  top: 47%;
+  animation: lheFloatB 11.2s ease-in-out infinite;
+  animation-delay: -2.4s;
+}
+
+.lhe-handoff-pill {
+  left: 2.8%;
+  top: 61%;
+  animation: lheFloatC 12.6s ease-in-out infinite;
+  animation-delay: -5.2s;
+  opacity: 0.9;
+}
+
+/* Staggered Positioning — Right Edge (Project → Client Portal) */
+.lhe-wa-pill {
+  right: 5%;
+  top: 22%;
+  animation: lheFloatB 10.4s ease-in-out infinite;
+  animation-delay: -1.6s;
+}
+
+.lhe-project-main {
+  right: 3%;
+  top: 32%;
+  width: 220px;
+  padding: 13px 14px;
+  animation: lheFloatC 10.8s ease-in-out infinite;
+  animation-delay: -3.5s;
+}
+
+.lhe-portal-card {
+  right: 3.8%;
+  top: 56%;
+  width: 226px;
+  padding: 13px 14px;
+  animation: lheFloatA 12s ease-in-out infinite;
+  animation-delay: -6.1s;
+}
+
+/* Gentle Organic Vertical + Tiny Tilt Floats */
+@keyframes lheFloatA {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+
+@keyframes lheFloatB {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(3px, 8px, 0); }
+}
+
+@keyframes lheFloatC {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-3px, -7px, 0); }
+}
+
+/* Internal Card Typography & Status Micro-Animations */
+.lhe-eyebrow {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a857a;
+}
+
+.lhe-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0d0d0d;
+  line-height: 1.25;
+  margin-top: 3px;
+}
+
+.lhe-card-meta {
+  font-size: 11px;
+  color: #67635b;
+  margin-top: 2px;
+}
+
+.lhe-status-row {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(231, 227, 218, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lhe-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease;
+}
+
+.lhe-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.lhe-dot-ping::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0;
+  animation: lhePing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes lhePing {
+  0% { transform: scale(0.75); opacity: 0.7; }
+  80%, 100% { transform: scale(1.9); opacity: 0; }
+}
+
+.lhe-status-fade {
+  animation: lheTextSwap 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes lheTextSwap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Client Portal Progress Track */
+.lhe-progress-track {
+  margin-top: 9px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(231, 227, 218, 0.85);
+  overflow: hidden;
+}
+
+.lhe-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #0e3b31 0%, #0fa76e 55%, #18e299 100%);
+  transition: width 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lhe-check-pop {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #d4fae8;
+  border: 1px solid rgba(15, 167, 110, 0.35);
+  color: #0fa76e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease;
+}
+
+.lhe-check-pop.is-complete {
+  background: #0fa76e;
+  color: #ffffff;
+  transform: scale(1.1);
+  box-shadow: 0 0 0 4px rgba(24, 226, 153, 0.22);
+}
+
+/* Slight edge tuck on compact laptops (1024–1279px) */
+@media (max-width: 1320px) {
+  .lhe-lead-main { left: 1.4%; transform: scale(0.9); transform-origin: left center; }
+  .lhe-lead-pill { left: 2%; }
+  .lhe-handoff-pill { left: 1.4%; }
+  .lhe-project-main { right: 1.4%; transform: scale(0.9); transform-origin: right center; }
+  .lhe-portal-card { right: 1.6%; transform: scale(0.9); transform-origin: right center; }
+  .lhe-wa-pill { right: 2%; }
+}
+
+@media (max-width: 1180px) {
+  .lhe-lead-main,
+  .lhe-project-main,
+  .lhe-portal-card {
+    opacity: 0.72;
+  }
+  .lhe-lead-pill,
+  .lhe-handoff-pill,
+  .lhe-wa-pill {
+    display: none;
+  }
+}
+
+/* Tablet: keep organic paths & nodes only so headline stays spacious */
+@media (max-width: 1024px) {
+  .lhe-cards-layer {
+    display: none;
+  }
+}
+
+/* Mobile: ultra-subtle background path only */
+@media (max-width: 640px) {
+  .lhe-svg {
+    opacity: 0.55;
+  }
+}
+
+/* Accessibility: respect reduced motion completely */
+@media (prefers-reduced-motion: reduce) {
+  .lhe-card,
+  .lhe-pill,
+  .lhe-path-soft,
+  .lhe-node-halo,
+  .lhe-dot-ping::after,
+  .lhe-status-fade {
+    animation: none !important;
+  }
+}

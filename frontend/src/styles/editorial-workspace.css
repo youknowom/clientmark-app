@@ -1,0 +1,267 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Clientmark — Global Editorial Workspace Layer (editorial-workspace.css)
+   Applies the exact myjobb.ai warm ivory (#FAF9F6), crisp white cards,
+   #E7E3DA hairline borders, EB Garamond headings, DM Sans UI, Geist Mono tags,
+   #0FA76E emerald accents, and #26251F / #E3A94F amber-lip primary CTAs
+   across EVERY authenticated workspace screen (light mode default).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background-color: #faf9f6 !important;
+  color: #272620 !important;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif !important;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* App Shell Canvas */
+html[data-theme="light"] .wrapper,
+html[data-theme="light"] .body,
+html[data-theme="light"] .cm-main-content,
+html[data-theme="light"] .cm-app-content-container,
+html[data-theme="light"] .page-wrapper {
+  background-color: #faf9f6 !important;
+  color: #272620 !important;
+}
+
+/* Warm Cream Frosted Top Header */
+html[data-theme="light"] .cm-app-header,
+html[data-theme="light"] header.header,
+html[data-theme="light"] .header {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid #e7e3da !important;
+  box-shadow: 0 2px 12px -8px rgba(38, 37, 31, 0.1) !important;
+  color: #272620 !important;
+}
+
+/* Warm White / Parchment Sidebar */
+html[data-theme="light"] .cm-sidebar,
+html[data-theme="light"] .sidebar,
+html[data-theme="light"] aside.sidebar {
+  background: #fefaf1 !important;
+  border-right: 1px solid #e7e3da !important;
+  color: #272620 !important;
+}
+
+html[data-theme="light"] .cm-sidebar .nav-link,
+html[data-theme="light"] .sidebar-nav .nav-link {
+  color: #635d4e !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 500;
+  border-radius: 9999px !important;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme="light"] .cm-sidebar .nav-link:hover,
+html[data-theme="light"] .sidebar-nav .nav-link:hover {
+  background: #f4f1ea !important;
+  color: #0d0d0d !important;
+}
+
+html[data-theme="light"] .cm-sidebar .nav-link.active,
+html[data-theme="light"] .sidebar-nav .nav-link.active {
+  background: #d4fae8 !important;
+  color: #0f7652 !important;
+  border: 1px solid rgba(15, 167, 110, 0.28) !important;
+  font-weight: 600 !important;
+}
+
+/* Editorial Display Headings inside Workspace */
+html[data-theme="light"] .cm-app-content-container h1,
+html[data-theme="light"] .page-header-title,
+html[data-theme="light"] .cm-page-title {
+  font-family: 'EB Garamond', 'Iowan Old Style', Georgia, serif !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.015em !important;
+  color: #0d0d0d !important;
+}
+
+html[data-theme="light"] .cm-app-content-container h2 {
+  font-family: 'EB Garamond', 'Iowan Old Style', Georgia, serif !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  color: #0d0d0d !important;
+}
+
+/* Crisp White Editorial Cards */
+html[data-theme="light"] .card,
+html[data-theme="light"] .cm-card,
+html[data-theme="light"] .dash-card,
+html[data-theme="light"] .kpi-card,
+html[data-theme="light"] .report-card,
+html[data-theme="light"] .setting-card,
+html[data-theme="light"] .setup-guide-card {
+  background: #ffffff !important;
+  border: 1px solid #e7e3da !important;
+  border-radius: 18px !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03) !important;
+  color: #272620 !important;
+}
+
+/* Warm Cream Tables */
+html[data-theme="light"] table,
+html[data-theme="light"] .table {
+  color: #272620 !important;
+  border-color: #e7e3da !important;
+}
+
+html[data-theme="light"] table thead th,
+html[data-theme="light"] .table thead th {
+  background: #fbf6ec !important;
+  color: #635d4e !important;
+  font-family: 'Geist Mono', ui-monospace, monospace !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  border-bottom: 1px solid #e6dbc7 !important;
+}
+
+html[data-theme="light"] table tbody tr:hover,
+html[data-theme="light"] .table tbody tr:hover {
+  background: #fefaf1 !important;
+}
+
+html[data-theme="light"] table td,
+html[data-theme="light"] .table td {
+  border-color: #ede3d2 !important;
+}
+
+/* Inputs & Selects — Emerald Focus Ring */
+html[data-theme="light"] input.form-control,
+html[data-theme="light"] textarea.form-control,
+html[data-theme="light"] select.form-select,
+html[data-theme="light"] .cm-input {
+  background: #ffffff !important;
+  border: 1px solid #dfd9cd !important;
+  border-radius: 12px !important;
+  color: #272620 !important;
+  font-family: 'DM Sans', sans-serif !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+html[data-theme="light"] input.form-control:focus,
+html[data-theme="light"] textarea.form-control:focus,
+html[data-theme="light"] select.form-select:focus,
+html[data-theme="light"] .cm-input:focus {
+  border-color: #0fa76e !important;
+  box-shadow: 0 0 0 2px rgba(24, 226, 153, 0.3) !important;
+  outline: none !important;
+}
+
+/* Primary Buttons — Signature #26251F Ink + #E3A94F Amber Bottom Lip */
+html[data-theme="light"] .btn-primary,
+html[data-theme="light"] .cm-btn-primary {
+  background: #26251f !important;
+  border-color: #26251f !important;
+  color: #f8f1df !important;
+  border-radius: 9999px !important;
+  font-weight: 500 !important;
+  box-shadow: inset 0 -2px 0 #e3a94f, 0 8px 20px -10px rgba(38, 37, 31, 0.5) !important;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease !important;
+}
+
+html[data-theme="light"] .btn-primary:hover,
+html[data-theme="light"] .cm-btn-primary:hover {
+  transform: translateY(-1px);
+  background: #1a1914 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .btn-outline-secondary,
+html[data-theme="light"] .btn-secondary {
+  background: #fdfaf1 !important;
+  border: 1px solid #dfd9cd !important;
+  color: #272620 !important;
+  border-radius: 9999px !important;
+}
+
+html[data-theme="light"] .btn-outline-secondary:hover,
+html[data-theme="light"] .btn-secondary:hover {
+  background: #f4f1ea !important;
+  border-color: #c9c1b2 !important;
+}
+
+/* Modals & Popovers */
+html[data-theme="light"] .modal-content,
+html[data-theme="light"] .dropdown-menu,
+html[data-theme="light"] .np-dropdown {
+  background: #ffffff !important;
+  border: 1px solid #e7e3da !important;
+  border-radius: 20px !important;
+  box-shadow: 0 24px 60px -24px rgba(38, 37, 31, 0.25) !important;
+  color: #272620 !important;
+}
+
+html[data-theme="light"] .modal-header,
+html[data-theme="light"] .modal-footer {
+  border-color: #ede3d2 !important;
+}
+
+/* Footer */
+html[data-theme="light"] footer.footer,
+html[data-theme="light"] .cm-app-footer {
+  background: #faf9f6 !important;
+  border-top: 1px solid #e7e3da !important;
+  color: #8a857a !important;
+}
+
+/* Notifications Panel warm fix (was hardcoded dark!) */
+html[data-theme="light"] .np-dropdown * {
+  color: #272620;
+}
+html[data-theme="light"] .np-header {
+  background: #fbf6ec !important;
+  border-bottom: 1px solid #e7e3da !important;
+}
+html[data-theme="light"] .np-item:hover {
+  background: #fefaf1 !important;
+}
+
+/* Chatbot Widget warm editorial styling */
+html[data-theme="light"] .chatbot-launcher {
+  background: #0e3b31 !important;
+  color: #f8f1df !important;
+  box-shadow: 0 12px 30px -10px rgba(14, 59, 49, 0.55) !important;
+  border: 1px solid rgba(227, 169, 79, 0.45) !important;
+}
+
+html[data-theme="light"] .chatbot-window {
+  background: #faf9f6 !important;
+  border: 1px solid #e7e3da !important;
+  border-radius: 22px !important;
+  box-shadow: 0 24px 64px -20px rgba(38, 37, 31, 0.28) !important;
+}
+
+/* Badges & Pills */
+html[data-theme="light"] .badge.bg-success {
+  background-color: #d4fae8 !important;
+  color: #0f7652 !important;
+  border: 1px solid rgba(15, 167, 110, 0.25);
+}
+
+/* Mobile Bottom Nav */
+html[data-theme="light"] .bottom-sidebar,
+html[data-theme="light"] .cm-bottom-nav {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(14px);
+  border-top: 1px solid #e7e3da !important;
+}
+
+/* Subtle 6px Scrollbar (exact reference match) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(103, 99, 91, 0.25);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(103, 99, 91, 0.45);
+}

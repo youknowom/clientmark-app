@@ -4,10 +4,10 @@ import apiClient from '../../api/axiosClient'
 const ThemeContext = createContext()
 
 const defaultTheme = {
-  primaryColor: '#111827',
-  secondaryColor: '#E05E3A',
-  backgroundColor: '#FBFBF9',
-  textColor: '#111827',
+  primaryColor: '#0E3B31',
+  secondaryColor: '#0FA76E',
+  backgroundColor: '#FAF9F6',
+  textColor: '#272620',
 }
 
 // Convert hex to HSL or darker tint for hover
@@ -33,13 +33,13 @@ function adjustHex(hex, percent) {
 }
 
 export const ThemeProvider = ({ children }) => {
-  // Mode: default to 'dark' for luxury studio aesthetic
+  // Mode: default to 'light' for the warm editorial #FAF9F6 design system
   const [mode, setMode] = useState(() => {
     try {
       const savedMode = localStorage.getItem('cm_theme_mode')
       if (savedMode === 'dark' || savedMode === 'light') return savedMode
     } catch (e) {}
-    return 'dark'
+    return 'light'
   })
 
   // Tenant custom branding

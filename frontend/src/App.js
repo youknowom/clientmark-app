@@ -9,10 +9,16 @@ import { SocketProvider } from './SocketContext'
 import { ThemeProvider } from './views/sidebarpages/ThemeContext'
 import { Analytics } from '@vercel/analytics/react'
 
-// Toggle this flag to switch back to the full LandingPage.jsx after the UI/UX revamp
-const USE_REVAMP_WINTER_LANDING = true
+// Design-system mode flag for / ('editorial' | 'winter' | 'dark' | 'original')
+const ACTIVE_LANDING = 'editorial'
 
 // Lazy load pages
+const EditorialLanding = React.lazy(() => import('./views/editorial/EditorialLanding'))
+const EditorialPricing = React.lazy(() => import('./views/editorial/EditorialPricing'))
+const EditorialFeatures = React.lazy(() => import('./views/editorial/EditorialFeatures'))
+const EditorialAbout = React.lazy(() => import('./views/editorial/EditorialInfoPages').then((m) => ({ default: m.EditorialAbout })))
+const EditorialPrivacy = React.lazy(() => import('./views/editorial/EditorialInfoPages').then((m) => ({ default: m.EditorialPrivacy })))
+const EditorialTerms = React.lazy(() => import('./views/editorial/EditorialInfoPages').then((m) => ({ default: m.EditorialTerms })))
 const Landing = React.lazy(() => import('./views/landing/LandingPage'))
 const OriginalLanding = React.lazy(() => import('./views/landing/original_landing/OriginalLandingPage'))
 const RevampWinterLanding = React.lazy(() => import('./views/landing/revamp_winter/RevampWinterLanding'))
@@ -27,6 +33,8 @@ const AcceptInvitation = React.lazy(() => import('./views/sidebarpages/AcceptInv
 import './styles/globals.css'
 import './styles/base.css'
 import './scss/style.scss'
+import './styles/myjobb-tokens.css'
+import './styles/editorial-workspace.css'
 
 // Loading fallback — minimal, branded
 const SuspenseFallback = memo(() => (
@@ -62,7 +70,23 @@ const FaviconRouteSync = () => {
 
   useEffect(() => {
     const pathname = location.pathname.replace(/\/+$/, '') || '/'
-    if (pathname === '/' || pathname === '/original-landing' || pathname === '/revamp-winter') {
+    const isPublicEditorial = [
+      '/',
+      '/pricing',
+      '/features',
+      '/about',
+      '/privacy',
+      '/terms',
+      '/login',
+      '/register',
+      '/forgot-password',
+      '/accept-invitation',
+      '/pagenotfound',
+      '/original-landing',
+      '/revamp-winter',
+      '/dark-landing',
+    ].includes(pathname)
+    if (isPublicEditorial) {
       resetToDefaultFavicon()
     } else {
       const saved =
@@ -88,17 +112,32 @@ const App = () => {
           <SocketProvider>
             <AuthProvider>
               <Routes>
-                {/* Public Marketing Landing Page (switch USE_REVAMP_WINTER_LANDING to revert) */}
+                {/* Public Marketing Landing Page (switch ACTIVE_LANDING at top of App.js) */}
                 <Route
                   path="/"
                   element={
                     <Suspense fallback={<SuspenseFallback />}>
-                      {USE_REVAMP_WINTER_LANDING ? <RevampWinterLanding /> : <Landing />}
+                      {ACTIVE_LANDING === 'editorial' ? (
+                        <EditorialLanding />
+                      ) : ACTIVE_LANDING === 'winter' ? (
+                        <RevampWinterLanding />
+                      ) : ACTIVE_LANDING === 'original' ? (
+                        <OriginalLanding />
+                      ) : (
+                        <Landing />
+                      )}
                     </Suspense>
                   }
                 />
 
-                {/* Direct Preview Routes during UI/UX Revamp */}
+                {/* Public Editorial Subpages (myjobb.ai Design System) */}
+                <Route path="/pricing" element={<Suspense fallback={<SuspenseFallback />}><EditorialPricing /></Suspense>} />
+                <Route path="/features" element={<Suspense fallback={<SuspenseFallback />}><EditorialFeatures /></Suspense>} />
+                <Route path="/about" element={<Suspense fallback={<SuspenseFallback />}><EditorialAbout /></Suspense>} />
+                <Route path="/privacy" element={<Suspense fallback={<SuspenseFallback />}><EditorialPrivacy /></Suspense>} />
+                <Route path="/terms" element={<Suspense fallback={<SuspenseFallback />}><EditorialTerms /></Suspense>} />
+
+                {/* Direct Preview Routes */}
                 <Route
                   path="/revamp-winter"
                   element={
@@ -112,6 +151,14 @@ const App = () => {
                   element={
                     <Suspense fallback={<SuspenseFallback />}>
                       <OriginalLanding />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/dark-landing"
+                  element={
+                    <Suspense fallback={<SuspenseFallback />}>
+                      <Landing />
                     </Suspense>
                   }
                 />

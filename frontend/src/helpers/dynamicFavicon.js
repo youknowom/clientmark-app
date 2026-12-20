@@ -1,8 +1,8 @@
 import { BASE_URL } from '../api/axiosClient'
 
-// OG Clientmark Favicon as a direct SVG Data-URI (instant 0ms render, zero network requests, no caching issues)
+// OG Clientmark Favicon as a direct SVG Data-URI (Hexagonal 'C' + Emerald Checkmark on #0E3B31)
 export const OG_FAVICON_DATA_URI =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Crect width='64' height='64' rx='16' fill='%23E05E3A'/%3E%3Cpath d='M16 20h32M16 32h22M16 44h26' stroke='%23FFFFFF' stroke-width='5.5' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='44' r='5' fill='%23FFFFFF'/%3E%3C/svg%3E"
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Crect width='64' height='64' rx='16' fill='%230E3B31'/%3E%3Cpath d='M45 20.5 L32 13 L15 22.8 L15 41.2 L32 51 L45 43.5' fill='none' stroke='%23F8F1DF' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M27 32.5 L34.5 40 L52 22.5' fill='none' stroke='%2318E299' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
 
 export const DEFAULT_FAVICON_URL = OG_FAVICON_DATA_URI
 export const STORAGE_KEY = 'cm_custom_favicon'
