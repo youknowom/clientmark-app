@@ -49,6 +49,64 @@ const COLOR_PRESETS = [
   { hex: '#6366F1', name: 'Royal Indigo' },
 ]
 
+const buildFallbackBlueprint = (formData) => {
+  const company = formData.companyName?.trim() || 'Your Workspace'
+  const industry = formData.industry || 'Other Business Services'
+  return {
+    industry,
+    summary: `${company}: Pre-configured ${industry} workspace with lead pipeline, client portal delivery, and role-based permissions.`,
+    recommendedModules: [
+      { id: 'leads', name: 'Lead Management', reason: 'Capture incoming leads, qualify prospects, and track deal stages.' },
+      { id: 'projects', name: 'Projects & Client Portal', reason: 'Deliver milestones and share live progress with clients.' },
+      { id: 'whatsapp', name: 'WhatsApp Messaging', reason: 'Automate follow-ups and client status updates.' },
+      { id: 'reports', name: 'Analytics & Reports', reason: 'Monitor pipeline conversion and team delivery velocity.' },
+    ],
+    departments: [
+      { name: 'Sales & Growth', code: 'SALES', description: 'Lead qualification, discovery calls, and deal closing.' },
+      { name: 'Client Delivery', code: 'DELIV', description: 'Project execution, milestones, and client communication.' },
+      { name: 'Operations', code: 'OPS', description: 'Workspace administration, reporting, and quality assurance.' },
+    ],
+    roles: [
+      {
+        roleName: 'Account Executive',
+        departmentCode: 'SALES',
+        description: 'Manages inbound leads, follow-ups, and deal progression.',
+        defaultDashboard: 'sales',
+        permissions: ['view:lead-master', 'add:lead', 'view:lead', 'update:lead', 'view:report-master', 'view:bde-lead-report'],
+      },
+      {
+        roleName: 'Project Manager',
+        departmentCode: 'DELIV',
+        description: 'Coordinates project milestones, tasks, and client portal updates.',
+        defaultDashboard: 'developer',
+        permissions: ['view:project-master', 'add:project', 'view:project', 'view:report-master', 'view:project-status-report'],
+      },
+      {
+        roleName: 'Telecaller',
+        departmentCode: 'SALES',
+        description: 'Handles initial lead outreach and call qualification.',
+        defaultDashboard: 'telecalling',
+        permissions: ['view:lead-master', 'view:lead', 'update:lead', 'view:telecaller-lead-report'],
+      },
+    ],
+    leadPipeline: {
+      name: `${industry.split('/')[0].trim()} Pipeline`,
+      stages: [
+        { name: 'New Lead', category: 'open' },
+        { name: 'Telecalling', category: 'in_progress' },
+        { name: 'Qualified / Proposal', category: 'in_progress' },
+        { name: 'Closed Won', category: 'won' },
+        { name: 'Closed Lost', category: 'lost' },
+      ],
+    },
+    brandRecommendation: {
+      accentColor: formData.brandColor || '#0FA76E',
+      themeName: 'Clientmark Emerald',
+    },
+    source: 'local_fallback',
+  }
+}
+
 const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
   const [currentStep, setCurrentStep] = useState(1) // 1: Questions, 2: AI Generating, 3: Review Blueprint, 4: Applying/Success
 
@@ -110,6 +168,7 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
       }
     } catch {
       toast.error('Could not reach AI engine, loading optimal industry template.')
+      setBlueprint(buildFallbackBlueprint(formData))
       setGenerating(false)
       setCurrentStep(3)
     }
