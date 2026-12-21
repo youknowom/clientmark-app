@@ -291,8 +291,27 @@ const registerTenant = async (req, res) => {
       });
     }
 
-    // Generate unique slug
+    // Generate unique slug (avoid reserved public/app routes)
+    const RESERVED_SLUGS = new Set([
+      "login",
+      "register",
+      "pricing",
+      "features",
+      "about",
+      "privacy",
+      "terms",
+      "forgot-password",
+      "accept-invitation",
+      "pagenotfound",
+      "project-preview",
+      "dashboard",
+      "billing",
+      "api",
+    ]);
     let slug = generateSlug(companyName);
+    if (!slug || RESERVED_SLUGS.has(slug)) {
+      slug = `${slug || "team"}-workspace`;
+    }
     const existingSlug = await TenantModel.findOne({ slug });
     if (existingSlug) {
       slug = `${slug}-${Date.now().toString(36)}`;

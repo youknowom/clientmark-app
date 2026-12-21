@@ -4,14 +4,17 @@ import { toast } from 'react-hot-toast'
 import Cookies from 'js-cookie'
 import axiosClient from '../../api/axiosClient'
 import { ClientmarkLogo } from '../../components/brand/ClientmarkLogo'
+import { AuthLivePreview } from '../../components/brand/AuthLivePreview'
+import { AuthFlowBackdrop } from '../../components/brand/AuthFlowBackdrop'
+import SeoHead from '../../components/seo/SeoHead'
 import '../sidebarCSS/login.css'
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
 const LogoMark = ({ size = 20, color = 'white' }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
-    <rect width="32" height="32" rx="8" fill={color === 'white' ? '#E05E3A' : '#111827'} />
+    <rect width="32" height="32" rx="8" fill={color === 'white' ? '#0FA76E' : '#26251F'} />
     <path d="M8 10h16M8 16h11M8 22h14" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
-    <circle cx="24" cy="22" r="2.8" fill={color === 'white' ? '#E05E3A' : '#111827'} stroke="white" strokeWidth="1.6" />
+    <circle cx="24" cy="22" r="2.8" fill={color === 'white' ? '#0FA76E' : '#26251F'} stroke="white" strokeWidth="1.6" />
   </svg>
 )
 
@@ -107,8 +110,10 @@ const RegisterPage = () => {
 
   return (
     <div className="auth-root">
+      <SeoHead title="Create your workspace — Clientmark" noindex />
       {/* ── Left Architectural Panel ────────────────────────────────────────── */}
       <div className="auth-left" aria-hidden="true">
+        <AuthFlowBackdrop />
         <div className="auth-left-top">
           <Link to="/" className="auth-brand">
             <ClientmarkLogo size={32} />
@@ -132,6 +137,8 @@ const RegisterPage = () => {
               </li>
             ))}
           </ul>
+
+          <AuthLivePreview />
         </div>
 
         <div className="auth-left-bottom">

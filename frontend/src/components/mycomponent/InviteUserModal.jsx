@@ -247,8 +247,8 @@ const InviteUserModal = ({ show, onHide, onInvited }) => {
                 type="submit"
                 disabled={loading}
                 style={{
-                  background: 'var(--primary-color, #E05E3A)',
-                  borderColor: 'var(--primary-color, #E05E3A)',
+                  background: 'var(--primary-color, #0E3B31)',
+                  borderColor: 'var(--primary-color, #0E3B31)',
                   padding: '8px 20px',
                   fontWeight: 600,
                 }}

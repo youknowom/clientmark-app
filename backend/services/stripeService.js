@@ -54,11 +54,13 @@ export const createStripeCheckoutSession = async ({
   tenantId,
   successUrl,
   cancelUrl,
+  coupon = null,
 }) => {
   const stripe = getStripeInstance();
 
   const isYearly = billingCycle === "yearly";
-  const amount = isYearly ? (plan.yearlyPrice || plan.price * 10) : plan.price;
+  const baseAmount = isYearly ? (plan.yearlyPrice || plan.price * 10) : plan.price;
+  const amount = !coupon?.stripeCouponId && coupon?.finalPrice != null ? Math.max(1, coupon.finalPrice) : baseAmount;
   const currency = (plan.currency || "INR").toLowerCase();
 
   // Determine price item: predefined Stripe price ID or inline recurring price_data
@@ -107,6 +109,14 @@ export const createStripeCheckoutSession = async ({
     success_url: successUrl,
     cancel_url: cancelUrl,
   };
+
+  if (coupon?.stripeCouponId) {
+    sessionParams.discounts = [{ coupon: coupon.stripeCouponId }];
+  }
+  if (coupon?.code) {
+    sessionParams.metadata.couponCode = coupon.code;
+    sessionParams.metadata.discountAmount = String(coupon.discountAmount || 0);
+  }
 
   if (customerId) {
     sessionParams.customer = customerId;

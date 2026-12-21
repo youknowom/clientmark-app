@@ -4,16 +4,24 @@ import { Compass, ArrowLeft } from 'lucide-react'
 import { resetToDefaultFavicon } from '../../helpers/dynamicFavicon'
 import MarketingNavbar from '../../components/editorial/MarketingNavbar'
 import MarketingFooter from '../../components/editorial/MarketingFooter'
+import SeoHead from '../../components/seo/SeoHead'
+import { ORGANIZATION_SCHEMA } from '../../components/seo/schemas'
 import '../../styles/myjobb-tokens.css'
 
-function InfoShell({ eyebrow, title, subtitle, children }) {
+function InfoShell({ eyebrow, title, subtitle, seoTitle, seoDescription, canonicalPath = '/', noindex = false, children }) {
   useEffect(() => {
     resetToDefaultFavicon()
-    document.title = `${title} — Clientmark`
   }, [title])
 
   return (
     <div className="mj-scope" style={{ minHeight: '100vh' }}>
+      <SeoHead
+        title={seoTitle || `${title} — Clientmark`}
+        description={seoDescription || subtitle}
+        canonicalPath={canonicalPath}
+        noindex={noindex}
+        schemas={canonicalPath === '/about' ? [ORGANIZATION_SCHEMA] : []}
+      />
       <MarketingNavbar />
       <main style={{ maxWidth: '800px', margin: '0 auto', padding: '144px 20px 96px' }}>
         <div className="mj-eyebrow" style={{ marginBottom: '12px' }}>
@@ -42,11 +50,20 @@ export function EditorialAbout() {
       eyebrow="ABOUT CLIENTMARK"
       title="Built to replace messy handoffs."
       subtitle="Most agencies juggle a spreadsheet for leads, personal WhatsApp for follow-ups, and a separate project board for delivery. We built Clientmark so the whole journey lives under one roof."
+      seoTitle="About Clientmark — Built by Omkar Bagul for Agencies"
+      canonicalPath="/about"
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', fontSize: '15.5px', lineHeight: 1.72, color: '#2E2A22' }}>
         <p>
           Clientmark focuses on two things done cleanly: helping sales teams stay on top of every
           lead, and helping delivery teams keep clients informed without weekly status-email chases.
+        </p>
+        <p>
+          Founded by{' '}
+          <Link to="/about/omkar-bagul" style={{ color: '#0FA76E', fontWeight: 600, textDecoration: 'none' }}>
+            Omkar Bagul
+          </Link>
+          , Clientmark connects pre-sales lead queues directly to phased project delivery and an OTP-verified client portal.
         </p>
         <div style={{ background: '#FEFAF1', border: '1px solid #E6DBC7', borderRadius: '18px', padding: '24px' }}>
           <div className="mj-eyebrow" style={{ color: '#2F5C42', marginBottom: '8px' }}>OUR PRINCIPLE</div>
@@ -68,7 +85,7 @@ export function EditorialAbout() {
 
 export function EditorialPrivacy() {
   return (
-    <InfoShell eyebrow="LEGAL · PRIVACY" title="Privacy Policy" subtitle="Plain-English summary of how Clientmark handles workspace data.">
+    <InfoShell eyebrow="LEGAL · PRIVACY" title="Privacy Policy" subtitle="Plain-English summary of how Clientmark handles workspace data." canonicalPath="/privacy">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontSize: '15px', lineHeight: 1.72, color: '#2E2A22' }}>
         <p>Each workspace’s leads, projects, files, and team accounts are strictly scoped to your tenant account.</p>
         <p>Integration credentials (such as SMTP and WhatsApp tokens) are encrypted before being stored.</p>
@@ -80,7 +97,7 @@ export function EditorialPrivacy() {
 
 export function EditorialTerms() {
   return (
-    <InfoShell eyebrow="LEGAL · TERMS" title="Terms of Service" subtitle="Clear ground rules for using Clientmark workspaces.">
+    <InfoShell eyebrow="LEGAL · TERMS" title="Terms of Service" subtitle="Clear ground rules for using Clientmark workspaces." canonicalPath="/terms">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontSize: '15px', lineHeight: 1.72, color: '#2E2A22' }}>
         <p>You retain full ownership of all leads, project updates, attachments, and client records you create in Clientmark.</p>
         <p>Paid subscriptions renew according to your selected billing cycle and may be cancelled anytime prior to renewal.</p>
@@ -113,6 +130,7 @@ export function EditorialNotFound() {
         background: '#FAF9F6',
       }}
     >
+      <SeoHead title="Page not found — Clientmark" noindex />
       <div
         style={{
           width: 60,

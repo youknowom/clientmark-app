@@ -171,16 +171,17 @@ const RoleWorkspaceDashboard = () => {
 
       {/* ── Top Hero Banner ── */}
       <motion.div
-        initial={{ opacity: 0, y: -10 }}
+        initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.25 }}
         style={{
-          background: 'linear-gradient(135deg, #1A1F36 0%, #2E3856 100%)',
-          borderRadius: '16px',
+          background: 'linear-gradient(135deg, #FFFFFF 0%, #F2FBF7 100%)',
+          borderRadius: '20px',
+          border: '1px solid #E7E3DA',
           padding: '28px 32px',
-          color: '#FFFFFF',
-          marginBottom: '28px',
-          boxShadow: '0 10px 30px rgba(26, 31, 54, 0.12)',
+          color: '#26251F',
+          marginBottom: '24px',
+          boxShadow: '0 8px 24px -12px rgba(38, 37, 31, 0.1)',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
@@ -189,14 +190,16 @@ const RoleWorkspaceDashboard = () => {
         }}
       >
         <div style={{ maxWidth: '640px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
             <span
               style={{
-                background: 'rgba(255, 255, 255, 0.15)',
-                backdropFilter: 'blur(8px)',
-                padding: '4px 12px',
-                borderRadius: '20px',
-                fontSize: '12px',
+                background: '#ECFDF5',
+                color: '#0E3B31',
+                border: '1px solid rgba(15, 167, 110, 0.25)',
+                padding: '4px 11px',
+                borderRadius: '9999px',
+                fontFamily: "var(--cm-font-mono, 'Geist Mono', monospace)",
+                fontSize: '11px',
                 fontWeight: 600,
                 letterSpacing: '0.05em',
                 textTransform: 'uppercase',
@@ -205,59 +208,81 @@ const RoleWorkspaceDashboard = () => {
                 gap: '6px',
               }}
             >
-              <Sparkles size={13} style={{ color: '#FCD34D' }} />
+              <Sparkles size={12} style={{ color: '#0FA76E' }} />
               Role Workspace
             </span>
             {departmentName && (
               <span
                 style={{
-                  background: 'rgba(255, 255, 255, 0.1)',
+                  background: '#FAF9F6',
+                  color: '#535045',
+                  border: '1px solid #E7E3DA',
                   padding: '4px 10px',
-                  borderRadius: '20px',
-                  fontSize: '12px',
+                  borderRadius: '9999px',
+                  fontSize: '11.5px',
+                  fontWeight: 500,
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '5px',
                 }}
               >
-                <Building2 size={13} />
+                <Building2 size={12} style={{ color: '#6D6A5E' }} />
                 {departmentName}
               </span>
             )}
           </div>
-          <h1 style={{ fontSize: '26px', fontWeight: 700, margin: '0 0 6px 0', color: '#FFFFFF' }}>
+          <h1
+            style={{
+              fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
+              fontSize: '32px',
+              fontWeight: 500,
+              margin: '0 0 6px 0',
+              color: '#26251F',
+              letterSpacing: '-0.02em',
+              lineHeight: 1.15,
+            }}
+          >
             Welcome, {userData?.fullName || 'Colleague'}
           </h1>
-          <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255, 255, 255, 0.8)', lineHeight: '1.5' }}>
-            Your workspace is customized for your role as <strong>{roleName}</strong> at <strong>{companyName}</strong>.
-            You only see the tools, reports, and modules assigned to your responsibilities.
+          <p style={{ margin: 0, fontSize: '13.5px', color: '#535045', lineHeight: '1.55' }}>
+            Your workspace is customized for your role as <strong style={{ color: '#26251F' }}>{roleName}</strong> at{' '}
+            <strong style={{ color: '#26251F' }}>{companyName}</strong>. You only see the tools, reports, and modules
+            assigned to your responsibilities.
           </p>
         </div>
 
-        {/* Quick badges */}
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+        {/* Quick actions */}
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           {hasPermission(userData, 'add:lead') && (
             <button
               onClick={() => navigate('/add-lead')}
               style={{
-                background: 'var(--primary-color, #E05E3A)',
-                color: '#FFFFFF',
-                border: 'none',
-                padding: '10px 18px',
-                borderRadius: '10px',
+                background: '#26251F',
+                color: '#FAF9F6',
+                border: '1px solid #26251F',
+                padding: '10px 20px',
+                borderRadius: '9999px',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                boxShadow: '0 4px 14px rgba(224, 94, 58, 0.35)',
-                transition: 'transform 0.15s ease',
+                gap: '7px',
+                boxShadow: '0 4px 12px rgba(38, 37, 31, 0.14)',
+                transition: 'all 0.15s ease',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-1px)')}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = '#0E3B31'
+                e.currentTarget.style.borderColor = '#0E3B31'
+                e.currentTarget.style.transform = 'translateY(-1px)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = '#26251F'
+                e.currentTarget.style.borderColor = '#26251F'
+                e.currentTarget.style.transform = 'translateY(0)'
+              }}
             >
-              <PlusCircle size={16} />
+              <PlusCircle size={15} />
               New Lead
             </button>
           )}
@@ -266,23 +291,23 @@ const RoleWorkspaceDashboard = () => {
             <button
               onClick={() => navigate('/add-project')}
               style={{
-                background: 'rgba(255, 255, 255, 0.16)',
-                color: '#FFFFFF',
-                border: '1px solid rgba(255, 255, 255, 0.25)',
-                padding: '10px 18px',
-                borderRadius: '10px',
+                background: '#FFFFFF',
+                color: '#26251F',
+                border: '1px solid #DFDBD0',
+                padding: '10px 20px',
+                borderRadius: '9999px',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                transition: 'background 0.15s ease',
+                gap: '7px',
+                transition: 'all 0.15s ease',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.25)')}
-              onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)')}
+              onMouseEnter={(e) => (e.currentTarget.style.background = '#F4F1EA')}
+              onMouseLeave={(e) => (e.currentTarget.style.background = '#FFFFFF')}
             >
-              <PlusCircle size={16} />
+              <PlusCircle size={15} />
               New Project
             </button>
           )}
@@ -456,11 +481,11 @@ const RoleWorkspaceDashboard = () => {
         <div
           style={{
             background: '#FFFFFF',
-            borderRadius: '14px',
-            border: '1px solid #E5E7EB',
-            padding: '20px 24px',
-            marginBottom: '28px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+            borderRadius: '18px',
+            border: '1px solid #E7E3DA',
+            padding: '22px 24px',
+            marginBottom: '26px',
+            boxShadow: '0 4px 16px -8px rgba(38, 37, 31, 0.06)',
           }}
         >
           <div
@@ -468,27 +493,37 @@ const RoleWorkspaceDashboard = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '12px',
               marginBottom: '16px',
             }}
           >
             <div>
-              <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#1F2937', margin: 0 }}>
+              <h3
+                style={{
+                  fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
+                  fontSize: '21px',
+                  fontWeight: 500,
+                  color: '#26251F',
+                  margin: 0,
+                }}
+              >
                 Deal & Lead Pipeline Flow
               </h3>
-              <p style={{ fontSize: '13px', color: '#6B7280', margin: '2px 0 0 0' }}>
+              <p style={{ fontSize: '13px', color: '#6D6A5E', margin: '2px 0 0 0' }}>
                 Active volume across your organization's configured pipeline stages
               </p>
             </div>
             <button
               onClick={() => navigate('/all-lead')}
               style={{
-                background: '#F3F4F6',
-                border: '1px solid #E5E7EB',
-                borderRadius: '8px',
-                padding: '6px 14px',
-                fontSize: '12px',
+                background: '#FAF9F6',
+                border: '1px solid #DFDBD0',
+                borderRadius: '9999px',
+                padding: '7px 15px',
+                fontSize: '12.5px',
                 fontWeight: 600,
-                color: '#374151',
+                color: '#26251F',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -502,7 +537,7 @@ const RoleWorkspaceDashboard = () => {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: `repeat(auto-fit, minmax(140px, 1fr))`,
+              gridTemplateColumns: `repeat(auto-fit, minmax(150px, 1fr))`,
               gap: '12px',
             }}
           >
@@ -511,21 +546,47 @@ const RoleWorkspaceDashboard = () => {
                 key={stg._id}
                 onClick={() => navigate('/all-lead')}
                 style={{
-                  background: stg.color?.bg || '#F9FAFB',
-                  color: stg.color?.tx || '#1F2937',
-                  border: '1px solid rgba(0,0,0,0.06)',
-                  borderRadius: '10px',
+                  background: '#FAF9F6',
+                  color: '#26251F',
+                  border: '1px solid #E7E3DA',
+                  borderRadius: '12px',
                   padding: '14px 16px',
                   cursor: 'pointer',
-                  transition: 'transform 0.15s ease',
+                  transition: 'all 0.15s ease',
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
-                onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = '#CFCAC0'
+                  e.currentTarget.style.transform = 'translateY(-2px)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = '#E7E3DA'
+                  e.currentTarget.style.transform = 'translateY(0)'
+                }}
               >
-                <div style={{ fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', opacity: 0.85 }}>
-                  {stg.name}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                  <span
+                    style={{
+                      width: '7px',
+                      height: '7px',
+                      borderRadius: '9999px',
+                      background: stg.color?.tx || '#0FA76E',
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontFamily: "var(--cm-font-mono, 'Geist Mono', monospace)",
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      textTransform: 'uppercase',
+                      color: '#6D6A5E',
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    {stg.name}
+                  </span>
                 </div>
-                <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '4px' }}>
+                <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '6px', color: '#26251F', fontVariantNumeric: 'tabular-nums' }}>
                   {stg.leadCount ?? 0}
                 </div>
               </div>
@@ -537,10 +598,18 @@ const RoleWorkspaceDashboard = () => {
       {/* ── Permitted Modules Grid ── */}
       <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#1F2937', margin: '0 0 4px 0' }}>
+          <h2
+            style={{
+              fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
+              fontSize: '22px',
+              fontWeight: 500,
+              color: '#26251F',
+              margin: '0 0 2px 0',
+            }}
+          >
             Authorized Workspace Modules
           </h2>
-          <p style={{ fontSize: '13px', color: '#6B7280', margin: 0 }}>
+          <p style={{ fontSize: '13px', color: '#6D6A5E', margin: 0 }}>
             Modules configured for your role in {companyName}. Click any module to launch.
           </p>
         </div>

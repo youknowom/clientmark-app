@@ -1,15 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import apiClient from '../../api/axiosClient'
+import { ClientmarkLogo } from '../../components/brand/ClientmarkLogo'
+import { AuthLivePreview } from '../../components/brand/AuthLivePreview'
+import { AuthFlowBackdrop } from '../../components/brand/AuthFlowBackdrop'
+import SeoHead from '../../components/seo/SeoHead'
 import toast from 'react-hot-toast'
 import '../sidebarCSS/login.css'
-
-// ─── SVG Icons ────────────────────────────────────────────────────────────────
-const LogoMark = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
-    <path d="M12 2L2 7l10 5 10-5-10-5zm0 7L2 14l10 5 10-5-10-5z" />
-  </svg>
-)
 
 const CheckIcon = () => (
   <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -197,57 +194,59 @@ const ForgotPass = () => {
 
   return (
     <div className="auth-root">
+      <SeoHead title="Reset password — Clientmark" noindex />
       {/* ── Left Brand Panel ───────────────────────────────────────────────── */}
       <div className="auth-left" aria-hidden="true">
+        <AuthFlowBackdrop />
         <div className="auth-left-top">
-          <div className="auth-brand">
-            <div className="auth-brand-mark">
-              <LogoMark />
-            </div>
-            <span className="auth-brand-name">Clientmark</span>
-          </div>
+          <Link to="/" className="auth-brand">
+            <ClientmarkLogo size={32} />
+          </Link>
 
+          <span className="auth-left-eyebrow">Account Recovery</span>
           <h2 className="auth-left-headline">
             Reset your account password
           </h2>
-          <p className="auth-left-desc">
+          <p className="auth-left-sub">
             Complete the secure 3-step verification to set a new password and protect your workspace.
           </p>
 
-          <div className="auth-features">
-            <div className="auth-feature-row">
-              <div className="auth-feature-check"><CheckIcon /></div>
-              <span>Platform-verified 6-digit cryptographic security</span>
-            </div>
-            <div className="auth-feature-row">
-              <div className="auth-feature-check"><CheckIcon /></div>
-              <span>Single-use purpose-bound authorization</span>
-            </div>
-            <div className="auth-feature-row">
-              <div className="auth-feature-check"><CheckIcon /></div>
-              <span>Instant session invalidation for stale logins</span>
-            </div>
-          </div>
+          <ul className="auth-features-list">
+            <li className="auth-feature-item">
+              <span className="auth-feature-dot"><CheckIcon /></span>
+              <span className="auth-feature-text">Platform-verified 6-digit cryptographic security</span>
+            </li>
+            <li className="auth-feature-item">
+              <span className="auth-feature-dot"><CheckIcon /></span>
+              <span className="auth-feature-text">Single-use purpose-bound authorization</span>
+            </li>
+            <li className="auth-feature-item">
+              <span className="auth-feature-dot"><CheckIcon /></span>
+              <span className="auth-feature-text">Instant session invalidation for stale logins</span>
+            </li>
+          </ul>
+
+          <AuthLivePreview />
         </div>
 
-        <div className="auth-left-footer">
-          <span>&copy; {new Date().getFullYear()} Clientmark. Enterprise grade multi-tenant CRM.</span>
+        <div className="auth-left-bottom">
+          <p className="auth-quote">
+            Clientmark protects multi-tenant workspaces with verified recovery and session controls.
+          </p>
         </div>
       </div>
 
       {/* ── Right Form Panel ──────────────────────────────────────────────── */}
       <div className="auth-right">
-        <div className="auth-form-card">
+        <div className="auth-form-box">
           <div className="auth-mobile-brand">
-            <div className="auth-mobile-brand-mark">
-              <LogoMark />
-            </div>
-            <span className="auth-mobile-brand-name">Clientmark</span>
+            <ClientmarkLogo size={28} />
           </div>
 
           {step === 'email' && (
             <>
               <div className="auth-form-header">
+                <span className="auth-form-eyebrow">Step 1 of 3</span>
                 <h1 className="auth-form-title">Reset password</h1>
                 <p className="auth-form-sub">Enter your registered email to receive a 6-digit verification code</p>
               </div>

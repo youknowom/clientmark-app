@@ -4,6 +4,8 @@ import { ArrowRight, Kanban, MessageCircle, FolderKanban, Eye, BarChart3, Shield
 import { resetToDefaultFavicon } from '../../helpers/dynamicFavicon'
 import MarketingNavbar from '../../components/editorial/MarketingNavbar'
 import MarketingFooter from '../../components/editorial/MarketingFooter'
+import SeoHead from '../../components/seo/SeoHead'
+import { SOFTWARE_APPLICATION_SCHEMA } from '../../components/seo/schemas'
 import '../../styles/myjobb-tokens.css'
 
 const MODULES = [
@@ -65,6 +67,16 @@ export default function EditorialFeatures() {
 
   return (
     <div className="mj-scope" style={{ minHeight: '100vh' }}>
+      <SeoHead
+        title="Features — Lead Pipelines, WhatsApp Outreach & Client Portal | Clientmark"
+        description="Explore Clientmark's six connected modules: Lead Pipelines, WhatsApp Outreach & Logs, Project Milestones, OTP-Verified Client Portal, Role Dashboards, and RBAC Permissions."
+        canonicalPath="/features"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Features', path: '/features' },
+        ]}
+        schemas={[SOFTWARE_APPLICATION_SCHEMA]}
+      />
       <MarketingNavbar />
 
       <section style={{ padding: '144px 20px 64px', textAlign: 'center' }}>

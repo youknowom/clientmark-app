@@ -16,24 +16,25 @@ const AppContent = () => {
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           {routes.map((route, idx) => {
+            if (!route.element) return null
+            const cleanPath = route.path.replace(/^\/+/, '')
+            const element = (
+              <ProtectedRoute>
+                <PermissionRoute permission={route.permission}>
+                  <PageWrapper>
+                    <route.element />
+                  </PageWrapper>
+                </PermissionRoute>
+              </ProtectedRoute>
+            )
             return (
-              route.element && (
-                <Route
-                  key={idx}
-                  path={route.path}
-                  element={
-                    <ProtectedRoute>
-                      <PermissionRoute permission={route.permission}>
-                        <PageWrapper>
-                          <route.element />
-                        </PageWrapper>
-                      </PermissionRoute>
-                    </ProtectedRoute>
-                  }
-                />
-              )
+              <React.Fragment key={idx}>
+                <Route path={route.path} element={element} />
+                <Route path={`/:workspaceSlug/${cleanPath}`} element={element} />
+              </React.Fragment>
             )
           })}
+          <Route path="/:workspaceSlug" element={<Navigate to="dashboard" replace />} />
           <Route path="/" element={<Navigate to="dashboard" replace />} />
           <Route path="*" element={<EditorialNotFound />} />
         </Routes>

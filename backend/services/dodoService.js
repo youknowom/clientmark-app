@@ -70,6 +70,7 @@ export const createDodoCheckoutSession = async ({
   tenant,
   user,
   clientUrl = "http://localhost:3000",
+  coupon = null,
 }) => {
   const client = getDodoClient();
   const productId = getDodoProductId({ plan, billingCycle });
@@ -93,7 +94,7 @@ export const createDodoCheckoutSession = async ({
     };
   }
 
-  const session = await client.checkoutSessions.create({
+  const sessionPayload = {
     product_cart: [
       {
         product_id: productId,
@@ -116,9 +117,17 @@ export const createDodoCheckoutSession = async ({
       planId: plan?._id ? plan._id.toString() : "",
       billingCycle,
       provider: "dodo",
+      couponCode: coupon?.code || "",
+      discountAmount: coupon?.discountAmount ? String(coupon.discountAmount) : "0",
     },
     return_url: returnUrl,
-  });
+  };
+
+  if (coupon?.dodoDiscountCode) {
+    sessionPayload.discount_code = coupon.dodoDiscountCode;
+  }
+
+  const session = await client.checkoutSessions.create(sessionPayload);
 
   return {
     sessionId: session.session_id,
@@ -150,6 +159,22 @@ export const retrieveDodoCheckoutSession = async (sessionId) => {
   }
 
   return await client.checkoutSessions.retrieve(sessionId);
+};
+
+export const retrieveDodoSubscription = async (subscriptionId) => {
+  const client = getDodoClient();
+  if (!client || process.env.DODO_PAYMENTS_MOCK === "true" || subscriptionId?.startsWith("sub_dodo_mock_")) {
+    return { subscription_id: subscriptionId, status: "active", metadata: {} };
+  }
+  return await client.subscriptions.retrieve(subscriptionId);
+};
+
+export const retrieveDodoPayment = async (paymentId) => {
+  const client = getDodoClient();
+  if (!client || process.env.DODO_PAYMENTS_MOCK === "true") {
+    return { payment_id: paymentId, status: "succeeded", metadata: {} };
+  }
+  return await client.payments.retrieve(paymentId);
 };
 
 /**
@@ -191,6 +216,69 @@ export const verifyDodoWebhook = ({ rawBody, headers, webhookSecret }) => {
 
   const wh = new Webhook(secret);
   return wh.verify(bodyString, headers);
+};
+
+// ── Dodo Payments Discounts (Single Source of Truth) ─────────────────────────
+export const isDodoLiveDiscountEnabled = () => {
+  const apiKey = process.env.DODO_PAYMENTS_API_KEY;
+  return Boolean(
+    apiKey &&
+      !apiKey.includes("placeholder") &&
+      process.env.DODO_PAYMENTS_MOCK !== "true" &&
+      process.env.NODE_ENV !== "test"
+  );
+};
+
+export const listDodoDiscounts = async () => {
+  const client = getDodoClient();
+  if (!client) return [];
+  const res = await client.discounts.list();
+  return res?.items || [];
+};
+
+export const retrieveDodoDiscountByCode = async (code) => {
+  const client = getDodoClient();
+  if (!client) return null;
+  try {
+    return await client.discounts.retrieveByCode(code.trim().toUpperCase());
+  } catch (err) {
+    if (err?.status === 404) return null;
+    throw err;
+  }
+};
+
+export const createDodoDiscount = async ({ name, code, percent, usageLimit = null, expiresAt = null }) => {
+  const client = getDodoClient();
+  if (!client) throw new Error("Dodo Payments client is not configured.");
+  const payload = {
+    name: name || `${code.toUpperCase()} (${percent}% Off)`,
+    code: code.trim().toUpperCase(),
+    type: "percentage",
+    amount: Math.round(Number(percent) * 100), // basis points (20% = 2000)
+    metadata: { isActive: "true" },
+  };
+  if (usageLimit) payload.usage_limit = Number(usageLimit);
+  if (expiresAt) payload.expires_at = new Date(expiresAt).toISOString();
+  return client.discounts.create(payload);
+};
+
+export const updateDodoDiscount = async (discountId, { name, code, percent, usageLimit, expiresAt, isActive }) => {
+  const client = getDodoClient();
+  if (!client) throw new Error("Dodo Payments client is not configured.");
+  const payload = {};
+  if (name !== undefined) payload.name = name;
+  if (code !== undefined) payload.code = code.trim().toUpperCase();
+  if (percent !== undefined) payload.amount = Math.round(Number(percent) * 100);
+  if (usageLimit !== undefined) payload.usage_limit = usageLimit ? Number(usageLimit) : null;
+  if (expiresAt !== undefined) payload.expires_at = expiresAt ? new Date(expiresAt).toISOString() : null;
+  if (isActive !== undefined) payload.metadata = { isActive: isActive ? "true" : "false" };
+  return client.discounts.update(discountId, payload);
+};
+
+export const deleteDodoDiscount = async (discountId) => {
+  const client = getDodoClient();
+  if (!client) throw new Error("Dodo Payments client is not configured.");
+  return client.discounts.delete(discountId);
 };
 
 export default {

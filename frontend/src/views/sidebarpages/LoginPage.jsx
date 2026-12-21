@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { FaEyeSlash, FaEye } from 'react-icons/fa'
 import Cookies from 'js-cookie'
 import apiClient, { BASE_URL } from '../../api/axiosClient'
 import { syncFaviconFromSettings } from '../../helpers/dynamicFavicon'
 import { ClientmarkLogo } from '../../components/brand/ClientmarkLogo'
+import { AuthLivePreview } from '../../components/brand/AuthLivePreview'
+import { AuthFlowBackdrop } from '../../components/brand/AuthFlowBackdrop'
+import SeoHead from '../../components/seo/SeoHead'
 import toast from 'react-hot-toast'
 import '../sidebarCSS/login.css'
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
@@ -35,7 +38,13 @@ const leftFeatures = [
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 const LoginPage = () => {
-  const [user, setUser] = useState({ userName: '', password: '' })
+  const { workspaceSlug: urlWorkspaceSlug } = useParams()
+  const [searchParams] = useSearchParams()
+  const initialSlug = (urlWorkspaceSlug || searchParams.get('workspace') || '').trim().toLowerCase()
+
+  const [user, setUser] = useState({ userName: '', password: '', workspaceSlug: initialSlug })
+  const [showWorkspaceField, setShowWorkspaceField] = useState(Boolean(initialSlug))
+  const [workspaceInfo, setWorkspaceInfo] = useState(null)
   const [error, setError] = useState({})
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -55,6 +64,20 @@ const LoginPage = () => {
   useEffect(() => {
     getSiteSetting()
   }, [])
+
+  useEffect(() => {
+    if (!urlWorkspaceSlug) return
+    setUser((prev) => ({ ...prev, workspaceSlug: urlWorkspaceSlug.trim().toLowerCase() }))
+    setShowWorkspaceField(true)
+    apiClient
+      .get(`/user/workspace-info/${encodeURIComponent(urlWorkspaceSlug.trim().toLowerCase())}`)
+      .then((res) => {
+        if (res.data?.success && res.data?.data) {
+          setWorkspaceInfo(res.data.data)
+        }
+      })
+      .catch(() => {})
+  }, [urlWorkspaceSlug])
 
   useEffect(() => {
     const handler = (e) => {
@@ -82,17 +105,27 @@ const LoginPage = () => {
 
     setLoading(true)
     try {
-      const response = await apiClient.post('/user/login-by-pass', user)
+      const payload = {
+        userName: user.userName,
+        password: user.password,
+        ...(user.workspaceSlug?.trim() ? { workspaceSlug: user.workspaceSlug.trim().toLowerCase() } : {}),
+      }
+      const response = await apiClient.post('/user/login-by-pass', payload)
       Cookies.set('token', response.data.token, {
         expires: 7,
         sameSite: 'Lax',
         secure: window.location.protocol === 'https:',
       })
       toast.success(response.data.message || 'Login successful')
+      const resolvedSlug =
+        response.data?.userDtl?.tenantId?.slug || user.workspaceSlug?.trim().toLowerCase()
       setTimeout(() => {
-        window.location.href = '/dashboard'
+        window.location.href = resolvedSlug ? `/${resolvedSlug}/dashboard` : '/dashboard'
       }, 900)
     } catch (err) {
+      if (err?.response?.data?.requiresWorkspaceSlug) {
+        setShowWorkspaceField(true)
+      }
       toast.error(err?.response?.data?.message || 'Login failed. Please try again.')
     } finally {
       setLoading(false)
@@ -116,8 +149,10 @@ const LoginPage = () => {
 
   return (
     <div className="auth-root">
+      <SeoHead title="Sign in — Clientmark" noindex />
       {/* ── Left Brand Panel ───────────────────────────────────────────────── */}
       <div className="auth-left" aria-hidden="true">
+        <AuthFlowBackdrop />
         <div className="auth-left-top">
           <Link to="/" className="auth-brand">
             {siteSetting?.mainLogo ? (
@@ -149,6 +184,8 @@ const LoginPage = () => {
               </li>
             ))}
           </ul>
+
+          <AuthLivePreview />
         </div>
 
         <div className="auth-left-bottom">
@@ -175,12 +212,39 @@ const LoginPage = () => {
           </div>
 
           <div className="auth-form-header">
-            <span className="auth-form-eyebrow">Member Access</span>
+            <span className="auth-form-eyebrow">
+              {workspaceInfo ? `Workspace · ${workspaceInfo.companyName}` : 'Member Access'}
+            </span>
             <h1 className="auth-form-title">Sign in</h1>
-            <p className="auth-form-sub">Enter your credentials to access your workspace</p>
+            <p className="auth-form-sub">
+              {workspaceInfo
+                ? `Sign in to your ${workspaceInfo.companyName} workspace`
+                : 'Enter your credentials to access your workspace'}
+            </p>
           </div>
 
           <form onSubmit={(e) => { e.preventDefault(); handleLogin() }} noValidate>
+            {/* Optional / Scoped Workspace ID */}
+            {showWorkspaceField && (
+              <div className="auth-field">
+                <label className="auth-label" htmlFor="login-workspace">
+                  Workspace ID
+                </label>
+                <input
+                  id="login-workspace"
+                  type="text"
+                  className="auth-input"
+                  placeholder="e.g. acme-agency"
+                  value={user.workspaceSlug}
+                  disabled={Boolean(urlWorkspaceSlug)}
+                  onChange={(e) =>
+                    setUser({ ...user, workspaceSlug: e.target.value.trim().toLowerCase() })
+                  }
+                  onKeyDown={handleKeyDown}
+                />
+              </div>
+            )}
+
             {/* Username */}
             <div className="auth-field">
               <label className="auth-label" htmlFor="login-username">Username</label>
@@ -253,9 +317,28 @@ const LoginPage = () => {
             </button>
           </form>
 
-          <div className="auth-links" style={{ marginTop: '20px' }}>
-            Don't have an account?{' '}
-            <Link to="/register">Start free trial</Link>
+          <div className="auth-links" style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {!urlWorkspaceSlug && (
+              <button
+                type="button"
+                onClick={() => setShowWorkspaceField((prev) => !prev)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  color: '#0E3B31',
+                  cursor: 'pointer',
+                }}
+              >
+                {showWorkspaceField ? 'Hide Workspace ID' : 'Signing into a specific workspace?'}
+              </button>
+            )}
+            <div>
+              Don't have an account?{' '}
+              <Link to="/register">Start free trial</Link>
+            </div>
           </div>
 
           {/* PWA Install */}

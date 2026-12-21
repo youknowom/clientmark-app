@@ -703,14 +703,14 @@ const ProjectDetails = () => {
                     icon={
                       <FaCopy
                         size={15}
-                        color={activeTab === 'copylink' ? '#fff' : '#6366f1'}
+                        color={activeTab === 'copylink' ? '#fff' : '#0E3B31'}
                       />
                     }
                     label="Copy Link"
-                    activeBg="linear-gradient(135deg, #6366f1, #4f46e5)"
-                    activeShadow="0 3px 12px rgba(99,102,241,0.40)"
-                    textColor="#6366f1"
-                    hoverBgColor="#eef2ff"
+                    activeBg="linear-gradient(135deg, #0E3B31, #0FA76E)"
+                    activeShadow="0 3px 12px rgba(15,167,110,0.32)"
+                    textColor="#0E3B31"
+                    hoverBgColor="#ECFDF5"
                   />
                   <div style={{ width: '1px', height: '20px', background: '#e5e7eb' }} />
                   <PillButton

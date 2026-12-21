@@ -6,6 +6,7 @@ import PlanModel from "../models/planModel.js";
 import SubscriptionModel from "../models/subscriptionModel.js";
 import TenantModel from "../models/tenantModel.js";
 import WebhookEventModel from "../models/webhookEventModel.js";
+import CouponModel from "../models/couponModel.js";
 import { disconnectTenantSockets } from "../services/realtime.js";
 import {
   createRazorpayOrder,
@@ -25,8 +26,12 @@ import {
 import {
   createDodoCheckoutSession,
   retrieveDodoCheckoutSession,
+  retrieveDodoSubscription,
+  retrieveDodoPayment,
   createDodoCustomerPortalSession,
   verifyDodoWebhook,
+  isDodoLiveDiscountEnabled,
+  retrieveDodoDiscountByCode,
 } from "../services/dodoService.js";
 import { sendTextMail } from "../services/mailService.js";
 
@@ -41,6 +46,187 @@ export const canManageBilling = (user, tenant) => {
   if (permissions.includes("manage:billing") || permissions.includes("view:billing")) return true;
   if (tenant?.email && user?.email && tenant.email.toLowerCase() === user.email.toLowerCase()) return true;
   return false;
+};
+
+/**
+ * Seed starter promo coupons once if none exist in the collection.
+ */
+const ensureDefaultCoupons = async () => {
+  const count = await CouponModel.countDocuments();
+  if (count === 0) {
+    await CouponModel.insertMany([
+      {
+        code: "WELCOME20",
+        description: "20% off on your first subscription cycle",
+        discountType: "percent",
+        discountValue: 20,
+        maxDiscountAmount: 2000,
+        dodoDiscountCode: "WELCOME20",
+        isActive: true,
+      },
+      {
+        code: "CLIENTMARK500",
+        description: "Flat ₹500 off on paid agency plans",
+        discountType: "fixed",
+        discountValue: 500,
+        minOrderAmount: 999,
+        dodoDiscountCode: "CLIENTMARK500",
+        isActive: true,
+      },
+    ]);
+  }
+};
+
+/**
+ * Validate a coupon code against a plan & billing cycle and return discount breakdown.
+ */
+const validateAndComputeCoupon = async ({ code, plan, billingCycle = "monthly" }) => {
+  if (!code || typeof code !== "string" || !code.trim()) {
+    return { valid: false, message: "Please enter a coupon code." };
+  }
+
+  const normalizedCode = code.trim().toUpperCase();
+  const isYearly = (billingCycle || "monthly").toLowerCase() === "yearly";
+  const originalPrice = plan ? (isYearly ? Number(plan.yearlyPrice || plan.price * 10 || 0) : Number(plan.price || 0)) : 0;
+
+  if (plan && originalPrice <= 0) {
+    return { valid: false, message: "Coupons can only be applied to paid plans." };
+  }
+
+  // 1. Live Dodo Payments Single Source of Truth
+  if (isDodoLiveDiscountEnabled()) {
+    const dodoDiscount = await retrieveDodoDiscountByCode(normalizedCode);
+    if (!dodoDiscount) {
+      return { valid: false, message: `Promo code "${normalizedCode}" is invalid or no longer active.` };
+    }
+    if (dodoDiscount.metadata?.isActive === "false") {
+      return { valid: false, message: `Promo code "${normalizedCode}" is currently paused.` };
+    }
+    if (dodoDiscount.expires_at && new Date(dodoDiscount.expires_at) < new Date()) {
+      return { valid: false, message: `Promo code "${normalizedCode}" has expired.` };
+    }
+    if (dodoDiscount.usage_limit && dodoDiscount.times_used >= dodoDiscount.usage_limit) {
+      return { valid: false, message: `Promo code "${normalizedCode}" has reached its usage limit.` };
+    }
+
+    const percent = Math.round((Number(dodoDiscount.amount || 0) / 100) * 100) / 100;
+    let discountAmount = plan ? Math.round((originalPrice * percent) / 100) : 0;
+    if (plan) {
+      discountAmount = Math.min(discountAmount, Math.max(0, originalPrice - 1));
+    }
+    const finalPrice = plan ? Math.max(0, originalPrice - discountAmount) : 0;
+
+    return {
+      valid: true,
+      code: dodoDiscount.code,
+      description: dodoDiscount.name || `${percent}% off`,
+      discountType: "percent",
+      discountValue: percent,
+      discountAmount,
+      originalPrice,
+      finalPrice,
+      dodoDiscountCode: dodoDiscount.code,
+      stripeCouponId: null,
+    };
+  }
+
+  // 2. Fallback to MongoDB CouponModel (mock / test / Stripe mode)
+  await ensureDefaultCoupons();
+
+  const coupon = await CouponModel.findOne({ code: normalizedCode, isActive: true });
+  if (!coupon) {
+    return { valid: false, message: `Coupon code "${normalizedCode}" is invalid or inactive.` };
+  }
+
+  if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
+    return { valid: false, message: `Coupon code "${normalizedCode}" has expired.` };
+  }
+
+  if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
+    return { valid: false, message: `Coupon code "${normalizedCode}" has reached its usage limit.` };
+  }
+
+  if (
+    Array.isArray(coupon.applicablePlanSlugs) &&
+    coupon.applicablePlanSlugs.length > 0 &&
+    plan &&
+    !coupon.applicablePlanSlugs.includes((plan.slug || plan.planName || "").toLowerCase())
+  ) {
+    return { valid: false, message: `Coupon "${normalizedCode}" is not valid for the ${plan.planName} plan.` };
+  }
+
+  if (plan && coupon.minOrderAmount > 0 && originalPrice < coupon.minOrderAmount) {
+    return {
+      valid: false,
+      message: `Coupon "${normalizedCode}" requires a minimum order of ₹${coupon.minOrderAmount.toLocaleString("en-IN")}.`,
+    };
+  }
+
+  let discountAmount = 0;
+  if (coupon.discountType === "percent") {
+    discountAmount = Math.round((originalPrice * coupon.discountValue) / 100);
+    if (coupon.maxDiscountAmount && discountAmount > coupon.maxDiscountAmount) {
+      discountAmount = coupon.maxDiscountAmount;
+    }
+  } else {
+    discountAmount = Math.round(coupon.discountValue);
+  }
+
+  if (plan) {
+    discountAmount = Math.min(discountAmount, Math.max(0, originalPrice - 1));
+  }
+  const finalPrice = plan ? Math.max(0, originalPrice - discountAmount) : 0;
+
+  return {
+    valid: true,
+    couponDoc: coupon,
+    code: coupon.code,
+    description: coupon.description,
+    discountType: coupon.discountType,
+    discountValue: coupon.discountValue,
+    discountAmount,
+    originalPrice,
+    finalPrice,
+    dodoDiscountCode: coupon.dodoDiscountCode || null,
+    stripeCouponId: coupon.stripeCouponId || null,
+  };
+};
+
+// ══════════════════════════════════════════════════════════════
+// POST /subscription/validate-coupon — Validate promo code (protected)
+// ══════════════════════════════════════════════════════════════
+const validateCoupon = async (req, res) => {
+  try {
+    const { code, planId, billingCycle = "monthly" } = req.body;
+    let plan = null;
+    if (planId) {
+      plan = await PlanModel.findById(planId).lean();
+      if (!plan || !plan.isActive) {
+        return res.status(404).json({ success: false, message: "Selected plan not found." });
+      }
+    }
+
+    const result = await validateAndComputeCoupon({ code, plan, billingCycle });
+    if (!result.valid) {
+      return res.status(400).json({ success: false, message: result.message });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Coupon ${result.code} applied!`,
+      data: {
+        code: result.code,
+        description: result.description,
+        discountType: result.discountType,
+        discountValue: result.discountValue,
+        discountAmount: result.discountAmount,
+        originalPrice: result.originalPrice,
+        finalPrice: result.finalPrice,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
 };
 
 // ══════════════════════════════════════════════════════════════
@@ -238,7 +424,7 @@ const createOrder = async (req, res) => {
       });
     }
 
-    const { planId, billingCycle = "monthly" } = req.body;
+    const { planId, billingCycle = "monthly", couponCode } = req.body;
 
     if (!planId) {
       return res.status(400).json({
@@ -253,6 +439,15 @@ const createOrder = async (req, res) => {
         success: false,
         message: "Selected plan does not exist or is inactive.",
       });
+    }
+
+    let appliedCoupon = null;
+    if (couponCode && couponCode.trim()) {
+      const couponCheck = await validateAndComputeCoupon({ code: couponCode, plan, billingCycle });
+      if (!couponCheck.valid) {
+        return res.status(400).json({ success: false, message: couponCheck.message });
+      }
+      appliedCoupon = couponCheck;
     }
 
     // Handle Free Plan directly without payment gateway
@@ -724,7 +919,7 @@ const createStripeSession = async (req, res) => {
       });
     }
 
-    const { planId, billingCycle = "monthly" } = req.body;
+    const { planId, billingCycle = "monthly", couponCode } = req.body;
 
     if (!planId) {
       return res.status(400).json({
@@ -739,6 +934,15 @@ const createStripeSession = async (req, res) => {
         success: false,
         message: "Selected plan does not exist or is inactive.",
       });
+    }
+
+    let appliedCoupon = null;
+    if (couponCode && couponCode.trim()) {
+      const couponCheck = await validateAndComputeCoupon({ code: couponCode, plan, billingCycle });
+      if (!couponCheck.valid) {
+        return res.status(400).json({ success: false, message: couponCheck.message });
+      }
+      appliedCoupon = couponCheck;
     }
 
     // Guard: Prevent second active Stripe subscription for one tenant
@@ -815,7 +1019,12 @@ const createStripeSession = async (req, res) => {
       tenantId,
       successUrl,
       cancelUrl,
+      coupon: appliedCoupon,
     });
+
+    if (appliedCoupon?.couponDoc) {
+      await CouponModel.updateOne({ _id: appliedCoupon.couponDoc._id }, { $inc: { usedCount: 1 } });
+    }
 
     return res.status(200).json({
       success: true,
@@ -1455,7 +1664,7 @@ const createDodoSession = async (req, res) => {
       });
     }
 
-    const { planId, billingCycle = "monthly" } = req.body;
+    const { planId, billingCycle = "monthly", couponCode } = req.body;
     if (!planId) {
       return res.status(400).json({ success: false, message: "Plan ID is required." });
     }
@@ -1473,6 +1682,15 @@ const createDodoSession = async (req, res) => {
       });
     }
 
+    let appliedCoupon = null;
+    if (couponCode && couponCode.trim()) {
+      const couponCheck = await validateAndComputeCoupon({ code: couponCode, plan, billingCycle });
+      if (!couponCheck.valid) {
+        return res.status(400).json({ success: false, message: couponCheck.message });
+      }
+      appliedCoupon = couponCheck;
+    }
+
     const clientUrl = req.headers.origin || process.env.CLIENT_URL || "http://localhost:3000";
 
     const session = await createDodoCheckoutSession({
@@ -1481,7 +1699,12 @@ const createDodoSession = async (req, res) => {
       tenant: req.tenant,
       user: req.user,
       clientUrl,
+      coupon: appliedCoupon,
     });
+
+    if (appliedCoupon?.couponDoc) {
+      await CouponModel.updateOne({ _id: appliedCoupon.couponDoc._id }, { $inc: { usedCount: 1 } });
+    }
 
     return res.status(200).json({
       success: true,
@@ -1489,6 +1712,14 @@ const createDodoSession = async (req, res) => {
       url: session.checkoutUrl,
       isMock: session.isMock,
       productId: session.productId,
+      discount: appliedCoupon
+        ? {
+            code: appliedCoupon.code,
+            discountAmount: appliedCoupon.discountAmount,
+            originalPrice: appliedCoupon.originalPrice,
+            finalPrice: appliedCoupon.finalPrice,
+          }
+        : null,
     });
   } catch (error) {
     console.error("Error creating Dodo checkout session:", error);
@@ -1502,20 +1733,32 @@ const createDodoSession = async (req, res) => {
 const verifyDodoSession = async (req, res) => {
   try {
     const tenantId = req.tenantId;
-    const { sessionId, planId, billingCycle = "monthly" } = req.query;
+    const { sessionId: rawSessionId, subscriptionId, paymentId, planId, billingCycle = "monthly" } = req.query;
+    const sessionId = rawSessionId && rawSessionId !== "{CHECKOUT_SESSION_ID}" ? rawSessionId : null;
 
-    if (!sessionId) {
-      return res.status(400).json({ success: false, message: "sessionId query parameter is required." });
+    if (!sessionId && !subscriptionId && !paymentId) {
+      return res.status(400).json({
+        success: false,
+        message: "sessionId, subscriptionId, or paymentId query parameter is required.",
+      });
     }
 
-    const session = await retrieveDodoCheckoutSession(sessionId);
-    if (!session) {
-      return res.status(404).json({ success: false, message: "Dodo checkout session not found." });
+    let dodoRecord = null;
+    if (subscriptionId) {
+      dodoRecord = await retrieveDodoSubscription(subscriptionId);
+    } else if (paymentId) {
+      dodoRecord = await retrieveDodoPayment(paymentId);
+    } else if (sessionId) {
+      dodoRecord = await retrieveDodoCheckoutSession(sessionId);
+    }
+
+    if (!dodoRecord) {
+      return res.status(404).json({ success: false, message: "Dodo checkout record not found." });
     }
 
     // Resolve plan
-    const targetPlanId = session.metadata?.planId || planId;
-    const targetCycle = session.metadata?.billingCycle || billingCycle;
+    const targetPlanId = dodoRecord.metadata?.planId || planId;
+    const targetCycle = dodoRecord.metadata?.billingCycle || billingCycle;
     let plan = null;
     if (targetPlanId) {
       plan = await PlanModel.findById(targetPlanId);
@@ -1524,17 +1767,25 @@ const verifyDodoSession = async (req, res) => {
       plan = await PlanModel.findOne({ slug: "starter" });
     }
 
+    const basePlanAmount = plan ? (targetCycle === "yearly" ? plan.yearlyPrice : plan.price) : 0;
+    const metaDiscount = Number(dodoRecord.metadata?.discountAmount || 0);
+    const paidAmount =
+      dodoRecord.total_amount != null
+        ? Math.round(Number(dodoRecord.total_amount) / 100)
+        : Math.max(0, basePlanAmount - metaDiscount);
+
     const now = new Date();
     const periodDays = targetCycle === "yearly" ? 365 : 30;
     const currentPeriodEnd = new Date(now.getTime() + periodDays * 24 * 60 * 60 * 1000);
 
+    const txId = dodoRecord.payment_id || paymentId || dodoRecord.subscription_id || subscriptionId || sessionId;
     const paymentRecord = {
-      amount: plan ? (targetCycle === "yearly" ? plan.yearlyPrice : plan.price) : 0,
+      amount: paidAmount,
       currency: "INR",
       status: "success",
       paidAt: now,
-      transactionId: session.payment_id || sessionId,
-      orderId: sessionId,
+      transactionId: txId,
+      orderId: sessionId || subscriptionId || paymentId,
       method: "dodo",
       receipt: "",
     };
@@ -1544,15 +1795,17 @@ const verifyDodoSession = async (req, res) => {
       sub.planId = plan._id;
       sub.billingCycle = targetCycle;
       sub.billingProvider = "dodo";
-      sub.dodoCustomerId = session.customer?.id || session.customer_id || sub.dodoCustomerId || "";
-      sub.dodoSubscriptionId = session.subscription_id || sub.dodoSubscriptionId || "";
+      sub.dodoCustomerId = dodoRecord.customer?.customer_id || dodoRecord.customer?.id || dodoRecord.customer_id || sub.dodoCustomerId || "";
+      sub.dodoSubscriptionId = dodoRecord.subscription_id || subscriptionId || sub.dodoSubscriptionId || "";
       sub.status = "active";
       sub.amount = paymentRecord.amount;
       sub.currency = paymentRecord.currency;
       sub.currentPeriodStart = now;
       sub.currentPeriodEnd = currentPeriodEnd;
       sub.gracePeriodStartedAt = null;
-      sub.paymentHistory.push(paymentRecord);
+      if (!sub.paymentHistory.some((p) => p.transactionId === txId)) {
+        sub.paymentHistory.push(paymentRecord);
+      }
       await sub.save();
     } else {
       sub = await SubscriptionModel.create({
@@ -1560,8 +1813,8 @@ const verifyDodoSession = async (req, res) => {
         planId: plan._id,
         billingCycle: targetCycle,
         billingProvider: "dodo",
-        dodoCustomerId: session.customer?.id || session.customer_id || "",
-        dodoSubscriptionId: session.subscription_id || "",
+        dodoCustomerId: dodoRecord.customer?.customer_id || dodoRecord.customer?.id || dodoRecord.customer_id || "",
+        dodoSubscriptionId: dodoRecord.subscription_id || subscriptionId || "",
         amount: paymentRecord.amount,
         currency: paymentRecord.currency,
         status: "active",
@@ -1817,4 +2070,5 @@ export {
   verifyDodoSession,
   createDodoPortalSession,
   handleDodoWebhook,
+  validateCoupon,
 };

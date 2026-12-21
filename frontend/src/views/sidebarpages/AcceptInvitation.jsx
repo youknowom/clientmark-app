@@ -143,7 +143,7 @@ const AcceptInvitation = () => {
                   width: '32px',
                   height: '32px',
                   border: '3px solid #E2E8F0',
-                  borderTopColor: '#E05E3A',
+                  borderTopColor: '#0FA76E',
                   borderRadius: '50%',
                   margin: '0 auto 16px',
                   animation: 'cm-spin 0.7s linear infinite',
@@ -218,7 +218,7 @@ const AcceptInvitation = () => {
                   <span
                     style={{
                       background: '#EEF2FF',
-                      color: '#4F46E5',
+                      color: '#0E3B31',
                       padding: '4px 10px',
                       borderRadius: '12px',
                       fontSize: '12px',
@@ -356,7 +356,7 @@ const AcceptInvitation = () => {
                 disabled={submitting}
                 style={{
                   width: '100%',
-                  background: 'var(--primary-color, #E05E3A)',
+                  background: 'var(--primary-color, #0FA76E)',
                   color: '#FFFFFF',
                   border: 'none',
                   padding: '12px',
@@ -375,7 +375,7 @@ const AcceptInvitation = () => {
               <div style={{ textAlign: 'center', marginTop: '16px' }}>
                 <span style={{ fontSize: '12.5px', color: '#64748B' }}>
                   Already have an active account?{' '}
-                  <Link to="/login" style={{ color: '#E05E3A', fontWeight: 600, textDecoration: 'none' }}>
+                  <Link to="/login" style={{ color: '#0FA76E', fontWeight: 600, textDecoration: 'none' }}>
                     Sign in here
                   </Link>
                 </span>

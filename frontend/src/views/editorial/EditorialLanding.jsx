@@ -16,6 +16,12 @@ import MarketingNavbar from '../../components/editorial/MarketingNavbar'
 import MarketingFooter from '../../components/editorial/MarketingFooter'
 import FaqAccordion from '../../components/editorial/FaqAccordion'
 import LivingHeroEcosystem from '../../components/editorial/LivingHeroEcosystem'
+import SeoHead from '../../components/seo/SeoHead'
+import {
+  ORGANIZATION_SCHEMA,
+  WEBSITE_SCHEMA,
+  SOFTWARE_APPLICATION_SCHEMA,
+} from '../../components/seo/schemas'
 import '../../styles/myjobb-tokens.css'
 
 const HOW_IT_WORKS_TABS = [
@@ -309,6 +315,12 @@ export default function EditorialLanding() {
 
   return (
     <div className="mj-scope" style={{ minHeight: '100vh' }}>
+      <SeoHead
+        title="Clientmark — Agency CRM, WhatsApp Pipelines & Client Portal"
+        description="Clientmark is an all-in-one CRM and project delivery platform for digital agencies. Manage leads, run telecaller workflows, send WhatsApp updates, and share an OTP-verified client portal."
+        canonicalPath="/"
+        schemas={[ORGANIZATION_SCHEMA, WEBSITE_SCHEMA, SOFTWARE_APPLICATION_SCHEMA]}
+      />
       <MarketingNavbar winterNavbar />
 
       {/* ─── 1. Hero ──────────────────────────────────────────────────────── */}

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { FiMessageSquare, FiX, FiSend, FiTrash2, FiMinimize2 } from 'react-icons/fi'
 import apiClient from '../api/axiosClient'
 import '../views/sidebarCSS/chatbot.css'
+import { ClientmarkAiLogo } from './brand/ClientmarkAiLogo'
 
 const SUGGESTED_CHIPS = [
   'How do I add a new lead?',
@@ -50,8 +51,13 @@ const formatBotMessage = (text) => {
   })
 }
 
-const ChatbotWidget = () => {
-  const [isOpen, setIsOpen] = useState(false)
+const ChatbotWidget = ({ isOpen: controlledOpen, onClose }) => {
+  const [internalOpen, setInternalOpen] = useState(false)
+  const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen
+  const handleClose = () => {
+    if (onClose) onClose()
+    else setInternalOpen(false)
+  }
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -151,18 +157,7 @@ const ChatbotWidget = () => {
 
   return (
     <>
-      {/* ── Floating Launcher ────────────────────────────────────────── */}
-      <motion.button
-        className="chatbot-launcher"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-label="Open AI Assistant"
-        whileTap={{ scale: 0.92 }}
-      >
-        <span className="chatbot-launcher-ping" />
-        {isOpen ? <FiX size={22} /> : <FiMessageSquare size={22} />}
-      </motion.button>
-
-      {/* ── Chat Window ──────────────────────────────────────────────── */}
+      {/* ── Chat Window (triggered from Sidebar) ──────────────────────── */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -175,11 +170,7 @@ const ChatbotWidget = () => {
             {/* Header */}
             <div className="chatbot-header">
               <div className="chatbot-header-left">
-                <div className="chatbot-avatar">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
-                    <path d="M12 2L2 7l10 5 10-5-10-5zm0 7L2 14l10 5 10-5-10-5z" />
-                  </svg>
-                </div>
+                <ClientmarkAiLogo size={34} variant="badge" />
                 <div>
                   <h4 className="chatbot-title">Clientmark Assistant</h4>
                   <div className="chatbot-status">
@@ -198,7 +189,7 @@ const ChatbotWidget = () => {
                 </button>
                 <button
                   className="chatbot-header-btn"
-                  onClick={() => setIsOpen(false)}
+                  onClick={handleClose}
                   title="Minimize"
                 >
                   <FiMinimize2 size={15} />

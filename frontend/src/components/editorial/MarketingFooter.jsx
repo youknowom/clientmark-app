@@ -77,8 +77,11 @@ export function MarketingFooter({ light = false }) {
               <Link to="/features#reports" className="bf-link">Analytics & Reports</Link>
             </div>
             <div>
-              <h3 className="bf-col-title">Company</h3>
-              <Link to="/about" className="bf-link">About</Link>
+              <h3 className="bf-col-title">Resources</h3>
+              <Link to="/use-cases/digital-agencies" className="bf-link">For Digital Agencies</Link>
+              <Link to="/guides/client-management" className="bf-link">Client Management Guide</Link>
+              <Link to="/about" className="bf-link">About Clientmark</Link>
+              <Link to="/about/omkar-bagul" className="bf-link">Founder — Omkar Bagul</Link>
               <Link to="/privacy" className="bf-link">Privacy Policy</Link>
               <Link to="/terms" className="bf-link">Terms of Service</Link>
             </div>

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import apiClient from '../api/axiosClient'
+import { ClientmarkAiLogo } from './brand/ClientmarkAiLogo'
 import '../views/sidebarCSS/onboarding.css'
 
 const INDUSTRIES = [
@@ -194,9 +195,7 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
         {/* ── Top Header ────────────────────────────────────────────── */}
         <div className="onboarding-header">
           <div className="onboarding-brand">
-            <div className="onboarding-brand-icon">
-              <Sparkles size={15} />
-            </div>
+            <ClientmarkAiLogo size={30} variant="badge" />
             <span className="onboarding-brand-text">AI Workspace Setup Copilot</span>
           </div>
           {currentStep !== 4 && (
@@ -381,40 +380,70 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
             {currentStep === 2 && (
               <motion.div
                 key="step2"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                style={{ textAlign: 'center', padding: '56px 20px' }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                style={{ textAlign: 'center', padding: '42px 20px' }}
               >
-                <div
-                  style={{
-                    width: '60px',
-                    height: '60px',
-                    borderRadius: '18px',
-                    background: 'linear-gradient(135deg, #0E3B31 0%, #0FA76E 100%)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 20px',
-                    boxShadow: '0 12px 28px rgba(15, 167, 110, 0.28)',
-                    animation: 'cm-bounce 1.5s infinite',
-                  }}
-                >
-                  <Sparkles size={28} color="#FFFFFF" />
+                <div style={{ margin: '0 auto 18px', display: 'flex', justifyContent: 'center' }}>
+                  <ClientmarkAiLogo size={78} variant="hero" />
                 </div>
-                <h3 className="onboarding-step-title" style={{ fontSize: '26px', marginBottom: '8px' }}>
+                <h3 className="onboarding-step-title" style={{ fontSize: '28px', marginBottom: '8px' }}>
                   Synthesizing your <em>workspace blueprint.</em>
                 </h3>
-                <p style={{ fontSize: '13.5px', color: '#6D6A5E', maxWidth: '420px', margin: '0 auto', lineHeight: 1.55 }}>
+                <p style={{ fontSize: '13.5px', color: '#6D6A5E', maxWidth: '420px', margin: '0 auto 24px', lineHeight: 1.55 }}>
                   Recommending optimal departments, custom roles, dashboard permissions, and pipeline stages for{' '}
                   <strong style={{ color: '#26251F' }}>{formData.industry}</strong>...
                 </p>
-                <style>{`
-                  @keyframes cm-bounce {
-                    0%, 100% { transform: translateY(0); }
-                    50% { transform: translateY(-7px); }
-                  }
-                `}</style>
+
+                <div
+                  style={{
+                    maxWidth: '340px',
+                    margin: '0 auto',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                    textAlign: 'left',
+                  }}
+                >
+                  {[
+                    'Mapping departments & reporting hierarchy',
+                    'Configuring 35+ RBAC role permissions',
+                    'Preparing lead pipeline & client portal defaults',
+                  ].map((label, idx) => (
+                    <motion.div
+                      key={label}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.28, duration: 0.35 }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        padding: '9px 12px',
+                        background: '#FFFFFF',
+                        border: '1px solid #E7E3DA',
+                        borderRadius: '10px',
+                        fontSize: '12.5px',
+                        color: '#26251F',
+                        fontWeight: 500,
+                      }}
+                    >
+                      <motion.span
+                        animate={{ scale: [1, 1.35, 1], opacity: [0.55, 1, 0.55] }}
+                        transition={{ duration: 1.4, repeat: Infinity, delay: idx * 0.3 }}
+                        style={{
+                          width: '7px',
+                          height: '7px',
+                          borderRadius: '9999px',
+                          background: '#0FA76E',
+                          flexShrink: 0,
+                        }}
+                      />
+                      {label}
+                    </motion.div>
+                  ))}
+                </div>
               </motion.div>
             )}
 

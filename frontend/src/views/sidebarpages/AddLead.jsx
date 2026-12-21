@@ -1,6 +1,6 @@
 // import React, { useContext, useEffect, useState } from 'react'
 // import { Container, Card, Form, Button, Row, Col, Spinner } from 'react-bootstrap'
-// import { Country, State, City } from 'country-state-city'
+// import Country from 'country-state-city/lib/country'
 // import PhoneInput from 'react-phone-input-2'
 // import 'react-phone-input-2/lib/style.css'
 // import { formatDateTimeLocal } from '../../helpers/dateFormater'
@@ -445,7 +445,9 @@
 
 import React, { useContext, useEffect, useState } from 'react'
 import { Container, Card, Form, Button, Row, Col, Spinner } from 'react-bootstrap'
-import { Country, State, City } from 'country-state-city'
+import Country from 'country-state-city/lib/country'
+import State from 'country-state-city/lib/state'
+import { CitySelectField } from '../../helpers/useGeoCities'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { formatDateTimeLocal } from '../../helpers/dateFormater'
@@ -733,20 +735,11 @@ const AddLead = ({ editData }) => {
               {/* City */}
               <Form.Group className="col-md-3 mb-2">
                 <Form.Label>City</Form.Label>
-                <Select
-                  options={City.getCitiesOfState(
-                    Country.getAllCountries().find((c) => c.name === formData.country)?.isoCode ||
-                    '',
-                    State.getStatesOfCountry(
-                      Country.getAllCountries().find((c) => c.name === formData.country)?.isoCode ||
-                      '',
-                    ).find((s) => s.name === formData.state)?.isoCode || '',
-                  ).map((city) => ({ label: city.name, value: city.name }))}
-                  value={formData.city ? { label: formData.city, value: formData.city } : null}
-                  onChange={(val) => setFormData((prev) => ({ ...prev, city: val.label }))}
-                  className="underline-input select"
-                  classNamePrefix="lead-select"
-                  placeholder="Select City"
+                <CitySelectField
+                  country={formData.country}
+                  state={formData.state}
+                  value={formData.city}
+                  onChange={(city) => setFormData((prev) => ({ ...prev, city }))}
                 />
               </Form.Group>
 

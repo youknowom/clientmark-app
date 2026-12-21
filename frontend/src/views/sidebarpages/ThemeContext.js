@@ -33,14 +33,9 @@ function adjustHex(hex, percent) {
 }
 
 export const ThemeProvider = ({ children }) => {
-  // Mode: default to 'light' for the warm editorial #FAF9F6 design system
-  const [mode, setMode] = useState(() => {
-    try {
-      const savedMode = localStorage.getItem('cm_theme_mode')
-      if (savedMode === 'dark' || savedMode === 'light') return savedMode
-    } catch (e) {}
-    return 'light'
-  })
+  // Always use the warm editorial #FAF9F6 light mode (dark mode disabled)
+  const mode = 'light'
+  const setMode = () => {}
 
   // Tenant custom branding
   const [theme, setTheme] = useState(() => {
@@ -92,19 +87,15 @@ export const ThemeProvider = ({ children }) => {
     getMainTheme()
   }, [])
 
-  // Sync mode with HTML data-theme attribute and dark class for Tailwind
+  // Enforce light editorial mode on HTML root
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', mode)
-    document.documentElement.style.colorScheme = mode
-    if (mode === 'dark') {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
+    document.documentElement.setAttribute('data-theme', 'light')
+    document.documentElement.style.colorScheme = 'light'
+    document.documentElement.classList.remove('dark')
     try {
-      localStorage.setItem('cm_theme_mode', mode)
+      localStorage.setItem('cm_theme_mode', 'light')
     } catch (e) {}
-  }, [mode])
+  }, [])
 
   // Sync dynamic CSS variables
   useEffect(() => {
@@ -117,18 +108,16 @@ export const ThemeProvider = ({ children }) => {
     root.style.setProperty('--text-color', theme.textColor)
 
     // Modern Clientmark design tokens
-    const brandBase = theme.secondaryColor || '#E05E3A'
+    const brandBase = theme.secondaryColor || '#0FA76E'
     const brandDarker = adjustHex(brandBase, -15)
     root.style.setProperty('--cm-brand-500', brandBase)
     root.style.setProperty('--cm-brand-600', brandDarker)
     root.style.setProperty('--cm-border-focus', brandBase)
-    root.style.setProperty('--cm-primary', theme.primaryColor || '#111827')
+    root.style.setProperty('--cm-primary', theme.primaryColor || '#0E3B31')
     root.style.setProperty('--cm-accent', brandBase)
   }, [theme])
 
-  const toggleMode = () => {
-    setMode((prev) => (prev === 'light' ? 'dark' : 'light'))
-  }
+  const toggleMode = () => {}
 
   const updateTheme = (newTheme) => {
     setTheme(newTheme)

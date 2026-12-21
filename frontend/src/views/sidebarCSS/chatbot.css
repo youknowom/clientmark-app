@@ -8,7 +8,7 @@
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: #E05E3A;
+  background: #0E3B31;
   color: white;
   border: none;
   box-shadow: 0 8px 24px rgba(224, 94, 58, 0.35), 0 2px 6px rgba(0, 0, 0, 0.08);
@@ -22,7 +22,7 @@
 
 .chatbot-launcher:hover {
   transform: scale(1.08) translateY(-2px);
-  background: #C94E2C;
+  background: #0FA76E;
   box-shadow: 0 12px 30px rgba(224, 94, 58, 0.45);
 }
 
@@ -75,7 +75,7 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #E05E3A;
+  background: #0E3B31;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -228,8 +228,8 @@
 
 .chatbot-chip:hover {
   background-color: #FFF7F5;
-  border-color: #E05E3A;
-  color: #E05E3A;
+  border-color: #0E3B31;
+  color: #0E3B31;
 }
 
 /* ── Typing Indicator ────────────────────────────────────────────────────── */
@@ -285,14 +285,14 @@
 }
 
 .chatbot-input:focus {
-  border-color: #E05E3A;
+  border-color: #0E3B31;
 }
 
 .chatbot-send-btn {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #E05E3A;
+  background: #0E3B31;
   color: white;
   border: none;
   cursor: pointer;
@@ -304,7 +304,7 @@
 }
 
 .chatbot-send-btn:hover:not(:disabled) {
-  background: #C94E2C;
+  background: #0FA76E;
   transform: scale(1.05);
 }
 

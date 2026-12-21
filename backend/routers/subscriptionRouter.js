@@ -18,6 +18,7 @@ import {
   verifyDodoSession,
   createDodoPortalSession,
   handleDodoWebhook,
+  validateCoupon,
 } from "../controllers/subscriptionController.js";
 
 const subscriptionRouter = express.Router();
@@ -65,6 +66,7 @@ subscriptionRouter.use(authUser, tenantMiddleware);
 
 subscriptionRouter.get("/my-plan", getMyPlan);
 subscriptionRouter.get("/usage", getUsage);
+subscriptionRouter.post("/validate-coupon", validateCoupon);
 
 // Dodo Payments Checkout, Verification & Customer Portal
 subscriptionRouter.post("/dodo/create-checkout-session", requireBillingAccess, createDodoSession);

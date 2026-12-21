@@ -154,7 +154,7 @@ function AllLead() {
   const leadStageColor = {
     NEW: { bg: '#F3F4F6', tx: '#374151' },
     TELECALLING: { bg: '#EFF6FF', tx: '#1D4ED8' },
-    SALES: { bg: '#EEF2FF', tx: '#4338CA' },
+    SALES: { bg: '#ECFDF5', tx: '#0E3B31' },
     CLOSED: { bg: '#ECFDF5', tx: '#047857' },
   }
 
@@ -168,7 +168,7 @@ function AllLead() {
   const leadStatusColor = {
     NEW: { bg: '#F3F4F6', tx: '#374151' },
     ASSIGNED_TO_TELECALLER: { bg: '#EFF6FF', tx: '#1D4ED8' },
-    ASSIGNED_TO_BDE: { bg: '#EEF2FF', tx: '#4338CA' },
+    ASSIGNED_TO_BDE: { bg: '#ECFDF5', tx: '#0E3B31' },
     WON: { bg: '#ECFDF5', tx: '#047857' },
     LOST: { bg: '#FEF2F2', tx: '#B91C1C' },
   }

@@ -5,6 +5,8 @@ import { resetToDefaultFavicon } from '../../helpers/dynamicFavicon'
 import MarketingNavbar from '../../components/editorial/MarketingNavbar'
 import MarketingFooter from '../../components/editorial/MarketingFooter'
 import FaqAccordion from '../../components/editorial/FaqAccordion'
+import SeoHead from '../../components/seo/SeoHead'
+import { SOFTWARE_APPLICATION_SCHEMA, buildFaqSchema } from '../../components/seo/schemas'
 import '../../styles/myjobb-tokens.css'
 
 // Mirrors backend DEFAULT_PLANS (INR) exactly
@@ -64,6 +66,16 @@ export default function EditorialPricing() {
 
   return (
     <div className="mj-scope" style={{ minHeight: '100vh' }}>
+      <SeoHead
+        title="Pricing — Clientmark Agency CRM & Client Portal"
+        description="Transparent monthly and annual INR plans for digital agencies. Start free for up to 3 team members with a 14-day trial on paid tiers."
+        canonicalPath="/pricing"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Pricing', path: '/pricing' },
+        ]}
+        schemas={[SOFTWARE_APPLICATION_SCHEMA, buildFaqSchema(PRICING_FAQS)]}
+      />
       <MarketingNavbar />
 
       <section style={{ padding: '140px 20px 64px', textAlign: 'center' }}>

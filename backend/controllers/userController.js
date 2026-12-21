@@ -342,9 +342,36 @@ const deleteRole = async (req, res) => {
 };
 
 //login by password
+const getWorkspaceInfo = async (req, res) => {
+  try {
+    const slug = (req.params.slug || "").trim().toLowerCase();
+    if (!slug) {
+      return res.status(400).json({ success: false, message: "Workspace slug is required." });
+    }
+    const tenant = await TenantModel.findOne({ slug })
+      .select("companyName slug settings status")
+      .lean();
+    if (!tenant) {
+      return res.status(404).json({ success: false, message: "Workspace not found." });
+    }
+    return res.status(200).json({
+      success: true,
+      data: {
+        companyName: tenant.companyName,
+        slug: tenant.slug,
+        logo: tenant.settings?.logo || "",
+        favicon: tenant.settings?.favicon || "",
+        projectName: tenant.settings?.projectName || tenant.companyName,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 const loginByPass = async (req, res) => {
   try {
-    const { userName, password } = req.body;
+    const { userName, password, workspaceSlug } = req.body;
     if (!userName || !password) {
       return res
         .status(400)
@@ -352,17 +379,60 @@ const loginByPass = async (req, res) => {
     }
 
     const normalizedInput = userName.trim();
-
-    // Find user by mobile, username, or email
-    const userDtl = await UserModel.findOne({
+    const identityFilter = {
       $or: [
         { mobileNo: normalizedInput },
         { userName: normalizedInput },
         { email: normalizedInput.toLowerCase() },
       ],
-    })
-      .populate("roleId")
-      .populate("branchId");
+    };
+
+    let userDtl = null;
+    const cleanSlug = typeof workspaceSlug === "string" ? workspaceSlug.trim().toLowerCase() : "";
+
+    if (cleanSlug) {
+      const tenant = await TenantModel.findOne({ slug: cleanSlug }).lean();
+      if (!tenant) {
+        return res.status(404).json({
+          message: `Workspace "${cleanSlug}" not found. Check your workspace URL or ID.`,
+          success: false,
+        });
+      }
+      userDtl = await UserModel.findOne({ tenantId: tenant._id, ...identityFilter })
+        .populate("roleId")
+        .populate("branchId")
+        .populate("tenantId", "companyName slug");
+    } else {
+      const matches = await UserModel.find(identityFilter)
+        .populate("roleId")
+        .populate("branchId")
+        .populate("tenantId", "companyName slug");
+
+      if (matches.length === 1) {
+        userDtl = matches[0];
+      } else if (matches.length > 1) {
+        // Check how many active accounts match this password
+        const validMatches = [];
+        for (const candidate of matches) {
+          if (candidate.status === "Active" && candidate.password) {
+            const ok = await bcrypt.compare(password, candidate.password);
+            if (ok) validMatches.push(candidate);
+          }
+        }
+        if (validMatches.length === 1) {
+          userDtl = validMatches[0];
+        } else if (validMatches.length > 1) {
+          return res.status(409).json({
+            success: false,
+            requiresWorkspaceSlug: true,
+            message:
+              "This account belongs to multiple workspaces. Please enter your Workspace ID to sign in.",
+          });
+        } else {
+          userDtl = matches[0];
+        }
+      }
+    }
 
     // If user exists, check lockout
     if (userDtl && userDtl.lockUntil && userDtl.lockUntil > new Date()) {
@@ -412,7 +482,7 @@ const loginByPass = async (req, res) => {
       {
         userId: userDtl._id,
         role: userDtl.roleId?.roleName,
-        tenantId: userDtl.tenantId,
+        tenantId: userDtl.tenantId?._id || userDtl.tenantId,
         tokenVersion: normalizeTokenVersion(userDtl),
       },
       process.env.JWT_SECRET,
@@ -1342,6 +1412,7 @@ export {
   getRoleList,
   deleteRole,
   loginByPass,
+  getWorkspaceInfo,
   getLoginUserDetail,
   createUser,
   getUserList,

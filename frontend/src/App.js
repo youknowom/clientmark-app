@@ -16,6 +16,9 @@ const EditorialFeatures = React.lazy(() => import('./views/editorial/EditorialFe
 const EditorialAbout = React.lazy(() => import('./views/editorial/EditorialInfoPages').then((m) => ({ default: m.EditorialAbout })))
 const EditorialPrivacy = React.lazy(() => import('./views/editorial/EditorialInfoPages').then((m) => ({ default: m.EditorialPrivacy })))
 const EditorialTerms = React.lazy(() => import('./views/editorial/EditorialInfoPages').then((m) => ({ default: m.EditorialTerms })))
+const EditorialFounder = React.lazy(() => import('./views/editorial/EditorialSeoPages').then((m) => ({ default: m.EditorialFounder })))
+const EditorialAgencyUseCase = React.lazy(() => import('./views/editorial/EditorialSeoPages').then((m) => ({ default: m.EditorialAgencyUseCase })))
+const EditorialClientManagementGuide = React.lazy(() => import('./views/editorial/EditorialSeoPages').then((m) => ({ default: m.EditorialClientManagementGuide })))
 const Register = React.lazy(() => import('./views/sidebarpages/RegisterPage'))
 const Login = React.lazy(() => import('./views/sidebarpages/LoginPage'))
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
@@ -117,6 +120,9 @@ const App = () => {
                 <Route path="/pricing" element={<Suspense fallback={<SuspenseFallback />}><EditorialPricing /></Suspense>} />
                 <Route path="/features" element={<Suspense fallback={<SuspenseFallback />}><EditorialFeatures /></Suspense>} />
                 <Route path="/about" element={<Suspense fallback={<SuspenseFallback />}><EditorialAbout /></Suspense>} />
+                <Route path="/about/omkar-bagul" element={<Suspense fallback={<SuspenseFallback />}><EditorialFounder /></Suspense>} />
+                <Route path="/use-cases/digital-agencies" element={<Suspense fallback={<SuspenseFallback />}><EditorialAgencyUseCase /></Suspense>} />
+                <Route path="/guides/client-management" element={<Suspense fallback={<SuspenseFallback />}><EditorialClientManagementGuide /></Suspense>} />
                 <Route path="/privacy" element={<Suspense fallback={<SuspenseFallback />}><EditorialPrivacy /></Suspense>} />
                 <Route path="/terms" element={<Suspense fallback={<SuspenseFallback />}><EditorialTerms /></Suspense>} />
 
@@ -130,9 +136,17 @@ const App = () => {
                   }
                 />
 
-                {/* Public Login Page */}
+                {/* Public Login Pages (Generic & Workspace-Scoped) */}
                 <Route
                   path="/login"
+                  element={
+                    <Suspense fallback={<SuspenseFallback />}>
+                      <Login />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/:workspaceSlug/login"
                   element={
                     <Suspense fallback={<SuspenseFallback />}>
                       <Login />

@@ -1,5 +1,10 @@
 User-agent: *
 Allow: /
+Disallow: /accept-invitation
+Disallow: /project-preview/
+Disallow: /*/dashboard
+Disallow: /*/billing
+Disallow: /*/setting-master
 
 User-agent: Googlebot
 Allow: /

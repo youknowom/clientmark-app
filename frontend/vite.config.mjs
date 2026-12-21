@@ -10,6 +10,15 @@ export default defineConfig(() => {
     base: '/',
     build: {
       outDir: 'build',
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+            'vendor-motion': ['framer-motion', 'gsap'],
+            'vendor-ui': ['@coreui/coreui', '@coreui/react', 'react-bootstrap', 'bootstrap'],
+          },
+        },
+      },
     },
     css: {
       postcss: {

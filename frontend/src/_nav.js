@@ -65,7 +65,13 @@ export const filterNavItems = (items, user) =>
 
 export const useNavItems = () => {
   const { userData } = useContext(AuthContext)
-  return filterNavItems(fullNavItems, userData)
+  const slug = userData?.tenantId?.slug
+  const items = filterNavItems(fullNavItems, userData)
+  if (!slug) return items
+  return items.map((item) => ({
+    ...item,
+    to: `/${slug}${item.to}`,
+  }))
 }
 
 export default useNavItems

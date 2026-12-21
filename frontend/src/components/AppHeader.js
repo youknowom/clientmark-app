@@ -17,7 +17,6 @@ import NotificationPanel from '../views/sidebarpages/NotificationsPanel'
 import SetupGuide from './SetupGuide'
 import OnboardingWizard from './OnboardingWizard'
 import { Menu, MenuItem, MenuSeparator } from './ui/Menu'
-import { ThemeToggle } from './ui/ThemeToggle'
 import { Button } from './ui/Button'
 import { cn } from '../lib/utils'
 
@@ -39,11 +38,13 @@ export const AppHeader = () => {
 
   const userInitial = userData?.fullName?.charAt(0)?.toUpperCase() || 'U'
   const userRole = userData?.roleId?.roleName || 'Team Member'
+  const workspaceSlug = userData?.tenantId?.slug
+  const withWorkspace = (path) => (workspaceSlug ? `/${workspaceSlug}${path}` : path)
 
   return (
     <>
       <header
-        className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border/80 bg-card/80 backdrop-blur-md px-3 sm:px-6 transition-colors"
+        className="cm-app-header sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-[#E7E3DA] bg-[#FAF9F6]/95 backdrop-blur-md px-3 sm:px-6 transition-colors"
         role="banner"
       >
         {/* ── Left Actions ──────────────────────────────────────────────── */}
@@ -52,11 +53,11 @@ export const AppHeader = () => {
           <button
             type="button"
             onClick={() => dispatch({ type: 'set', sidebarShow: !sidebarShow })}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-xs cursor-pointer focus:outline-none"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7E3DA] bg-white text-[#535045] hover:bg-[#F4F1EA] hover:text-[#26251F] transition-colors shadow-xs cursor-pointer focus:outline-none"
             aria-label="Toggle Navigation Sidebar"
             title={sidebarShow ? 'Collapse sidebar' : 'Expand sidebar'}
           >
-            <MenuIcon size={18} />
+            <MenuIcon size={17} />
           </button>
 
           {/* Back Button (shown on sub-pages) */}
@@ -64,7 +65,7 @@ export const AppHeader = () => {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-xs cursor-pointer focus:outline-none"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7E3DA] bg-white text-[#535045] hover:bg-[#F4F1EA] hover:text-[#26251F] transition-colors shadow-xs cursor-pointer focus:outline-none"
               aria-label="Go Back"
               title="Go Back"
             >
@@ -76,7 +77,7 @@ export const AppHeader = () => {
         {/* ── Right Actions ─────────────────────────────────────────────── */}
         <div className="flex items-center gap-1.5 sm:gap-2.5">
           {/* Quick Action: New Lead */}
-          <Link to="/add-lead" className="hidden md:inline-flex no-underline">
+          <Link to={withWorkspace('/add-lead')} className="hidden md:inline-flex no-underline">
             <Button size="sm" pill leftIcon={<Plus size={14} />}>
               New Lead
             </Button>
@@ -87,17 +88,14 @@ export const AppHeader = () => {
             type="button"
             onClick={() => setShowSetupDrawer(true)}
             title="Open Setup Guide"
-            className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full border border-border/80 bg-background hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-1.5 rounded-full border border-[#E7E3DA] bg-white hover:bg-[#F4F1EA] text-xs font-semibold text-[#3D3B32] hover:text-[#26251F] transition-colors shadow-xs cursor-pointer"
           >
-            <Compass size={14} className="text-primary flex-shrink-0" />
+            <Compass size={14} className="text-[#0FA76E] flex-shrink-0" />
             <span className="hidden sm:inline">Setup Guide</span>
           </button>
 
           {/* Real-Time Notifications Panel */}
           <NotificationPanel />
-
-          {/* Theme Toggle (Light / Dark) */}
-          <ThemeToggle size="sm" />
 
           {/* User Profile Menu */}
           <Menu
@@ -145,7 +143,7 @@ export const AppHeader = () => {
 
             <MenuItem
               icon={<CreditCard size={14} className="text-muted-foreground" />}
-              onClick={() => navigate('/billing')}
+              onClick={() => navigate(withWorkspace('/billing'))}
             >
               Billing & Subscriptions
             </MenuItem>

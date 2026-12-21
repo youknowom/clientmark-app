@@ -139,11 +139,11 @@ const generalLimiter = rateLimit({
 });
 app.use(generalLimiter);
 
-// Strict rate limit for login & OTP (10 attempts per 15 minutes per IP)
+// Strict rate limit for login & OTP in production (skipped in local dev & test)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
-  skip: () => process.env.NODE_ENV === "test",
+  skip: () => process.env.NODE_ENV !== "production",
   message: {
     success: false,
     message: "Too many attempts. Please try again after 15 minutes.",

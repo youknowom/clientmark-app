@@ -297,7 +297,7 @@ const SetupGuide = ({
                   width: '30px',
                   height: '30px',
                   borderRadius: '8px',
-                  backgroundColor: '#E05E3A',
+                  backgroundColor: '#0FA76E',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -356,7 +356,7 @@ const SetupGuide = ({
 
         <div className="hubspot-setup-header-right">
           <div className="hubspot-setup-progress-pill">
-            <span style={{ color: '#E05E3A', fontWeight: 700 }}>
+            <span style={{ color: '#0FA76E', fontWeight: 700 }}>
               {completedCount} of {tasks.length}
             </span>{' '}
             completed ({progressPercent}%)
@@ -408,7 +408,7 @@ const SetupGuide = ({
           {/* CRM Readiness Meter */}
           <div className="hubspot-sidebar-card">
             <div className="hubspot-sidebar-card-title">
-              <FiTrendingUp size={16} color="#E05E3A" /> CRM Readiness
+              <FiTrendingUp size={16} color="#0FA76E" /> CRM Readiness
             </div>
             <div className="hubspot-gauge-wrap">
               <div className="hubspot-gauge-circle">
@@ -426,7 +426,7 @@ const SetupGuide = ({
                     cy="30"
                     r={radius}
                     fill="none"
-                    stroke="#E05E3A"
+                    stroke="#0FA76E"
                     strokeWidth="5"
                     strokeDasharray={circumference}
                     strokeDashoffset={strokeDashoffset}
@@ -463,7 +463,7 @@ const SetupGuide = ({
           {/* Quick Actions Hub */}
           <div className="hubspot-sidebar-card">
             <div className="hubspot-sidebar-card-title">
-              <FiZap size={16} color="#E05E3A" /> Quick Actions
+              <FiZap size={16} color="#0FA76E" /> Quick Actions
             </div>
             <div className="hubspot-quick-actions-list">
               <div
@@ -500,7 +500,7 @@ const SetupGuide = ({
           {/* AI CRM Assistant Card */}
           <div className="hubspot-sidebar-card" style={{ background: '#FFFDFD' }}>
             <div className="hubspot-sidebar-card-title">
-              <FiHelpCircle size={16} color="#E05E3A" /> Need Assistance?
+              <FiHelpCircle size={16} color="#0FA76E" /> Need Assistance?
             </div>
             <p style={{ fontSize: '12.5px', color: '#6B7280', margin: '0 0 12px 0', lineHeight: 1.5 }}>
               Have questions about pipelines, WhatsApp setup, or roles? Chat with the AI CRM Assistant anytime.

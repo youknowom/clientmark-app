@@ -26,7 +26,7 @@ export const ClientmarkMark = ({
     >
       <path
         d="M23.5 9.2 L16 4.8 L6.8 10.1 L6.8 21.9 L16 27.2 L23.5 22.8"
-        stroke="var(--cm-primary, #0E3B31)"
+        stroke="#0E3B31"
         strokeWidth="4.2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -35,7 +35,7 @@ export const ClientmarkMark = ({
       />
       <path
         d="M13.5 16.4 L17.4 20.3 L27.2 10.6"
-        stroke="var(--cm-brand-500, #0FA76E)"
+        stroke="#0FA76E"
         strokeWidth="4.1"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -87,7 +87,7 @@ export const ClientmarkLogo = ({
             }}
           >
             <span>Client</span>
-            <span style={{ color: 'var(--cm-brand-500, #0FA76E)' }}>mark</span>
+            <span style={{ color: '#0FA76E' }}>mark</span>
           </div>
           {tagline && (
             <span

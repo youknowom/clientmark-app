@@ -38,7 +38,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #E05E3A;
+  color: #0FA76E;
   flex-shrink: 0;
 }
 
@@ -48,7 +48,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #E05E3A;
+  color: #0FA76E;
   background: #FFF7F5;
   padding: 2px 8px;
   border-radius: 4px;
@@ -121,7 +121,7 @@
 
 .hubspot-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #E05E3A 0%, #F97316 100%);
+  background: linear-gradient(90deg, #0FA76E 0%, #0E3B31 100%);
   border-radius: 9999px;
   transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -307,7 +307,7 @@
 }
 
 .hubspot-task-primary-btn {
-  background-color: #E05E3A;
+  background-color: #0FA76E;
   color: white;
   border: none;
   font-size: 13px;
@@ -323,7 +323,7 @@
 }
 
 .hubspot-task-primary-btn:hover {
-  background-color: #C94E2C;
+  background-color: #0E3B31;
   transform: translateY(-1px);
 }
 
@@ -413,8 +413,8 @@
 
 .hubspot-quick-action-link:hover {
   background: #FFF7F5;
-  border-color: #E05E3A;
-  color: #E05E3A;
+  border-color: #0FA76E;
+  color: #0FA76E;
   transform: translateX(2px);
 }
 
@@ -464,7 +464,7 @@
   gap: 7px;
   background: #FFF7F5;
   border: 1px solid rgba(224, 94, 58, 0.25);
-  color: #E05E3A;
+  color: #0FA76E;
   border-radius: 9999px;
   padding: 5px 12px;
   font-size: 12px;
@@ -476,7 +476,7 @@
 
 .hubspot-header-badge-btn:hover {
   background: #FFEFEA;
-  border-color: #E05E3A;
+  border-color: #0FA76E;
   transform: translateY(-1px);
 }
 
@@ -484,7 +484,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: #E05E3A;
+  background-color: #0FA76E;
 }
 
 @media (max-width: 992px) {

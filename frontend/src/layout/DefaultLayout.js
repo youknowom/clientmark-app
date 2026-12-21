@@ -1,24 +1,39 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { AppContent, AppSidebar, AppFooter, AppHeader } from '../components/index'
 import BottomSidebar from '../views/sidebarpages/BottomSidebar'
 import OnboardingWizard from '../components/OnboardingWizard'
 import ChatbotWidget from '../components/ChatbotWidget'
+import { AuthContext } from '../AuthContext'
 import apiClient from '../api/axiosClient'
 import Cookies from 'js-cookie'
 import { toast } from 'react-hot-toast'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 const DefaultLayout = () => {
   const location = useLocation()
+  const navigate = useNavigate()
   const dispatch = useDispatch()
+  const { userData } = useContext(AuthContext)
   const sidebarShow = useSelector((state) => state.sidebarShow)
   const [isMobile, setIsMobile] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState(false)
+  const [assistantOpen, setAssistantOpen] = useState(false)
 
   useEffect(() => {
     toast.dismiss() // Dismiss all toasts on route change
   }, [location.pathname])
+
+  // Ensure authenticated URLs stay prefixed with /:workspaceSlug/...
+  useEffect(() => {
+    const slug = userData?.tenantId?.slug
+    if (!slug) return
+    const prefix = `/${slug}`
+    if (!location.pathname.startsWith(`${prefix}/`) && location.pathname !== prefix) {
+      const normalizedPath = location.pathname === '/' ? '/dashboard' : location.pathname
+      navigate(`${prefix}${normalizedPath}${location.search}`, { replace: true })
+    }
+  }, [userData?.tenantId?.slug, location.pathname, location.search, navigate])
 
   // Check if workspace needs onboarding questionnaire
   useEffect(() => {
@@ -62,7 +77,10 @@ const DefaultLayout = () => {
   return (
     <div className="cm-app-shell">
       {/* Modern Sidebar */}
-      <AppSidebar />
+      <AppSidebar
+        assistantOpen={assistantOpen}
+        onToggleAssistant={() => setAssistantOpen((prev) => !prev)}
+      />
 
       {/* Main App Content Shell */}
       <div className={`cm-main-wrapper ${!sidebarShow ? 'cm-sidebar-collapsed' : ''}`}>
@@ -81,8 +99,11 @@ const DefaultLayout = () => {
         onComplete={() => setShowOnboarding(false)}
       />
 
-      {/* AI Chatbot Assistant Widget */}
-      <ChatbotWidget />
+      {/* AI Chatbot Assistant Widget (triggered from Sidebar after Settings) */}
+      <ChatbotWidget
+        isOpen={assistantOpen}
+        onClose={() => setAssistantOpen(false)}
+      />
     </div>
   )
 }

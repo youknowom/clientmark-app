@@ -6,22 +6,24 @@ import { ProgressBar } from 'react-bootstrap'
 import { Helmet } from 'react-helmet'
 import {
   FiCheck,
-  FiZap,
-  FiShield,
   FiClock,
   FiAlertCircle,
   FiCreditCard,
-  FiArrowRight,
   FiXCircle,
   FiUsers,
   FiInbox,
   FiFolder,
   FiGitBranch,
+  FiTag,
+  FiX,
+  FiArrowRight,
 } from 'react-icons/fi'
+import { Sparkles } from 'lucide-react'
 import { AuthContext } from '../../AuthContext'
 import apiClient from '../../api/axiosClient'
 import toast from 'react-hot-toast'
 import EmptyState from '../../components/mycomponent/EmptyState'
+import '../../styles/myjobb-tokens.css'
 import '../sidebarCSS/comStyle.css'
 import '../sidebarCSS/table.css'
 
@@ -38,14 +40,21 @@ const BillingPage = () => {
   const [plans, setPlans] = useState([])
   const [mySubscription, setMySubscription] = useState(null)
   const [usageData, setUsageData] = useState(null)
-  const [billingCycle, setBillingCycle] = useState('monthly') // 'monthly' | 'yearly'
+  const [billingCycle, setBillingCycle] = useState('yearly') // 'monthly' | 'yearly' (matches EditorialPricing default)
   const [processingPlanId, setProcessingPlanId] = useState(null)
   const [showCancelModal, setShowCancelModal] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [openingPortal, setOpeningPortal] = useState(false)
+
+  // Clean Checkout Confirmation + Optional Promo Code Modal
+  const [checkoutPlan, setCheckoutPlan] = useState(null)
+  const [showPromoInput, setShowPromoInput] = useState(false)
+  const [couponInput, setCouponInput] = useState('')
+  const [applyingCoupon, setApplyingCoupon] = useState(false)
+  const [appliedCoupon, setAppliedCoupon] = useState(null)
+
   const billingRef = useRef(null)
 
-  // GSAP Choreographed Entrance for Plan Cards using official useGSAP hook
   useGSAP(
     () => {
       if (loading) return
@@ -54,12 +63,12 @@ const BillingPage = () => {
 
       gsap.fromTo(
         '.billing-plan-card',
-        { y: 16, autoAlpha: 0 },
+        { y: 14, autoAlpha: 0 },
         {
           y: 0,
           autoAlpha: 1,
-          duration: 0.38,
-          stagger: 0.06,
+          duration: 0.35,
+          stagger: 0.05,
           ease: 'power2.out',
           clearProps: 'transform',
         },
@@ -72,7 +81,6 @@ const BillingPage = () => {
     },
   )
 
-  // Fetch billing state
   const fetchData = async () => {
     try {
       setLoading(true)
@@ -129,22 +137,44 @@ const BillingPage = () => {
   // Listen for Checkout Return Redirects (Dodo or Stripe)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    const sessionId = params.get('session_id')
+    const rawSessionId = params.get('session_id')
+    const sessionId = rawSessionId && rawSessionId !== '{CHECKOUT_SESSION_ID}' ? rawSessionId : null
+    const subscriptionId = params.get('subscription_id')
+    const paymentId = params.get('payment_id')
+    const planId = params.get('planId')
+    const cycle = params.get('billingCycle')
     const status = params.get('status')
     const provider = params.get('provider') || (sessionId?.startsWith('cs_') ? 'stripe' : 'dodo')
 
-    if ((status === 'success' || sessionId) && sessionId) {
+    if (status === 'cancelled' || status === 'failed') {
+      toast(status === 'failed' ? 'Payment failed or was declined.' : 'Checkout was cancelled.')
+      window.history.replaceState({}, document.title, window.location.pathname)
+      return
+    }
+
+    if (sessionId || subscriptionId || paymentId) {
       const verifySession = async () => {
         try {
           toast.loading('Activating your subscription...', { id: 'billing-verify' })
-          const endpoint = provider === 'stripe'
-            ? `/subscription/stripe/verify-session?sessionId=${sessionId}`
-            : `/subscription/dodo/verify-session?sessionId=${sessionId}`
+          let endpoint
+          if (provider === 'stripe') {
+            endpoint = `/subscription/stripe/verify-session?sessionId=${encodeURIComponent(sessionId)}`
+          } else {
+            const qs = new URLSearchParams()
+            if (sessionId) qs.set('sessionId', sessionId)
+            if (subscriptionId) qs.set('subscriptionId', subscriptionId)
+            if (paymentId) qs.set('paymentId', paymentId)
+            if (planId) qs.set('planId', planId)
+            if (cycle) qs.set('billingCycle', cycle)
+            endpoint = `/subscription/dodo/verify-session?${qs.toString()}`
+          }
 
           const res = await apiClient.get(endpoint)
           toast.dismiss('billing-verify')
           if (res.data?.success) {
-            toast.success(`Subscription activated successfully via ${provider === 'stripe' ? 'Stripe' : 'Dodo Payments'}!`)
+            toast.success(
+              `Subscription activated successfully via ${provider === 'stripe' ? 'Stripe' : 'Dodo Payments'}!`,
+            )
             window.history.replaceState({}, document.title, window.location.pathname)
             fetchData()
           } else {
@@ -156,27 +186,23 @@ const BillingPage = () => {
         }
       }
       verifySession()
-    } else if (status === 'cancelled') {
-      toast('Checkout was cancelled.', { icon: 'ℹ️' })
-      window.history.replaceState({}, document.title, window.location.pathname)
     }
   }, [])
 
-  // Handle Plan Upgrade / Checkout via Dodo Payments (Primary) or Stripe
+  // Step 1: User clicks a plan card button
   const handleSelectPlan = async (plan) => {
     if (!canManageBilling) {
       toast.error('Only workspace administrators can manage billing.')
       return
     }
 
-    // If it's already the current active plan
     const currentPlanName = mySubscription?.planId?.planName || usageData?.plan
     if (currentPlanName?.toLowerCase() === plan.planName?.toLowerCase()) {
-      toast.info('You are already on this plan.')
+      toast('You are already on this plan.')
       return
     }
 
-    // If tenant already has an active Stripe subscription, use Stripe change-plan API
+    // Active Stripe subscription -> direct Stripe change-plan API
     const hasActiveStripeSub =
       mySubscription?.status === 'active' &&
       mySubscription?.billingProvider === 'stripe' &&
@@ -194,7 +220,7 @@ const BillingPage = () => {
 
         if (res.data?.success) {
           if (res.data.usePortal && res.data.url) {
-            toast.loading('Redirecting to Stripe Customer Portal...', { id: 'portal-redirect' })
+            toast.loading('Redirecting to Billing Customer Portal...', { id: 'portal-redirect' })
             window.location.href = res.data.url
             return
           }
@@ -207,8 +233,7 @@ const BillingPage = () => {
         }
       } catch (err) {
         toast.dismiss('plan-update')
-        const msg = err?.response?.data?.message
-        toast.error(msg || 'Plan change failed. Opening customer portal...')
+        toast.error(err?.response?.data?.message || 'Plan change failed. Opening customer portal...')
         handleOpenCustomerPortal()
         return
       } finally {
@@ -216,7 +241,52 @@ const BillingPage = () => {
       }
     }
 
-    // Primary Flow: Create Dodo Payments Checkout Session
+    // Free plan switch -> no checkout modal needed
+    if (plan.slug === 'free' || plan.price === 0) {
+      await proceedToCheckout(plan, null)
+      return
+    }
+
+    // Paid plan -> open clean Order Summary / Checkout modal (with optional promo code)
+    setAppliedCoupon(null)
+    setCouponInput('')
+    setShowPromoInput(false)
+    setCheckoutPlan(plan)
+  }
+
+  // Validate coupon inside the Checkout modal
+  const handleApplyCoupon = async (e) => {
+    if (e) e.preventDefault()
+    if (!checkoutPlan) return
+    const code = couponInput.trim().toUpperCase()
+    if (!code) {
+      toast.error('Please enter a promo code.')
+      return
+    }
+
+    try {
+      setApplyingCoupon(true)
+      const res = await apiClient.post('/subscription/validate-coupon', {
+        code,
+        planId: checkoutPlan._id,
+        billingCycle,
+      })
+
+      if (res.data?.success && res.data?.data) {
+        setAppliedCoupon(res.data.data)
+        toast.success(res.data.message || `Promo code ${code} applied!`)
+      } else {
+        toast.error(res.data?.message || 'Invalid promo code.')
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Invalid or expired promo code.')
+    } finally {
+      setApplyingCoupon(false)
+    }
+  }
+
+  // Step 2: Execute Dodo Payments Checkout
+  const proceedToCheckout = async (plan, couponCode) => {
     try {
       setProcessingPlanId(plan._id)
       toast.loading(`Initializing checkout for ${plan.planName}...`, { id: 'dodo-checkout-init' })
@@ -224,6 +294,7 @@ const BillingPage = () => {
       const res = await apiClient.post('/subscription/dodo/create-checkout-session', {
         planId: plan._id,
         billingCycle,
+        couponCode: couponCode || undefined,
       })
       toast.dismiss('dodo-checkout-init')
 
@@ -232,16 +303,15 @@ const BillingPage = () => {
         return
       }
 
-      // If switched to Free plan directly
       if (res.data.isFreePlan) {
         toast.success(res.data.message || 'Switched to Free plan.')
+        setCheckoutPlan(null)
         await fetchData()
         return
       }
 
-      // Redirect to Dodo Payments Hosted Checkout
       if (res.data.url) {
-        toast.loading('Redirecting to Dodo Payments checkout...', { id: 'dodo-redirect' })
+        toast.loading('Redirecting to checkout...', { id: 'dodo-redirect' })
         window.location.href = res.data.url
         return
       }
@@ -249,7 +319,7 @@ const BillingPage = () => {
       toast.error('Unable to retrieve checkout session URL.')
     } catch (err) {
       toast.dismiss('dodo-checkout-init')
-      toast.error(err?.response?.data?.message || 'Failed to start Dodo Payments checkout.')
+      toast.error(err?.response?.data?.message || 'Failed to start checkout.')
     } finally {
       setProcessingPlanId(null)
     }
@@ -277,8 +347,8 @@ const BillingPage = () => {
   if (loading) {
     return (
       <Container className="py-5 text-center">
-        <Spinner animation="border" style={{ color: '#111827' }} />
-        <p className="mt-3 text-muted" style={{ fontSize: '13px' }}>
+        <Spinner animation="border" style={{ color: '#0E3B31' }} />
+        <p className="mt-3" style={{ fontSize: '13px', color: '#6D6A5E' }}>
           Loading subscription & billing details...
         </p>
       </Container>
@@ -288,6 +358,14 @@ const BillingPage = () => {
   const currentPlan = mySubscription?.planId
   const status = mySubscription?.status || usageData?.status || 'trial'
   const isCancelledAtPeriodEnd = mySubscription?.cancelAtPeriodEnd || usageData?.cancelAtPeriodEnd
+  const graceWarning = mySubscription?.graceWarning
+
+  const checkoutBaseAmount = checkoutPlan
+    ? billingCycle === 'yearly'
+      ? Number(checkoutPlan.yearlyPrice || checkoutPlan.price * 10 || 0)
+      : Number(checkoutPlan.price || 0)
+    : 0
+  const checkoutFinalAmount = appliedCoupon ? appliedCoupon.finalPrice : checkoutBaseAmount
 
   return (
     <Container className="p-0 pb-5 container-lg mt-3" ref={billingRef}>
@@ -297,13 +375,67 @@ const BillingPage = () => {
 
       {/* Header */}
       <div className="mb-4">
-        <h4 style={{ fontWeight: 700, color: '#111827', letterSpacing: '-0.02em', marginBottom: '4px' }}>
+        <span
+          style={{
+            fontFamily: "var(--cm-font-mono, 'Geist Mono', monospace)",
+            fontSize: '11px',
+            fontWeight: 600,
+            textTransform: 'uppercase',
+            letterSpacing: '0.06em',
+            color: '#0E3B31',
+            background: '#ECFDF5',
+            border: '1px solid rgba(15, 167, 110, 0.25)',
+            padding: '3px 10px',
+            borderRadius: '9999px',
+            display: 'inline-block',
+            marginBottom: '8px',
+          }}
+        >
+          Workspace Billing
+        </span>
+        <h1
+          style={{
+            fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
+            fontSize: '30px',
+            fontWeight: 500,
+            color: '#26251F',
+            letterSpacing: '-0.02em',
+            marginBottom: '4px',
+          }}
+        >
           Subscription & Billing
-        </h4>
-        <p style={{ color: '#6B7280', fontSize: '13px', margin: 0 }}>
-          Manage your agency plan, track live usage against limits, and view invoice history.
+        </h1>
+        <p style={{ color: '#6D6A5E', fontSize: '13.5px', margin: 0 }}>
+          Manage your agency plan, track live usage limits, and review invoice history.
         </p>
       </div>
+
+      {/* Past-Due Grace Warning Banner */}
+      {graceWarning?.isPastDue && (
+        <div
+          style={{
+            backgroundColor: '#FFFBEB',
+            border: '1px solid #FDE68A',
+            borderRadius: '14px',
+            padding: '14px 18px',
+            marginBottom: '20px',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '12px',
+            color: '#92400E',
+            fontSize: '13px',
+          }}
+        >
+          <FiAlertCircle size={18} className="flex-shrink-0 mt-0.5" />
+          <div>
+            <strong>
+              Payment Past Due
+              {typeof graceWarning.daysLeft === 'number' ? ` (${graceWarning.daysLeft} days left in grace period)` : ''}:
+            </strong>{' '}
+            {graceWarning.reason}
+          </div>
+        </div>
+      )}
 
       {/* ─── Current Plan & Usage Summary ─── */}
       <Row className="g-3 mb-4">
@@ -311,17 +443,26 @@ const BillingPage = () => {
         <Col lg={5} md={12}>
           <Card
             style={{
-              border: '1px solid rgba(0,0,0,0.08)',
-              borderRadius: '12px',
+              border: '1px solid #E7E3DA',
+              borderRadius: '18px',
               height: '100%',
               backgroundColor: '#FFFFFF',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+              boxShadow: '0 2px 10px -4px rgba(38, 37, 31, 0.05)',
             }}
           >
             <Card.Body className="p-4 d-flex flex-column justify-content-between">
               <div>
                 <div className="d-flex justify-content-between align-items-center mb-2">
-                  <span style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#6B7280', letterSpacing: '0.05em' }}>
+                  <span
+                    style={{
+                      fontFamily: "var(--cm-font-mono, 'Geist Mono', monospace)",
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      textTransform: 'uppercase',
+                      color: '#6D6A5E',
+                      letterSpacing: '0.05em',
+                    }}
+                  >
                     Current Workspace Plan
                   </span>
                   <Badge
@@ -329,11 +470,11 @@ const BillingPage = () => {
                       backgroundColor:
                         status === 'active' ? '#ECFDF5' : status === 'trial' ? '#FFFBEB' : '#FEF2F2',
                       color:
-                        status === 'active' ? '#047857' : status === 'trial' ? '#B45309' : '#B91C1C',
-                      border: '1px solid rgba(0,0,0,0.05)',
+                        status === 'active' ? '#0E3B31' : status === 'trial' ? '#B45309' : '#B91C1C',
+                      border: '1px solid rgba(15, 167, 110, 0.18)',
                       fontWeight: 600,
                       fontSize: '11px',
-                      borderRadius: '20px',
+                      borderRadius: '9999px',
                       padding: '4px 10px',
                     }}
                   >
@@ -341,32 +482,41 @@ const BillingPage = () => {
                   </Badge>
                 </div>
 
-                <h2 style={{ fontSize: '26px', fontWeight: 700, color: '#111827', marginBottom: '8px' }}>
+                <h2
+                  style={{
+                    fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
+                    fontSize: '28px',
+                    fontWeight: 500,
+                    color: '#26251F',
+                    marginBottom: '6px',
+                  }}
+                >
                   {currentPlan?.planName || usageData?.plan || 'Free'}
                 </h2>
 
-                <p style={{ fontSize: '13px', color: '#6B7280', lineHeight: 1.5, marginBottom: '16px' }}>
+                <p style={{ fontSize: '13px', color: '#6D6A5E', lineHeight: 1.5, marginBottom: '16px' }}>
                   {currentPlan?.description || 'Standard access tier for team collaboration and task tracking.'}
                 </p>
 
                 {mySubscription?.currentPeriodEnd && (
                   <div
                     style={{
-                      backgroundColor: '#F9FAFB',
+                      backgroundColor: '#FAF9F6',
+                      border: '1px solid #E7E3DA',
                       padding: '10px 14px',
-                      borderRadius: '8px',
+                      borderRadius: '10px',
                       fontSize: '12.5px',
-                      color: '#4B5563',
+                      color: '#535045',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '8px',
                       marginBottom: '16px',
                     }}
                   >
-                    <FiClock size={15} style={{ color: '#6B7280' }} />
+                    <FiClock size={15} style={{ color: '#0FA76E' }} />
                     <span>
                       Renewal Date:{' '}
-                      <strong>
+                      <strong style={{ color: '#26251F' }}>
                         {new Date(mySubscription.currentPeriodEnd).toLocaleDateString('en-IN', {
                           year: 'numeric',
                           month: 'short',
@@ -383,7 +533,7 @@ const BillingPage = () => {
                       backgroundColor: '#FFFBEB',
                       border: '1px solid #FDE68A',
                       padding: '10px 14px',
-                      borderRadius: '8px',
+                      borderRadius: '10px',
                       fontSize: '12px',
                       color: '#92400E',
                       marginBottom: '16px',
@@ -400,16 +550,20 @@ const BillingPage = () => {
               </div>
 
               {isAdmin && (
-                <div className="pt-3 border-top d-flex flex-column gap-2">
+                <div className="pt-3 d-flex flex-column gap-2" style={{ borderTop: '1px solid #E7E3DA' }}>
                   <Button
                     variant="outline-dark"
                     size="sm"
                     disabled={openingPortal}
                     onClick={handleOpenCustomerPortal}
                     style={{
-                      borderRadius: '8px',
+                      borderRadius: '9999px',
                       fontSize: '12.5px',
                       fontWeight: 600,
+                      borderColor: '#DFDBD0',
+                      color: '#26251F',
+                      backgroundColor: '#FAF9F6',
+                      padding: '8px 14px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -417,7 +571,7 @@ const BillingPage = () => {
                     }}
                   >
                     <FiCreditCard size={14} />
-                    {openingPortal ? 'Loading Portal...' : 'Manage Invoices & Cards (Stripe Portal)'}
+                    {openingPortal ? 'Loading Portal...' : 'Manage Invoices & Billing Portal'}
                   </Button>
 
                   {status === 'active' && !isCancelledAtPeriodEnd && (
@@ -442,27 +596,36 @@ const BillingPage = () => {
         <Col lg={7} md={12}>
           <Card
             style={{
-              border: '1px solid rgba(0,0,0,0.08)',
-              borderRadius: '12px',
+              border: '1px solid #E7E3DA',
+              borderRadius: '18px',
               height: '100%',
               backgroundColor: '#FFFFFF',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+              boxShadow: '0 2px 10px -4px rgba(38, 37, 31, 0.05)',
             }}
           >
             <Card.Body className="p-4">
-              <span style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#6B7280', letterSpacing: '0.05em' }}>
+              <span
+                style={{
+                  fontFamily: "var(--cm-font-mono, 'Geist Mono', monospace)",
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  textTransform: 'uppercase',
+                  color: '#6D6A5E',
+                  letterSpacing: '0.05em',
+                }}
+              >
                 Resource Usage & Limits
               </span>
 
               <Row className="g-3 mt-1">
                 {/* Users */}
                 <Col sm={6} xs={12}>
-                  <div style={{ backgroundColor: '#F9FAFB', padding: '12px 14px', borderRadius: '8px' }}>
-                    <div className="d-flex justify-content-between align-items-center mb-1">
-                      <span style={{ fontSize: '12px', color: '#4B5563', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <FiUsers size={14} /> Team Members
+                  <div style={{ backgroundColor: '#FAF9F6', border: '1px solid #E7E3DA', padding: '12px 14px', borderRadius: '12px' }}>
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <span style={{ fontSize: '12px', color: '#535045', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <FiUsers size={14} style={{ color: '#0FA76E' }} /> Team Members
                       </span>
-                      <strong style={{ fontSize: '12px', color: '#111827' }}>
+                      <strong style={{ fontSize: '12px', color: '#26251F' }}>
                         {usageData?.usage?.users?.current ?? 0} /{' '}
                         {usageData?.usage?.users?.max === -1 ? '∞' : usageData?.usage?.users?.max ?? 3}
                       </strong>
@@ -471,13 +634,13 @@ const BillingPage = () => {
                       <ProgressBar
                         now={Math.min(
                           100,
-                          ((usageData?.usage?.users?.current || 0) / (usageData?.usage?.users?.max || 1)) * 100
+                          ((usageData?.usage?.users?.current || 0) / (usageData?.usage?.users?.max || 1)) * 100,
                         )}
-                        style={{ height: '5px', backgroundColor: '#E5E7EB' }}
+                        style={{ height: '5px', backgroundColor: '#E7E3DA' }}
                         variant={
-                          ((usageData?.usage?.users?.current || 0) / (usageData?.usage?.users?.max || 1)) >= 0.9
+                          (usageData?.usage?.users?.current || 0) / (usageData?.usage?.users?.max || 1) >= 0.9
                             ? 'danger'
-                            : 'dark'
+                            : 'success'
                         }
                       />
                     )}
@@ -486,12 +649,12 @@ const BillingPage = () => {
 
                 {/* Leads */}
                 <Col sm={6} xs={12}>
-                  <div style={{ backgroundColor: '#F9FAFB', padding: '12px 14px', borderRadius: '8px' }}>
-                    <div className="d-flex justify-content-between align-items-center mb-1">
-                      <span style={{ fontSize: '12px', color: '#4B5563', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <FiInbox size={14} /> Leads
+                  <div style={{ backgroundColor: '#FAF9F6', border: '1px solid #E7E3DA', padding: '12px 14px', borderRadius: '12px' }}>
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <span style={{ fontSize: '12px', color: '#535045', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <FiInbox size={14} style={{ color: '#0FA76E' }} /> Leads
                       </span>
-                      <strong style={{ fontSize: '12px', color: '#111827' }}>
+                      <strong style={{ fontSize: '12px', color: '#26251F' }}>
                         {usageData?.usage?.leads?.current ?? 0} /{' '}
                         {usageData?.usage?.leads?.max === -1 ? '∞' : usageData?.usage?.leads?.max ?? 100}
                       </strong>
@@ -500,13 +663,13 @@ const BillingPage = () => {
                       <ProgressBar
                         now={Math.min(
                           100,
-                          ((usageData?.usage?.leads?.current || 0) / (usageData?.usage?.leads?.max || 1)) * 100
+                          ((usageData?.usage?.leads?.current || 0) / (usageData?.usage?.leads?.max || 1)) * 100,
                         )}
-                        style={{ height: '5px', backgroundColor: '#E5E7EB' }}
+                        style={{ height: '5px', backgroundColor: '#E7E3DA' }}
                         variant={
-                          ((usageData?.usage?.leads?.current || 0) / (usageData?.usage?.leads?.max || 1)) >= 0.9
+                          (usageData?.usage?.leads?.current || 0) / (usageData?.usage?.leads?.max || 1) >= 0.9
                             ? 'danger'
-                            : 'dark'
+                            : 'success'
                         }
                       />
                     )}
@@ -515,12 +678,12 @@ const BillingPage = () => {
 
                 {/* Projects */}
                 <Col sm={6} xs={12}>
-                  <div style={{ backgroundColor: '#F9FAFB', padding: '12px 14px', borderRadius: '8px' }}>
-                    <div className="d-flex justify-content-between align-items-center mb-1">
-                      <span style={{ fontSize: '12px', color: '#4B5563', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <FiFolder size={14} /> Active Projects
+                  <div style={{ backgroundColor: '#FAF9F6', border: '1px solid #E7E3DA', padding: '12px 14px', borderRadius: '12px' }}>
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <span style={{ fontSize: '12px', color: '#535045', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <FiFolder size={14} style={{ color: '#0FA76E' }} /> Active Projects
                       </span>
-                      <strong style={{ fontSize: '12px', color: '#111827' }}>
+                      <strong style={{ fontSize: '12px', color: '#26251F' }}>
                         {usageData?.usage?.projects?.current ?? 0} /{' '}
                         {usageData?.usage?.projects?.max === -1 ? '∞' : usageData?.usage?.projects?.max ?? 5}
                       </strong>
@@ -529,13 +692,13 @@ const BillingPage = () => {
                       <ProgressBar
                         now={Math.min(
                           100,
-                          ((usageData?.usage?.projects?.current || 0) / (usageData?.usage?.projects?.max || 1)) * 100
+                          ((usageData?.usage?.projects?.current || 0) / (usageData?.usage?.projects?.max || 1)) * 100,
                         )}
-                        style={{ height: '5px', backgroundColor: '#E5E7EB' }}
+                        style={{ height: '5px', backgroundColor: '#E7E3DA' }}
                         variant={
-                          ((usageData?.usage?.projects?.current || 0) / (usageData?.usage?.projects?.max || 1)) >= 0.9
+                          (usageData?.usage?.projects?.current || 0) / (usageData?.usage?.projects?.max || 1) >= 0.9
                             ? 'danger'
-                            : 'dark'
+                            : 'success'
                         }
                       />
                     )}
@@ -544,12 +707,12 @@ const BillingPage = () => {
 
                 {/* Branches */}
                 <Col sm={6} xs={12}>
-                  <div style={{ backgroundColor: '#F9FAFB', padding: '12px 14px', borderRadius: '8px' }}>
-                    <div className="d-flex justify-content-between align-items-center mb-1">
-                      <span style={{ fontSize: '12px', color: '#4B5563', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <FiGitBranch size={14} /> Branches
+                  <div style={{ backgroundColor: '#FAF9F6', border: '1px solid #E7E3DA', padding: '12px 14px', borderRadius: '12px' }}>
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <span style={{ fontSize: '12px', color: '#535045', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <FiGitBranch size={14} style={{ color: '#0FA76E' }} /> Branches
                       </span>
-                      <strong style={{ fontSize: '12px', color: '#111827' }}>
+                      <strong style={{ fontSize: '12px', color: '#26251F' }}>
                         {usageData?.usage?.branches?.current ?? 0} /{' '}
                         {usageData?.usage?.branches?.max === -1 ? '∞' : usageData?.usage?.branches?.max ?? 1}
                       </strong>
@@ -558,10 +721,10 @@ const BillingPage = () => {
                       <ProgressBar
                         now={Math.min(
                           100,
-                          ((usageData?.usage?.branches?.current || 0) / (usageData?.usage?.branches?.max || 1)) * 100
+                          ((usageData?.usage?.branches?.current || 0) / (usageData?.usage?.branches?.max || 1)) * 100,
                         )}
-                        style={{ height: '5px', backgroundColor: '#E5E7EB' }}
-                        variant="dark"
+                        style={{ height: '5px', backgroundColor: '#E7E3DA' }}
+                        variant="success"
                       />
                     )}
                   </div>
@@ -569,40 +732,49 @@ const BillingPage = () => {
               </Row>
 
               {/* Feature Entitlements Checklist */}
-              <div className="mt-3 pt-3 border-top">
-                <span style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#6B7280', letterSpacing: '0.05em' }}>
+              <div className="mt-3 pt-3" style={{ borderTop: '1px solid #E7E3DA' }}>
+                <span
+                  style={{
+                    fontFamily: "var(--cm-font-mono, 'Geist Mono', monospace)",
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    color: '#6D6A5E',
+                    letterSpacing: '0.05em',
+                  }}
+                >
                   Enabled Feature Entitlements
                 </span>
                 <div className="d-flex flex-wrap gap-3 mt-2">
-                  <div style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <div style={{ fontSize: '12.5px', display: 'flex', alignItems: 'center', gap: '5px' }}>
                     {usageData?.features?.whatsapp ? (
-                      <FiCheck className="text-success" />
+                      <FiCheck style={{ color: '#0FA76E' }} />
                     ) : (
-                      <FiXCircle className="text-muted" />
+                      <FiXCircle style={{ color: '#9C9789' }} />
                     )}
-                    <span style={{ color: usageData?.features?.whatsapp ? '#111827' : '#9CA3AF' }}>
+                    <span style={{ color: usageData?.features?.whatsapp ? '#26251F' : '#8C8778' }}>
                       WhatsApp Messaging & OTP
                     </span>
                   </div>
 
-                  <div style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <div style={{ fontSize: '12.5px', display: 'flex', alignItems: 'center', gap: '5px' }}>
                     {usageData?.features?.reports ? (
-                      <FiCheck className="text-success" />
+                      <FiCheck style={{ color: '#0FA76E' }} />
                     ) : (
-                      <FiXCircle className="text-muted" />
+                      <FiXCircle style={{ color: '#9C9789' }} />
                     )}
-                    <span style={{ color: usageData?.features?.reports ? '#111827' : '#9CA3AF' }}>
+                    <span style={{ color: usageData?.features?.reports ? '#26251F' : '#8C8778' }}>
                       Reports & Excel Exports
                     </span>
                   </div>
 
-                  <div style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <div style={{ fontSize: '12.5px', display: 'flex', alignItems: 'center', gap: '5px' }}>
                     {usageData?.features?.apiAccess ? (
-                      <FiCheck className="text-success" />
+                      <FiCheck style={{ color: '#0FA76E' }} />
                     ) : (
-                      <FiXCircle className="text-muted" />
+                      <FiXCircle style={{ color: '#9C9789' }} />
                     )}
-                    <span style={{ color: usageData?.features?.apiAccess ? '#111827' : '#9CA3AF' }}>
+                    <span style={{ color: usageData?.features?.apiAccess ? '#26251F' : '#8C8778' }}>
                       API & Webhook Integrations
                     </span>
                   </div>
@@ -613,39 +785,50 @@ const BillingPage = () => {
         </Col>
       </Row>
 
-      {/* ─── Plan Switcher & Pricing Grid ─── */}
+      {/* ─── Plan Switcher & Clean Pricing Grid (1:1 aligned with EditorialPricing) ─── */}
       <div className="mt-5 mb-4 text-center">
-        <h4 style={{ fontWeight: 700, color: '#111827', letterSpacing: '-0.02em', marginBottom: '8px' }}>
-          Available Plans
-        </h4>
-        <p style={{ color: '#6B7280', fontSize: '13.5px', marginBottom: '20px' }}>
-          Select the optimal tier for your agency size. Upgrade or switch at any time.
+        <h2
+          style={{
+            fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
+            fontSize: '30px',
+            fontWeight: 500,
+            color: '#26251F',
+            letterSpacing: '-0.02em',
+            marginBottom: '6px',
+          }}
+        >
+          Simple plans, <span style={{ fontStyle: 'italic', color: '#0FA76E' }}>built to scale.</span>
+        </h2>
+        <p style={{ color: '#6D6A5E', fontSize: '14px', marginBottom: '22px' }}>
+          Select the optimal tier for your agency size. Switch or upgrade at any time.
         </p>
 
-        {/* Monthly / Yearly Toggle */}
+        {/* Monthly / Annual Toggle (exact match with EditorialPricing) */}
         <div
           style={{
             display: 'inline-flex',
-            backgroundColor: '#F3F4F6',
+            alignItems: 'center',
+            gap: '4px',
+            padding: '5px',
             borderRadius: '9999px',
-            padding: '4px',
-            border: '1px solid rgba(0,0,0,0.06)',
+            background: '#F4F1EA',
+            border: '1px solid #E7E3DA',
           }}
         >
           <button
             type="button"
             onClick={() => setBillingCycle('monthly')}
             style={{
-              border: 'none',
+              padding: '8px 18px',
               borderRadius: '9999px',
-              padding: '6px 18px',
-              fontSize: '12.5px',
-              fontWeight: billingCycle === 'monthly' ? 600 : 500,
-              backgroundColor: billingCycle === 'monthly' ? '#FFFFFF' : 'transparent',
-              color: billingCycle === 'monthly' ? '#111827' : '#6B7280',
-              boxShadow: billingCycle === 'monthly' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+              border: 'none',
               cursor: 'pointer',
-              transition: 'all 0.15s ease',
+              fontSize: '13.5px',
+              fontWeight: 500,
+              background: billingCycle === 'monthly' ? '#FFFFFF' : 'transparent',
+              color: billingCycle === 'monthly' ? '#0D0D0D' : '#67635B',
+              boxShadow: billingCycle === 'monthly' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+              transition: 'all 0.2s ease',
             }}
           >
             Monthly
@@ -654,30 +837,30 @@ const BillingPage = () => {
             type="button"
             onClick={() => setBillingCycle('yearly')}
             style={{
-              border: 'none',
-              borderRadius: '9999px',
-              padding: '6px 18px',
-              fontSize: '12.5px',
-              fontWeight: billingCycle === 'yearly' ? 600 : 500,
-              backgroundColor: billingCycle === 'yearly' ? '#FFFFFF' : 'transparent',
-              color: billingCycle === 'yearly' ? '#111827' : '#6B7280',
-              boxShadow: billingCycle === 'yearly' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
+              gap: '7px',
+              padding: '8px 18px',
+              borderRadius: '9999px',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '13.5px',
+              fontWeight: 500,
+              background: billingCycle === 'yearly' ? '#FFFFFF' : 'transparent',
+              color: billingCycle === 'yearly' ? '#0D0D0D' : '#67635B',
+              boxShadow: billingCycle === 'yearly' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+              transition: 'all 0.2s ease',
             }}
           >
-            Annual
+            <span>Annual</span>
             <span
               style={{
-                backgroundColor: '#ECFDF5',
-                color: '#047857',
-                fontSize: '10px',
-                padding: '2px 6px',
-                borderRadius: '8px',
+                fontSize: '11px',
                 fontWeight: 600,
+                padding: '2px 7px',
+                borderRadius: '9999px',
+                background: 'rgba(227,169,79,0.22)',
+                color: '#8A6337',
               }}
             >
               Save 17%
@@ -686,132 +869,200 @@ const BillingPage = () => {
         </div>
       </div>
 
-      {/* Pricing Cards */}
-      <Row className="g-3 mb-5">
+      {/* 4-Column Equal-Height Pricing Grid */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(245px, 1fr))',
+          gap: '18px',
+          alignItems: 'stretch',
+          marginBottom: '48px',
+        }}
+      >
         {plans.map((plan) => {
           const currentPlanName = mySubscription?.planId?.planName || usageData?.plan
           const isCurrent = currentPlanName?.toLowerCase() === plan.planName?.toLowerCase()
-          const price = billingCycle === 'yearly' ? plan.yearlyPrice : plan.price
-          const isPopular = plan.slug === 'professional' || plan.planName === 'Professional'
+          const isFeatured = plan.slug === 'professional' || plan.planName === 'Professional'
+          const displayMonthlyPrice =
+            billingCycle === 'yearly'
+              ? plan.yearlyPrice > 0
+                ? Math.round(plan.yearlyPrice / 12)
+                : 0
+              : plan.price
 
           return (
-            <Col lg={3} md={6} xs={12} key={plan._id}>
-              <Card
-                className="billing-plan-card"
-                style={{
-                  border: isPopular ? '2px solid #111827' : '1px solid rgba(0,0,0,0.08)',
-                  borderRadius: '12px',
-                  backgroundColor: '#FFFFFF',
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  position: 'relative',
-                  boxShadow: isPopular ? '0 8px 24px -4px rgba(0,0,0,0.08)' : '0 1px 3px rgba(0,0,0,0.02)',
-                }}
-              >
-                {isPopular && (
-                  <div
+            <div
+              key={plan._id}
+              className={`billing-plan-card pp-card ${isFeatured ? 'dk' : ''}`}
+              style={{ padding: '26px 24px', minHeight: '100%' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px', gap: '8px' }}>
+                <h3
+                  style={{
+                    fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
+                    fontSize: '26px',
+                    fontWeight: 500,
+                    margin: 0,
+                    color: isFeatured ? '#F8F1DF' : '#0D0D0D',
+                  }}
+                >
+                  {plan.planName}
+                </h3>
+                {isFeatured && (
+                  <span
                     style={{
-                      position: 'absolute',
-                      top: '-12px',
-                      left: '50%',
-                      transform: 'translateX(-50%)',
-                      backgroundColor: '#111827',
-                      color: '#FFFFFF',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
                       fontSize: '10.5px',
                       fontWeight: 600,
-                      padding: '3px 12px',
-                      borderRadius: '12px',
-                      letterSpacing: '0.04em',
-                      textTransform: 'uppercase',
+                      padding: '3px 9px',
+                      borderRadius: '9999px',
+                      background: 'rgba(227,169,79,0.22)',
+                      color: '#F6E3B8',
+                      border: '1px solid rgba(227,169,79,0.4)',
+                      whiteSpace: 'nowrap',
                     }}
                   >
+                    <Sparkles size={11} />
                     Most Popular
-                  </div>
+                  </span>
                 )}
+              </div>
 
-                <Card.Body className="p-4 d-flex flex-column justify-content-between">
-                  <div>
-                    <h5 style={{ fontWeight: 700, color: '#111827', fontSize: '18px', marginBottom: '4px' }}>
-                      {plan.planName}
-                    </h5>
-                    <p style={{ fontSize: '12px', color: '#6B7280', minHeight: '36px', lineHeight: 1.4 }}>
-                      {plan.description}
-                    </p>
+              <p
+                style={{
+                  fontSize: '13px',
+                  margin: '0 0 18px',
+                  minHeight: '38px',
+                  lineHeight: 1.45,
+                  color: isFeatured ? 'rgba(248,241,223,0.75)' : '#67635B',
+                }}
+              >
+                {plan.description}
+              </p>
 
-                    <div className="my-3">
-                      <span style={{ fontSize: '28px', fontWeight: 800, color: '#111827' }}>
-                        ₹{price.toLocaleString('en-IN')}
-                      </span>
-                      <span style={{ fontSize: '12px', color: '#6B7280' }}>
-                        {price > 0 ? (billingCycle === 'yearly' ? ' / year' : ' / month') : ' forever'}
-                      </span>
-                    </div>
-
-                    <div className="pt-3 border-top mb-4">
-                      <span style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', color: '#6B7280', letterSpacing: '0.04em' }}>
-                        What's included:
-                      </span>
-                      <ul style={{ listStyle: 'none', paddingLeft: 0, marginTop: '10px' }}>
-                        {plan.features?.map((feat, idx) => (
-                          <li
-                            key={idx}
-                            style={{
-                              fontSize: '12.5px',
-                              color: '#374151',
-                              marginBottom: '8px',
-                              display: 'flex',
-                              alignItems: 'flex-start',
-                              gap: '8px',
-                              lineHeight: 1.4,
-                            }}
-                          >
-                            <FiCheck size={14} className="text-success mt-0.5 flex-shrink-0" />
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  <Button
-                    onClick={() => handleSelectPlan(plan)}
-                    disabled={isCurrent || processingPlanId === plan._id || !isAdmin}
+              <div style={{ marginBottom: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
+                  <span
                     style={{
-                      width: '100%',
-                      backgroundColor: isCurrent ? '#F3F4F6' : isPopular ? '#111827' : '#FFFFFF',
-                      borderColor: isCurrent ? '#E5E7EB' : '#111827',
-                      color: isCurrent ? '#9CA3AF' : isPopular ? '#FFFFFF' : '#111827',
-                      fontWeight: 600,
-                      fontSize: '13px',
-                      padding: '9px 16px',
-                      borderRadius: '8px',
-                      transition: 'all 0.15s ease',
-                      boxShadow: isPopular && !isCurrent ? '0 2px 6px rgba(0,0,0,0.12)' : 'none',
+                      fontSize: '34px',
+                      fontWeight: 700,
+                      letterSpacing: '-0.03em',
+                      color: isFeatured ? '#FFFFFF' : '#0D0D0D',
                     }}
                   >
-                    {processingPlanId === plan._id ? (
-                      <Spinner size="sm" animation="border" />
-                    ) : isCurrent ? (
-                      'Current Plan'
-                    ) : (
-                      `Select ${plan.planName}`
-                    )}
-                  </Button>
-                </Card.Body>
-              </Card>
-            </Col>
+                    ₹{displayMonthlyPrice.toLocaleString('en-IN')}
+                  </span>
+                  <span style={{ fontSize: '13px', opacity: 0.72 }}>/mo</span>
+                </div>
+                <div
+                  style={{
+                    fontSize: '11.5px',
+                    marginTop: '2px',
+                    minHeight: '16px',
+                    color: isFeatured ? 'rgba(248,241,223,0.62)' : '#8C8778',
+                  }}
+                >
+                  {displayMonthlyPrice > 0
+                    ? billingCycle === 'yearly'
+                      ? `Billed ₹${(plan.yearlyPrice || 0).toLocaleString('en-IN')} annually`
+                      : 'Billed monthly'
+                    : 'Free forever'}
+                </div>
+              </div>
+
+              <ul
+                style={{
+                  listStyle: 'none',
+                  padding: 0,
+                  margin: '0 0 24px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '9px',
+                  flex: 1,
+                }}
+              >
+                {plan.features?.map((feat, idx) => (
+                  <li
+                    key={idx}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '9px',
+                      fontSize: '13px',
+                      lineHeight: 1.4,
+                      color: isFeatured ? '#F8F1DF' : '#2E2A22',
+                    }}
+                  >
+                    <FiCheck
+                      size={14}
+                      style={{ color: isFeatured ? '#18E299' : '#0FA76E', marginTop: '2px', flexShrink: 0 }}
+                    />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                type="button"
+                onClick={() => handleSelectPlan(plan)}
+                disabled={isCurrent || processingPlanId === plan._id || !isAdmin}
+                className={isCurrent ? '' : isFeatured ? 'mj-cta-emerald' : 'mj-cta-ink'}
+                style={
+                  isCurrent
+                    ? {
+                        width: '100%',
+                        height: '42px',
+                        borderRadius: '9999px',
+                        border: isFeatured ? '1px solid rgba(255,255,255,0.18)' : '1px solid #E7E3DA',
+                        background: isFeatured ? 'rgba(255,255,255,0.1)' : '#EFECE4',
+                        color: isFeatured ? 'rgba(248,241,223,0.75)' : '#8C8778',
+                        fontSize: '13.5px',
+                        fontWeight: 600,
+                        cursor: 'not-allowed',
+                      }
+                    : {
+                        width: '100%',
+                        height: '42px',
+                        fontSize: '13.5px',
+                        cursor: !isAdmin ? 'not-allowed' : 'pointer',
+                        opacity: !isAdmin ? 0.6 : 1,
+                      }
+                }
+              >
+                {processingPlanId === plan._id ? (
+                  <Spinner size="sm" animation="border" />
+                ) : isCurrent ? (
+                  'Current Plan'
+                ) : (
+                  <>
+                    <span>Select {plan.planName}</span>
+                    <FiArrowRight size={14} />
+                  </>
+                )}
+              </button>
+            </div>
           )
         })}
-      </Row>
+      </div>
 
       {/* ─── Payment & Billing History Table ─── */}
-      <div className="mt-5">
-        <h5 style={{ fontWeight: 700, color: '#111827', letterSpacing: '-0.02em', marginBottom: '14px' }}>
+      <div className="mt-4">
+        <h3
+          style={{
+            fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
+            fontSize: '24px',
+            fontWeight: 500,
+            color: '#26251F',
+            letterSpacing: '-0.02em',
+            marginBottom: '14px',
+          }}
+        >
           Payment & Billing History
-        </h5>
+        </h3>
 
-        <div className="table-scroll-container">
+        <div className="table-scroll-container" style={{ border: '1px solid #E7E3DA', borderRadius: '16px', background: '#FFFFFF' }}>
           <table className="user-table table mb-0">
             <thead>
               <tr>
@@ -848,24 +1099,24 @@ const BillingPage = () => {
                     </td>
                     <td>{item.orderId || '--'}</td>
                     <td>
-                      <code style={{ fontSize: '11px', color: '#111827' }}>{item.transactionId || '--'}</code>
+                      <code style={{ fontSize: '11px', color: '#26251F' }}>{item.transactionId || '--'}</code>
                     </td>
                     <td>
                       <strong>₹{(item.amount || 0).toLocaleString('en-IN')}</strong>
                     </td>
                     <td>
-                      <span style={{ textTransform: 'uppercase', fontSize: '11px', color: '#4B5563' }}>
-                        {item.method || 'stripe'}
+                      <span style={{ textTransform: 'uppercase', fontSize: '11px', color: '#535045' }}>
+                        {item.method || mySubscription?.billingProvider || 'dodo'}
                       </span>
                     </td>
                     <td>
                       <Badge
                         style={{
                           backgroundColor: item.status === 'success' ? '#ECFDF5' : '#FEF2F2',
-                          color: item.status === 'success' ? '#047857' : '#B91C1C',
+                          color: item.status === 'success' ? '#0E3B31' : '#B91C1C',
                           fontWeight: 600,
                           fontSize: '11px',
-                          borderRadius: '12px',
+                          borderRadius: '9999px',
                           padding: '3px 8px',
                         }}
                       >
@@ -880,15 +1131,203 @@ const BillingPage = () => {
         </div>
       </div>
 
+      {/* ─── Clean Checkout Summary Modal (with Optional Promo Code) ─── */}
+      <Modal
+        show={Boolean(checkoutPlan)}
+        onHide={() => {
+          if (!processingPlanId) setCheckoutPlan(null)
+        }}
+        centered
+      >
+        <Modal.Header closeButton style={{ borderBottom: '1px solid #E7E3DA', background: '#FAF9F6' }}>
+          <Modal.Title
+            style={{
+              fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
+              fontSize: '23px',
+              fontWeight: 500,
+              color: '#26251F',
+            }}
+          >
+            Confirm Subscription
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="py-4" style={{ background: '#FAF9F6' }}>
+          {checkoutPlan && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div
+                style={{
+                  background: '#FFFFFF',
+                  border: '1px solid #E7E3DA',
+                  borderRadius: '14px',
+                  padding: '16px',
+                }}
+              >
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                  <div>
+                    <div style={{ fontSize: '15px', fontWeight: 600, color: '#26251F' }}>
+                      {checkoutPlan.planName} Plan
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#6D6A5E' }}>
+                      {billingCycle === 'yearly' ? 'Annual billing cycle' : 'Monthly billing cycle'}
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '15px', fontWeight: 600, color: '#26251F' }}>
+                    ₹{checkoutBaseAmount.toLocaleString('en-IN')}
+                  </div>
+                </div>
+
+                {appliedCoupon && (
+                  <div
+                    className="d-flex justify-content-between align-items-center pt-2 mt-2"
+                    style={{ borderTop: '1px dashed #E7E3DA', fontSize: '13px', color: '#0E3B31' }}
+                  >
+                    <span className="d-inline-flex align-items-center gap-1">
+                      <FiTag size={13} style={{ color: '#0FA76E' }} />
+                      Promo ({appliedCoupon.code})
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppliedCoupon(null)
+                          setCouponInput('')
+                        }}
+                        style={{
+                          border: 'none',
+                          background: 'none',
+                          color: '#8C8778',
+                          padding: '0 4px',
+                          cursor: 'pointer',
+                        }}
+                        title="Remove promo code"
+                      >
+                        <FiX size={13} />
+                      </button>
+                    </span>
+                    <strong>-₹{appliedCoupon.discountAmount.toLocaleString('en-IN')}</strong>
+                  </div>
+                )}
+
+                <div
+                  className="d-flex justify-content-between align-items-center pt-3 mt-3"
+                  style={{ borderTop: '1px solid #E7E3DA' }}
+                >
+                  <span style={{ fontSize: '13.5px', fontWeight: 600, color: '#26251F' }}>
+                    Total due today
+                  </span>
+                  <span style={{ fontSize: '20px', fontWeight: 700, color: '#0E3B31' }}>
+                    ₹{checkoutFinalAmount.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              </div>
+
+              {/* Subtle Collapsible Promo Code Link */}
+              {!appliedCoupon && (
+                <div>
+                  {!showPromoInput ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowPromoInput(true)}
+                      style={{
+                        border: 'none',
+                        background: 'none',
+                        padding: 0,
+                        fontSize: '12.5px',
+                        fontWeight: 600,
+                        color: '#0E3B31',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}
+                    >
+                      <FiTag size={13} style={{ color: '#0FA76E' }} />
+                      Have a promo code?
+                    </button>
+                  ) : (
+                    <form onSubmit={handleApplyCoupon} className="d-flex gap-2">
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        placeholder="Enter promo code"
+                        style={{
+                          flex: 1,
+                          padding: '8px 12px',
+                          borderRadius: '9999px',
+                          border: '1px solid #DFDBD0',
+                          background: '#FFFFFF',
+                          fontSize: '12.5px',
+                          fontFamily: "var(--cm-font-mono, 'Geist Mono', monospace)",
+                          outline: 'none',
+                        }}
+                      />
+                      <button
+                        type="submit"
+                        disabled={applyingCoupon || !couponInput.trim()}
+                        style={{
+                          border: 'none',
+                          borderRadius: '9999px',
+                          padding: '8px 16px',
+                          background: '#26251F',
+                          color: '#FAF9F6',
+                          fontSize: '12.5px',
+                          fontWeight: 600,
+                          cursor: applyingCoupon || !couponInput.trim() ? 'not-allowed' : 'pointer',
+                          opacity: applyingCoupon || !couponInput.trim() ? 0.55 : 1,
+                        }}
+                      >
+                        {applyingCoupon ? 'Checking...' : 'Apply'}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </Modal.Body>
+        <Modal.Footer style={{ borderTop: '1px solid #E7E3DA', background: '#FAF9F6' }}>
+          <Button
+            variant="light"
+            disabled={Boolean(processingPlanId)}
+            onClick={() => setCheckoutPlan(null)}
+            style={{ fontSize: '13px', borderRadius: '9999px', border: '1px solid #DFDBD0' }}
+          >
+            Cancel
+          </Button>
+          <button
+            type="button"
+            disabled={Boolean(processingPlanId)}
+            onClick={() => proceedToCheckout(checkoutPlan, appliedCoupon?.code)}
+            className="mj-cta-emerald"
+            style={{ height: '38px', padding: '0 20px', fontSize: '13px', cursor: 'pointer' }}
+          >
+            {processingPlanId ? (
+              <Spinner size="sm" animation="border" />
+            ) : (
+              <>
+                <span>Continue to Payment</span>
+                <FiArrowRight size={14} />
+              </>
+            )}
+          </button>
+        </Modal.Footer>
+      </Modal>
+
       {/* ─── Cancel Subscription Modal ─── */}
       <Modal show={showCancelModal} onHide={() => setShowCancelModal(false)} centered>
-        <Modal.Header closeButton style={{ borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-          <Modal.Title style={{ fontSize: '16px', fontWeight: 600, color: '#111827' }}>
+        <Modal.Header closeButton style={{ borderBottom: '1px solid #E7E3DA', background: '#FAF9F6' }}>
+          <Modal.Title
+            style={{
+              fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
+              fontSize: '22px',
+              fontWeight: 500,
+              color: '#26251F',
+            }}
+          >
             Cancel Subscription
           </Modal.Title>
         </Modal.Header>
-        <Modal.Body className="py-4">
-          <p style={{ fontSize: '13.5px', color: '#374151', lineHeight: 1.5 }}>
+        <Modal.Body className="py-4" style={{ background: '#FAF9F6' }}>
+          <p style={{ fontSize: '13.5px', color: '#3D3B32', lineHeight: 1.55 }}>
             Are you sure you want to cancel your <strong>{currentPlan?.planName}</strong> subscription?
           </p>
           <div
@@ -896,7 +1335,7 @@ const BillingPage = () => {
               backgroundColor: '#FFFBEB',
               border: '1px solid #FDE68A',
               padding: '12px',
-              borderRadius: '8px',
+              borderRadius: '10px',
               fontSize: '12.5px',
               color: '#92400E',
             }}
@@ -910,15 +1349,19 @@ const BillingPage = () => {
             . You will not be charged again.
           </div>
         </Modal.Body>
-        <Modal.Footer style={{ borderTop: '1px solid rgba(0,0,0,0.06)' }}>
-          <Button variant="light" onClick={() => setShowCancelModal(false)} style={{ fontSize: '13px' }}>
+        <Modal.Footer style={{ borderTop: '1px solid #E7E3DA', background: '#FAF9F6' }}>
+          <Button
+            variant="light"
+            onClick={() => setShowCancelModal(false)}
+            style={{ fontSize: '13px', borderRadius: '9999px', border: '1px solid #DFDBD0' }}
+          >
             Keep Subscription
           </Button>
           <Button
             variant="danger"
             onClick={handleCancelSubscription}
             disabled={cancelling}
-            style={{ fontSize: '13px' }}
+            style={{ fontSize: '13px', borderRadius: '9999px' }}
           >
             {cancelling ? <Spinner size="sm" animation="border" /> : 'Confirm Cancellation'}
           </Button>

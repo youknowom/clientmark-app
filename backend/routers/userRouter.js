@@ -10,6 +10,7 @@ import {
   getRoleList,
   deleteRole,
   loginByPass,
+  getWorkspaceInfo,
   getLoginUserDetail,
   createUser,
   getUserList,
@@ -29,6 +30,7 @@ const userRouter = express.Router();
 const authIpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,
+  skip: () => process.env.NODE_ENV !== "production",
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: "Too many authentication requests from this IP. Please try again later." },
@@ -37,12 +39,14 @@ const authIpLimiter = rateLimit({
 const otpSendLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 15,
+  skip: () => process.env.NODE_ENV !== "production",
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: "Too many OTP requests from this IP. Please try again later." },
 });
 
 // ── Public Routes (Unauthenticated) ──
+userRouter.get("/workspace-info/:slug", getWorkspaceInfo);
 userRouter.post("/login-by-pass", authIpLimiter, loginByPass);
 userRouter.post("/send-mail-otp", otpSendLimiter, sendMailOtp);
 userRouter.post("/verify-email-otp", authIpLimiter, verifyEmailOtp);
