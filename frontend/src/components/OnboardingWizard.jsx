@@ -3,18 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Sparkles,
   Building2,
-  Users2,
-  FolderKanban,
-  UserCheck,
-  BarChart3,
-  MessageSquare,
   Check,
   Plus,
   Trash2,
   ArrowRight,
-  ShieldCheck,
   CheckCircle2,
-  Palette,
 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import apiClient from '../api/axiosClient'
@@ -47,17 +40,16 @@ const BUSINESS_GOALS = [
 ]
 
 const COLOR_PRESETS = [
-  { hex: '#6366F1', name: 'Royal Indigo' },
-  { hex: '#E05E3A', name: 'Terracotta' },
-  { hex: '#059669', name: 'Emerald' },
+  { hex: '#0FA76E', name: 'Clientmark Emerald' },
+  { hex: '#0E3B31', name: 'Forest Pine' },
+  { hex: '#26251F', name: 'Editorial Ink' },
+  { hex: '#D97706', name: 'Warm Amber' },
   { hex: '#0284C7', name: 'Ocean Blue' },
-  { hex: '#7C3AED', name: 'Violet' },
-  { hex: '#1E293B', name: 'Midnight Slate' },
+  { hex: '#6366F1', name: 'Royal Indigo' },
 ]
 
 const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
   const [currentStep, setCurrentStep] = useState(1) // 1: Questions, 2: AI Generating, 3: Review Blueprint, 4: Applying/Success
-  const [setupMode, setSetupMode] = useState('ai_copilot') // 'ai_copilot' | 'manual'
 
   const [formData, setFormData] = useState({
     companyName: '',
@@ -65,7 +57,7 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
     teamSize: '6-15',
     primaryGoals: ['Lead Funnel & Deal Pipeline', 'Client Delivery & Projects', 'WhatsApp Client Updates'],
     customNotes: '',
-    brandColor: '#6366F1',
+    brandColor: '#0FA76E',
   })
 
   const [blueprint, setBlueprint] = useState(null)
@@ -193,23 +185,23 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
     <div className="onboarding-overlay">
       <motion.div
         className="onboarding-card"
-        initial={{ opacity: 0, scale: 0.94, y: 15 }}
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        transition={{ duration: 0.25, ease: 'easeOut' }}
-        style={{ maxWidth: currentStep === 3 ? '780px' : '620px' }}
+        exit={{ opacity: 0, scale: 0.96 }}
+        transition={{ duration: 0.22, ease: 'easeOut' }}
+        style={{ maxWidth: currentStep === 3 ? '780px' : '640px' }}
       >
         {/* ── Top Header ────────────────────────────────────────────── */}
         <div className="onboarding-header">
           <div className="onboarding-brand">
-            <div className="onboarding-brand-icon" style={{ background: 'var(--primary-color, #E05E3A)' }}>
-              <Sparkles size={16} color="white" />
+            <div className="onboarding-brand-icon">
+              <Sparkles size={15} />
             </div>
             <span className="onboarding-brand-text">AI Workspace Setup Copilot</span>
           </div>
           {currentStep !== 4 && (
-            <button className="onboarding-skip-btn" onClick={handleSkip}>
-              Skip Setup
+            <button type="button" className="onboarding-skip-btn" onClick={handleSkip}>
+              Skip setup
             </button>
           )}
         </div>
@@ -220,62 +212,45 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
             className="onboarding-progress-bar-fill"
             style={{
               width:
-                currentStep === 1 ? '30%' : currentStep === 2 ? '65%' : currentStep === 3 ? '90%' : '100%',
+                currentStep === 1 ? '33%' : currentStep === 2 ? '66%' : currentStep === 3 ? '90%' : '100%',
             }}
           />
         </div>
 
         {/* ── Body Content ──────────────────────────────────────────── */}
-        <div className="onboarding-body" style={{ overflowY: 'auto', maxHeight: '72vh', padding: '28px 32px' }}>
+        <div className="onboarding-body">
           <AnimatePresence mode="wait">
             {/* ═════════ STEP 1: ORGANIZATION CONFIGURATION ═════════ */}
             {currentStep === 1 && (
               <motion.div
                 key="step1"
-                initial={{ opacity: 0, x: 12 }}
+                initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
-                transition={{ duration: 0.2 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.18 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <span
-                    style={{
-                      background: '#EEF2FF',
-                      color: '#4F46E5',
-                      padding: '3px 10px',
-                      borderRadius: '20px',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    Step 1 of 2
-                  </span>
-                  <span style={{ fontSize: '13px', color: '#6B7280' }}>Organization Profile</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                  <span className="onboarding-step-pill">Step 1 of 2</span>
+                  <span style={{ fontSize: '12.5px', color: '#6D6A5E', fontWeight: 500 }}>Organization Profile</span>
                 </div>
-                <h2 className="onboarding-step-title" style={{ fontSize: '22px', fontWeight: 700, color: '#111827', margin: '0 0 6px 0' }}>
-                  Tailor Clientmark to your company
+
+                <h2 className="onboarding-step-title">
+                  Tailor Clientmark to <em>your company.</em>
                 </h2>
-                <p style={{ fontSize: '13.5px', color: '#6B7280', margin: '0 0 20px 0' }}>
+                <p className="onboarding-step-sub">
                   Our AI Copilot will design tailored departments, roles, permissions, and dashboards for your team.
                 </p>
 
                 {/* Industry */}
                 <div style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+                  <label className="onboarding-label" htmlFor="ob-industry">
                     What is your business industry or niche?
                   </label>
                   <select
+                    id="ob-industry"
+                    className="onboarding-select"
                     value={formData.industry}
                     onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '10px 14px',
-                      borderRadius: '8px',
-                      border: '1px solid #D1D5DB',
-                      fontSize: '13.5px',
-                      outline: 'none',
-                    }}
                   >
                     {INDUSTRIES.map((ind) => (
                       <option key={ind} value={ind}>
@@ -287,29 +262,47 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
 
                 {/* Team Size */}
                 <div style={{ marginBottom: '18px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#374151', marginBottom: '8px' }}>
-                    What is your current team size?
-                  </label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
+                  <label className="onboarding-label">What is your current team size?</label>
+                  <div className="onboarding-choice-grid">
                     {TEAM_SIZES.map((ts) => {
                       const isSelected = formData.teamSize === ts.id
                       return (
                         <div
                           key={ts.id}
+                          role="button"
+                          tabIndex={0}
+                          className={`onboarding-choice-card ${isSelected ? 'is-selected' : ''}`}
                           onClick={() => setFormData({ ...formData, teamSize: ts.id })}
-                          style={{
-                            border: `1.5px solid ${isSelected ? 'var(--primary-color, #E05E3A)' : '#E5E7EB'}`,
-                            background: isSelected ? 'rgba(224, 94, 58, 0.04)' : '#FFFFFF',
-                            borderRadius: '10px',
-                            padding: '10px 14px',
-                            cursor: 'pointer',
-                            transition: 'all 0.15s ease',
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              setFormData({ ...formData, teamSize: ts.id })
+                            }
                           }}
                         >
-                          <div style={{ fontSize: '13px', fontWeight: 600, color: isSelected ? '#111827' : '#374151' }}>
-                            {ts.label}
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                            <span style={{ fontSize: '13px', fontWeight: 600, color: '#26251F' }}>{ts.label}</span>
+                            {isSelected && (
+                              <span
+                                style={{
+                                  width: '18px',
+                                  height: '18px',
+                                  borderRadius: '9999px',
+                                  background: '#0FA76E',
+                                  color: '#FFFFFF',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                <Check size={11} strokeWidth={3} />
+                              </span>
+                            )}
                           </div>
-                          <div style={{ fontSize: '11.5px', color: '#6B7280', marginTop: '2px' }}>{ts.desc}</div>
+                          <div style={{ fontSize: '11.5px', color: '#6D6A5E', marginTop: '3px', lineHeight: 1.35 }}>
+                            {ts.desc}
+                          </div>
                         </div>
                       )
                     })}
@@ -317,48 +310,49 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
                 </div>
 
                 {/* Primary Goals */}
-                <div style={{ marginBottom: '20px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#374151', marginBottom: '8px' }}>
-                    What are your primary business goals?
-                  </label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
+                <div style={{ marginBottom: '18px' }}>
+                  <label className="onboarding-label">What are your primary business goals?</label>
+                  <div className="onboarding-choice-grid">
                     {BUSINESS_GOALS.map((bg) => {
                       const isChecked = formData.primaryGoals.includes(bg.label)
                       return (
                         <div
                           key={bg.id}
+                          role="checkbox"
+                          aria-checked={isChecked}
+                          tabIndex={0}
+                          className={`onboarding-choice-card ${isChecked ? 'is-selected' : ''}`}
                           onClick={() => toggleGoal(bg.label)}
-                          style={{
-                            border: `1.5px solid ${isChecked ? '#6366F1' : '#E5E7EB'}`,
-                            background: isChecked ? 'rgba(99, 102, 241, 0.04)' : '#FFFFFF',
-                            borderRadius: '10px',
-                            padding: '10px 14px',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: '10px',
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              toggleGoal(bg.label)
+                            }
                           }}
+                          style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}
                         >
                           <div
                             style={{
                               width: '18px',
                               height: '18px',
-                              borderRadius: '4px',
-                              border: `1.5px solid ${isChecked ? '#6366F1' : '#D1D5DB'}`,
-                              background: isChecked ? '#6366F1' : 'transparent',
+                              borderRadius: '5px',
+                              border: `1.5px solid ${isChecked ? '#0FA76E' : '#CFCAC0'}`,
+                              background: isChecked ? '#0FA76E' : '#FFFFFF',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              color: 'white',
+                              color: '#FFFFFF',
                               flexShrink: 0,
-                              marginTop: '2px',
+                              marginTop: '1px',
                             }}
                           >
                             {isChecked && <Check size={12} strokeWidth={3} />}
                           </div>
                           <div>
-                            <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#1E293B' }}>{bg.label}</div>
-                            <div style={{ fontSize: '11.5px', color: '#64748B' }}>{bg.desc}</div>
+                            <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#26251F' }}>{bg.label}</div>
+                            <div style={{ fontSize: '11.5px', color: '#6D6A5E', marginTop: '2px', lineHeight: 1.35 }}>
+                              {bg.desc}
+                            </div>
                           </div>
                         </div>
                       )
@@ -367,48 +361,18 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
                 </div>
 
                 {/* Custom Notes */}
-                <div style={{ marginBottom: '24px' }}>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+                <div>
+                  <label className="onboarding-label" htmlFor="ob-notes">
                     Specific workflow or delivery requirements (Optional)
                   </label>
                   <input
+                    id="ob-notes"
                     type="text"
+                    className="onboarding-input"
                     value={formData.customNotes}
                     onChange={(e) => setFormData({ ...formData, customNotes: e.target.value })}
-                    placeholder="e.g. We require custom milestone previews for clients and strict telecaller quotas"
-                    style={{
-                      width: '100%',
-                      padding: '10px 14px',
-                      borderRadius: '8px',
-                      border: '1px solid #D1D5DB',
-                      fontSize: '13px',
-                      outline: 'none',
-                    }}
+                    placeholder="e.g. Custom milestone previews for clients and strict telecaller quotas"
                   />
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                  <button
-                    type="button"
-                    onClick={handleGenerateBlueprint}
-                    style={{
-                      background: 'linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%)',
-                      color: '#FFFFFF',
-                      border: 'none',
-                      padding: '12px 24px',
-                      borderRadius: '10px',
-                      fontSize: '14px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      boxShadow: '0 4px 14px rgba(67, 56, 202, 0.35)',
-                    }}
-                  >
-                    <Sparkles size={16} style={{ color: '#FCD34D' }} />
-                    Generate AI Blueprint
-                  </button>
                 </div>
               </motion.div>
             )}
@@ -420,35 +384,35 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                style={{ textAlign: 'center', padding: '60px 20px' }}
+                style={{ textAlign: 'center', padding: '56px 20px' }}
               >
                 <div
                   style={{
-                    width: '64px',
-                    height: '64px',
-                    borderRadius: '20px',
-                    background: 'linear-gradient(135deg, #4338CA 0%, #6366F1 100%)',
+                    width: '60px',
+                    height: '60px',
+                    borderRadius: '18px',
+                    background: 'linear-gradient(135deg, #0E3B31 0%, #0FA76E 100%)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     margin: '0 auto 20px',
-                    boxShadow: '0 10px 25px rgba(99, 102, 241, 0.4)',
+                    boxShadow: '0 12px 28px rgba(15, 167, 110, 0.28)',
                     animation: 'cm-bounce 1.5s infinite',
                   }}
                 >
-                  <Sparkles size={32} color="#FCD34D" />
+                  <Sparkles size={28} color="#FFFFFF" />
                 </div>
-                <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#1E293B', marginBottom: '8px' }}>
-                  Synthesizing Your Organization Blueprint
+                <h3 className="onboarding-step-title" style={{ fontSize: '26px', marginBottom: '8px' }}>
+                  Synthesizing your <em>workspace blueprint.</em>
                 </h3>
-                <p style={{ fontSize: '14px', color: '#64748B', maxWidth: '420px', margin: '0 auto' }}>
+                <p style={{ fontSize: '13.5px', color: '#6D6A5E', maxWidth: '420px', margin: '0 auto', lineHeight: 1.55 }}>
                   Recommending optimal departments, custom roles, dashboard permissions, and pipeline stages for{' '}
-                  <strong>{formData.industry}</strong>...
+                  <strong style={{ color: '#26251F' }}>{formData.industry}</strong>...
                 </p>
                 <style>{`
                   @keyframes cm-bounce {
                     0%, 100% { transform: translateY(0); }
-                    50% { transform: translateY(-8px); }
+                    50% { transform: translateY(-7px); }
                   }
                 `}</style>
               </motion.div>
@@ -458,37 +422,46 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
             {currentStep === 3 && blueprint && (
               <motion.div
                 key="step3"
-                initial={{ opacity: 0, x: 12 }}
+                initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
-                transition={{ duration: 0.2 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.18 }}
               >
                 {/* AI Executive Summary Banner */}
                 <div className="ai-summary-card">
                   <div className="ai-summary-badge">
-                    <Sparkles size={12} /> AI Setup Assistant Recommendation
+                    <Sparkles size={11} /> Step 2 of 2 · AI Blueprint Recommendation
                   </div>
-                  <h3 style={{ fontSize: '17px', fontWeight: 700, margin: '0 0 6px 0', color: '#FFFFFF' }}>
+                  <h3
+                    style={{
+                      fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
+                      fontSize: '24px',
+                      fontWeight: 500,
+                      margin: '0 0 6px 0',
+                      color: '#FFFFFF',
+                      letterSpacing: '-0.01em',
+                    }}
+                  >
                     Proposed Workspace Architecture
                   </h3>
-                  <p style={{ fontSize: '13px', margin: 0, color: 'rgba(255, 255, 255, 0.85)', lineHeight: '1.45' }}>
+                  <p style={{ fontSize: '13px', margin: 0, color: 'rgba(255, 255, 255, 0.86)', lineHeight: '1.5' }}>
                     {blueprint.summary}
                   </p>
                 </div>
 
                 {/* Recommended Modules */}
                 <div style={{ marginBottom: '22px' }}>
-                  <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#1E293B', margin: '0 0 10px 0' }}>
+                  <h4 style={{ fontSize: '13.5px', fontWeight: 600, color: '#26251F', margin: '0 0 10px 0' }}>
                     1. Recommended Workspace Modules
                   </h4>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
                     {(blueprint.recommendedModules || []).map((mod) => (
                       <div key={mod.id} className="blueprint-card">
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                          <CheckCircle2 size={16} style={{ color: '#10B981' }} />
-                          <strong style={{ fontSize: '13.5px', color: '#0F172A' }}>{mod.name}</strong>
+                          <CheckCircle2 size={15} style={{ color: '#0FA76E', flexShrink: 0 }} />
+                          <strong style={{ fontSize: '13px', color: '#26251F' }}>{mod.name}</strong>
                         </div>
-                        <p style={{ fontSize: '12px', color: '#64748B', margin: 0, lineHeight: '1.4' }}>
+                        <p style={{ fontSize: '12px', color: '#6D6A5E', margin: 0, lineHeight: '1.45' }}>
                           {mod.reason}
                         </p>
                       </div>
@@ -499,7 +472,7 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
                 {/* Proposed Departments */}
                 <div style={{ marginBottom: '22px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                    <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#1E293B', margin: 0 }}>
+                    <h4 style={{ fontSize: '13.5px', fontWeight: 600, color: '#26251F', margin: 0 }}>
                       2. Proposed Organization Departments
                     </h4>
                     <button
@@ -508,7 +481,7 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: '#4F46E5',
+                        color: '#0E3B31',
                         fontSize: '12.5px',
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -522,25 +495,38 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
                   </div>
 
                   {showAddDept && (
-                    <div style={{ background: '#F8FAFC', padding: '12px', borderRadius: '8px', border: '1px solid #E2E8F0', marginBottom: '12px', display: 'flex', gap: '8px' }}>
+                    <div
+                      style={{
+                        background: '#FFFFFF',
+                        padding: '12px',
+                        borderRadius: '10px',
+                        border: '1px solid #E7E3DA',
+                        marginBottom: '12px',
+                        display: 'flex',
+                        gap: '8px',
+                      }}
+                    >
                       <input
                         type="text"
+                        className="onboarding-input"
                         placeholder="Department Name (e.g. Finance)"
                         value={newDeptName}
                         onChange={(e) => setNewDeptName(e.target.value)}
-                        style={{ flex: 2, padding: '6px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '12.5px' }}
+                        style={{ flex: 2, padding: '7px 10px', fontSize: '12.5px' }}
                       />
                       <input
                         type="text"
-                        placeholder="Code (e.g. FIN)"
+                        className="onboarding-input"
+                        placeholder="Code (FIN)"
                         value={newDeptCode}
                         onChange={(e) => setNewDeptCode(e.target.value)}
-                        style={{ width: '80px', padding: '6px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '12.5px' }}
+                        style={{ width: '90px', padding: '7px 10px', fontSize: '12.5px' }}
                       />
                       <button
                         type="button"
                         onClick={handleAddDept}
-                        style={{ background: '#4F46E5', color: '#FFF', border: 'none', padding: '6px 14px', borderRadius: '6px', fontSize: '12.5px', fontWeight: 600 }}
+                        className="onboarding-primary-btn"
+                        style={{ padding: '7px 14px', fontSize: '12.5px' }}
                       >
                         Add
                       </button>
@@ -550,12 +536,12 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                     {(blueprint.departments || []).map((dept, idx) => (
                       <span key={dept.name} className="dept-tag">
-                        <Building2 size={13} style={{ color: '#64748B' }} />
+                        <Building2 size={13} style={{ color: '#6D6A5E' }} />
                         {dept.name}
                         {dept.code && <span className="dept-tag-code">{dept.code}</span>}
                         <Trash2
                           size={13}
-                          style={{ color: '#94A3B8', cursor: 'pointer', marginLeft: '4px' }}
+                          style={{ color: '#9C9789', cursor: 'pointer', marginLeft: '2px' }}
                           onClick={() => handleRemoveDept(idx)}
                         />
                       </span>
@@ -565,7 +551,7 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
 
                 {/* Proposed Custom Roles */}
                 <div style={{ marginBottom: '22px' }}>
-                  <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#1E293B', margin: '0 0 10px 0' }}>
+                  <h4 style={{ fontSize: '13.5px', fontWeight: 600, color: '#26251F', margin: '0 0 10px 0' }}>
                     3. Tailored Roles & Assigned Workspaces
                   </h4>
                   <div>
@@ -573,19 +559,19 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
                       <div key={role.roleName} className="role-preview-card">
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px' }}>
-                            <strong style={{ fontSize: '13.5px', color: '#0F172A' }}>{role.roleName}</strong>
+                            <strong style={{ fontSize: '13px', color: '#26251F' }}>{role.roleName}</strong>
                             <span className="role-badge-view">
                               {role.defaultDashboard || 'workspace'} dashboard
                             </span>
                           </div>
-                          <p style={{ fontSize: '12px', color: '#64748B', margin: 0 }}>
+                          <p style={{ fontSize: '12px', color: '#6D6A5E', margin: 0 }}>
                             {role.description} • <em>{role.permissions?.length || 0} permissions assigned</em>
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleRemoveRole(idx)}
-                          style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer', padding: '4px' }}
+                          style={{ background: 'none', border: 'none', color: '#9C9789', cursor: 'pointer', padding: '4px' }}
                           title="Remove role"
                         >
                           <Trash2 size={15} />
@@ -596,16 +582,18 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
                 </div>
 
                 {/* Brand Color Swatch */}
-                <div style={{ marginBottom: '26px' }}>
-                  <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#1E293B', margin: '0 0 8px 0' }}>
+                <div>
+                  <h4 style={{ fontSize: '13.5px', fontWeight: 600, color: '#26251F', margin: '0 0 8px 0' }}>
                     4. Brand Identity Theme
                   </h4>
-                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                     {COLOR_PRESETS.map((col) => (
-                      <div
+                      <button
                         key={col.hex}
+                        type="button"
                         onClick={() => setFormData({ ...formData, brandColor: col.hex })}
                         title={col.name}
+                        aria-label={col.name}
                         style={{
                           width: '28px',
                           height: '28px',
@@ -615,62 +603,18 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          border: formData.brandColor === col.hex ? '3px solid #0F172A' : '2px solid #FFF',
-                          boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+                          border: formData.brandColor === col.hex ? '2.5px solid #26251F' : '2px solid #FFFFFF',
+                          boxShadow: '0 2px 6px rgba(38, 37, 31, 0.16)',
+                          padding: 0,
                         }}
                       >
-                        {formData.brandColor === col.hex && <Check size={14} color="#FFF" />}
-                      </div>
+                        {formData.brandColor === col.hex && <Check size={13} color="#FFFFFF" strokeWidth={3} />}
+                      </button>
                     ))}
-                    <span style={{ fontSize: '12.5px', color: '#64748B', marginLeft: '6px' }}>
+                    <span style={{ fontSize: '12.5px', color: '#6D6A5E', marginLeft: '4px' }}>
                       Selected accent color
                     </span>
                   </div>
-                </div>
-
-                {/* Approval Action Buttons */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #E2E8F0', paddingTop: '18px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentStep(1)}
-                    disabled={applying}
-                    style={{
-                      background: 'none',
-                      border: '1px solid #CBD5E1',
-                      padding: '10px 18px',
-                      borderRadius: '8px',
-                      fontSize: '13px',
-                      fontWeight: 600,
-                      color: '#475569',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Back to Niche
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleApproveAndApply}
-                    disabled={applying}
-                    style={{
-                      background: 'var(--primary-color, #E05E3A)',
-                      color: '#FFFFFF',
-                      border: 'none',
-                      padding: '12px 28px',
-                      borderRadius: '10px',
-                      fontSize: '14px',
-                      fontWeight: 600,
-                      cursor: applying ? 'not-allowed' : 'pointer',
-                      opacity: applying ? 0.7 : 1,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      boxShadow: '0 4px 14px rgba(224, 94, 58, 0.35)',
-                    }}
-                  >
-                    <CheckCircle2 size={16} />
-                    {applying ? 'Provisioning Workspace...' : 'Approve & Launch Workspace'}
-                  </button>
                 </div>
               </motion.div>
             )}
@@ -679,36 +623,71 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
             {currentStep === 4 && (
               <motion.div
                 key="step4"
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                style={{ textAlign: 'center', padding: '40px 20px' }}
+                style={{ textAlign: 'center', padding: '44px 20px' }}
               >
                 <div
                   style={{
-                    width: '60px',
-                    height: '60px',
+                    width: '58px',
+                    height: '58px',
                     borderRadius: '50%',
                     background: '#ECFDF5',
-                    color: '#10B981',
+                    color: '#0FA76E',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     margin: '0 auto 16px',
+                    border: '1px solid rgba(15, 167, 110, 0.25)',
                   }}
                 >
-                  <CheckCircle2 size={36} />
+                  <CheckCircle2 size={32} />
                 </div>
-                <h3 style={{ fontSize: '22px', fontWeight: 700, color: '#0F172A', marginBottom: '8px' }}>
-                  Workspace Ready!
+                <h3 className="onboarding-step-title" style={{ fontSize: '28px', marginBottom: '8px' }}>
+                  Workspace <em>ready.</em>
                 </h3>
-                <p style={{ fontSize: '14px', color: '#64748B', maxWidth: '440px', margin: '0 auto 20px' }}>
-                  Your custom departments, role permissions, and workspace layouts have been successfully configured.
-                  Redirecting to your tailored dashboard...
+                <p style={{ fontSize: '13.5px', color: '#6D6A5E', maxWidth: '420px', margin: '0 auto', lineHeight: 1.55 }}>
+                  Your custom departments, role permissions, and workspace layouts have been configured. Redirecting to your
+                  dashboard...
                 </p>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
+
+        {/* ── Sticky Editorial Footer ───────────────────────────────── */}
+        {currentStep === 1 && (
+          <div className="onboarding-footer" style={{ justifyContent: 'flex-end' }}>
+            <button type="button" onClick={handleGenerateBlueprint} className="onboarding-primary-btn">
+              <Sparkles size={15} style={{ color: '#6EE7B7' }} />
+              Generate AI Blueprint
+              <ArrowRight size={15} />
+            </button>
+          </div>
+        )}
+
+        {currentStep === 3 && blueprint && (
+          <div className="onboarding-footer">
+            <button
+              type="button"
+              onClick={() => setCurrentStep(1)}
+              disabled={applying}
+              className="onboarding-back-btn"
+            >
+              Back to Profile
+            </button>
+
+            <button
+              type="button"
+              onClick={handleApproveAndApply}
+              disabled={applying}
+              className="onboarding-primary-btn"
+            >
+              <CheckCircle2 size={15} />
+              {applying ? 'Provisioning Workspace...' : 'Approve & Launch Workspace'}
+            </button>
+          </div>
+        )}
       </motion.div>
     </div>
   )

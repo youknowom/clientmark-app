@@ -1,18 +1,19 @@
-/* ─── Clientmark Onboarding Wizard CSS ────────────────────────────────────── */
-/* Theme: Orange accent (#E05E3A), crisp stone surfaces, micro-animations    */
+/* ─── Clientmark Editorial Onboarding Wizard CSS ──────────────────────────── */
+/* Warm ivory (#FAF9F6), crisp white cards, hairline #E7E3DA, emerald #0FA76E */
 
 .onboarding-overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background-color: rgba(15, 23, 42, 0.65);
+  background-color: rgba(38, 37, 31, 0.45);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  animation: obFadeIn 0.25s ease-out;
+  font-family: var(--cm-font, 'DM Sans', system-ui, sans-serif);
+  animation: obFadeIn 0.22s ease-out;
 }
 
 @keyframes obFadeIn {
@@ -21,25 +22,29 @@
 }
 
 .onboarding-card {
-  background: #FFFFFF;
-  border-radius: 20px;
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  background: #FAF9F6;
+  border-radius: 22px;
+  border: 1px solid #E7E3DA;
+  box-shadow: 0 28px 64px -18px rgba(38, 37, 31, 0.24), 0 0 0 1px rgba(38, 37, 31, 0.04);
   width: 100%;
-  max-width: 620px;
+  max-width: 640px;
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   max-height: 90vh;
+  color: #26251F;
 }
 
 /* ── Top Header & Progress ────────────────────────────────────────────────── */
 .onboarding-header {
-  padding: 24px 32px 18px 32px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 18px 28px;
+  background: #FAF9F6;
+  border-bottom: 1px solid #E7E3DA;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
 }
 
 .onboarding-brand {
@@ -51,8 +56,9 @@
 .onboarding-brand-icon {
   width: 28px;
   height: 28px;
-  border-radius: 7px;
-  background-color: #E05E3A;
+  border-radius: 8px;
+  background: #0E3B31;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -60,334 +66,268 @@
 }
 
 .onboarding-brand-text {
-  font-size: 15px;
-  font-weight: 700;
-  color: #111827;
-  letter-spacing: -0.02em;
+  font-size: 14px;
+  font-weight: 600;
+  color: #26251F;
+  letter-spacing: -0.01em;
 }
 
 .onboarding-skip-btn {
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   font-size: 13px;
-  color: #6B7280;
+  color: #6D6A5E;
   font-weight: 500;
   cursor: pointer;
-  padding: 6px 10px;
-  border-radius: 6px;
-  transition: all 0.15s;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  transition: all 0.15s ease;
 }
 
 .onboarding-skip-btn:hover {
-  color: #111827;
-  background-color: #F4F4F1;
+  color: #26251F;
+  background-color: #EFECE4;
+  border-color: #E7E3DA;
 }
 
 .onboarding-progress-bar-wrap {
   width: 100%;
   height: 3px;
-  background-color: #F3F4F6;
+  background-color: #ECEAE4;
   position: relative;
+  flex-shrink: 0;
 }
 
 .onboarding-progress-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #E05E3A 0%, #F97316 100%);
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(90deg, #0FA76E 0%, #0E3B31 100%);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ── Content Body ────────────────────────────────────────────────────────── */
 .onboarding-body {
-  padding: 32px;
+  padding: 26px 28px;
   overflow-y: auto;
   flex: 1;
 }
 
-.onboarding-step-indicator {
-  display: inline-block;
-  font-size: 11.5px;
-  font-weight: 700;
+.onboarding-step-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #ECFDF5;
+  color: #0E3B31;
+  border: 1px solid rgba(15, 167, 110, 0.25);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-family: var(--cm-font-mono, 'Geist Mono', monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #E05E3A;
-  margin-bottom: 8px;
 }
 
 .onboarding-step-title {
-  font-size: 24px;
-  font-weight: 800;
-  color: #111827;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
-  margin-bottom: 8px;
+  font-family: var(--cm-font-heading, 'EB Garamond', Georgia, serif);
+  font-size: 29px;
+  font-weight: 500;
+  color: #26251F;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0 0 6px 0;
+}
+
+.onboarding-step-title em {
+  font-style: italic;
+  color: #0FA76E;
 }
 
 .onboarding-step-sub {
-  font-size: 14.5px;
-  color: #6B7280;
+  font-size: 13.5px;
+  color: #6D6A5E;
   line-height: 1.5;
-  margin-bottom: 24px;
+  margin: 0 0 22px 0;
 }
 
-/* ── Option Cards ────────────────────────────────────────────────────────── */
-.onboarding-options-grid {
-  display: flex;
-  flex-direction: column;
+.onboarding-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #3D3B32;
+  margin-bottom: 7px;
+}
+
+.onboarding-input,
+.onboarding-select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #DFDBD0;
+  background-color: #FFFFFF;
+  color: #26251F;
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.onboarding-input:focus,
+.onboarding-select:focus {
+  border-color: #0FA76E;
+  box-shadow: 0 0 0 3px rgba(15, 167, 110, 0.14);
+}
+
+.onboarding-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-.onboarding-option-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 18px;
+.onboarding-choice-card {
+  border: 1px solid #E7E3DA;
+  background: #FFFFFF;
   border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background-color: #FAFAF8;
+  padding: 11px 14px;
   cursor: pointer;
-  transition: all 0.15s ease-in-out;
+  transition: all 0.15s ease;
   user-select: none;
 }
 
-.onboarding-option-card:hover {
-  background-color: #FFFFFF;
-  border-color: #E05E3A;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(224, 94, 58, 0.08);
+.onboarding-choice-card:hover {
+  border-color: #CFCAC0;
+  background: #FDFCF9;
 }
 
-.onboarding-option-card.selected {
-  background-color: #FFF7F5;
-  border-color: #E05E3A;
-  box-shadow: 0 0 0 1px #E05E3A;
+.onboarding-choice-card.is-selected {
+  border: 1.5px solid #0FA76E;
+  background: #F2FBF7;
+  box-shadow: 0 2px 8px rgba(15, 167, 110, 0.08);
 }
 
-.onboarding-radio-circle {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid #D1D5DB;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: all 0.15s;
-}
-
-.onboarding-option-card.selected .onboarding-radio-circle {
-  border-color: #E05E3A;
-  background-color: #E05E3A;
-}
-
-.onboarding-radio-inner {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: white;
-}
-
-.onboarding-checkbox-box {
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  border: 2px solid #D1D5DB;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: all 0.15s;
-}
-
-.onboarding-option-card.selected .onboarding-checkbox-box {
-  border-color: #E05E3A;
-  background-color: #E05E3A;
-}
-
-.onboarding-option-label {
-  font-size: 14.5px;
-  font-weight: 600;
-  color: #111827;
-  flex: 1;
-}
-
-.onboarding-option-desc {
-  font-size: 12.5px;
-  color: #6B7280;
-  margin-top: 2px;
-}
-
-/* ── Color Swatches ──────────────────────────────────────────────────────── */
-.onboarding-color-palette {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  margin-bottom: 24px;
-}
-
-.onboarding-color-swatch {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  cursor: pointer;
-  border: 2px solid transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.15s;
-}
-
-.onboarding-color-swatch:hover {
-  transform: scale(1.08);
-}
-
-.onboarding-color-swatch.selected {
-  border-color: #111827;
-  box-shadow: 0 0 0 2px white, 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-/* ── Bottom Controls ─────────────────────────────────────────────────────── */
+/* ── Sticky Editorial Footer ─────────────────────────────────────────────── */
 .onboarding-footer {
-  padding: 18px 32px 24px 32px;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 16px 28px;
+  border-top: 1px solid #E7E3DA;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: #FAFAF8;
+  gap: 12px;
+  background-color: #FAF9F6;
+  flex-shrink: 0;
 }
 
 .onboarding-back-btn {
   background: #FFFFFF;
-  border: 1px solid #D1D5DB;
-  padding: 9px 20px;
+  border: 1px solid #DFDBD0;
+  padding: 10px 18px;
   border-radius: 9999px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #374151;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #3D3B32;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all 0.15s ease;
 }
 
-.onboarding-back-btn:hover {
-  background-color: #F3F4F6;
-  border-color: #9CA3AF;
+.onboarding-back-btn:hover:not(:disabled) {
+  background-color: #F3F0E8;
+  border-color: #CFCAC0;
 }
 
-.onboarding-next-btn {
-  background-color: #E05E3A;
-  color: white;
-  border: none;
-  padding: 10px 26px;
+.onboarding-primary-btn {
+  background-color: #26251F;
+  color: #FAF9F6;
+  border: 1px solid #26251F;
+  padding: 11px 22px;
   border-radius: 9999px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(224, 94, 58, 0.3);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: all 0.15s;
+  box-shadow: 0 4px 12px rgba(38, 37, 31, 0.16);
+  transition: all 0.15s ease;
 }
 
-.onboarding-next-btn:hover:not(:disabled) {
-  background-color: #C94E2C;
+.onboarding-primary-btn:hover:not(:disabled) {
+  background-color: #0E3B31;
+  border-color: #0E3B31;
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(224, 94, 58, 0.4);
+  box-shadow: 0 6px 16px rgba(14, 59, 49, 0.22);
 }
 
-.onboarding-next-btn:disabled {
-  opacity: 0.5;
+.onboarding-primary-btn:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
-}
-
-@media (max-width: 640px) {
-  .onboarding-card {
-    border-radius: 16px;
-  }
-  .onboarding-header,
-  .onboarding-body,
-  .onboarding-footer {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-  .onboarding-step-title {
-    font-size: 20px;
-  }
 }
 
 /* ─── AI Workspace Copilot Styles ────────────────────────────────────────── */
 .ai-summary-card {
-  background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+  background: linear-gradient(135deg, #0E3B31 0%, #144D3F 100%);
   color: #FFFFFF;
-  border-radius: 12px;
-  padding: 16px 20px;
+  border-radius: 14px;
+  padding: 18px 20px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 14px rgba(49, 46, 129, 0.25);
+  box-shadow: 0 8px 22px rgba(14, 59, 49, 0.18);
 }
 
 .ai-summary-badge {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
   padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
+  border-radius: 9999px;
+  font-family: var(--cm-font-mono, 'Geist Mono', monospace);
+  font-size: 10.5px;
+  font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #FCD34D;
+  color: #A7F3D0;
   margin-bottom: 8px;
-}
-
-.blueprint-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
 }
 
 .blueprint-card {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 10px;
+  border: 1px solid #E7E3DA;
+  border-radius: 12px;
   padding: 14px 16px;
   transition: all 0.15s ease;
 }
 
 .blueprint-card:hover {
-  border-color: #CBD5E1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  border-color: #CFCAC0;
+  box-shadow: 0 4px 12px rgba(38, 37, 31, 0.05);
 }
 
 .dept-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #F1F5F9;
-  color: #1E293B;
-  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #26251F;
+  border: 1px solid #E7E3DA;
   padding: 5px 12px;
-  border-radius: 20px;
+  border-radius: 9999px;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .dept-tag-code {
-  background: #E2E8F0;
-  color: #475569;
+  background: #F3F0E8;
+  color: #535045;
+  font-family: var(--cm-font-mono, 'Geist Mono', monospace);
   font-size: 10.5px;
   padding: 1px 6px;
-  border-radius: 10px;
-  font-weight: 700;
+  border-radius: 9999px;
+  font-weight: 600;
 }
 
 .role-preview-card {
-  border: 1px solid #E2E8F0;
-  border-radius: 10px;
+  border: 1px solid #E7E3DA;
+  border-radius: 12px;
   padding: 12px 14px;
   margin-bottom: 10px;
-  background: #F8FAFC;
+  background: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -395,11 +335,29 @@
 }
 
 .role-badge-view {
-  background: #EEF2FF;
-  color: #4338CA;
-  font-size: 11px;
+  background: #ECFDF5;
+  color: #0E3B31;
+  font-family: var(--cm-font-mono, 'Geist Mono', monospace);
+  font-size: 10.5px;
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: 12px;
+  border-radius: 9999px;
 }
 
+@media (max-width: 640px) {
+  .onboarding-card {
+    border-radius: 18px;
+  }
+  .onboarding-header,
+  .onboarding-body,
+  .onboarding-footer {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .onboarding-choice-grid {
+    grid-template-columns: 1fr;
+  }
+  .onboarding-step-title {
+    font-size: 24px;
+  }
+}
