@@ -225,7 +225,7 @@ const OnboardingWizard = ({ isOpen, onClose, onComplete }) => {
         }, 1800)
       }
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to apply workspace configuration.')
+      toast.error(err?.data?.message || err?.message || 'Failed to apply workspace configuration.')
       setApplying(false)
     }
   }
