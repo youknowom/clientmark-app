@@ -950,13 +950,17 @@ const getProjectStatusReport = async (req, res) => {
           Total: { $sum: 1 },
           Created: {
             $sum: {
-              $cond: [{ $eq: ["$ProjectStatus", "Created"] }, 1, 0],
+              $cond: [
+                { $in: ["$ProjectStatus", ["Created", "Not assigned", "Not Assigned", ""]] },
+                1,
+                0,
+              ],
             },
           },
           CreatedBudget: {
             $sum: {
               $cond: [
-                { $eq: ["$ProjectStatus", "Created"] },
+                { $in: ["$ProjectStatus", ["Created", "Not assigned", "Not Assigned", ""]] },
                 { $ifNull: ["$ProjectCost", 0] },
                 0,
               ],
@@ -978,13 +982,13 @@ const getProjectStatusReport = async (req, res) => {
           },
           Hold: {
             $sum: {
-              $cond: [{ $eq: ["$ProjectStatus", "Hold"] }, 1, 0],
+              $cond: [{ $in: ["$ProjectStatus", ["Hold", "On Hold", "On hold"]] }, 1, 0],
             },
           },
           HoldBudget: {
             $sum: {
               $cond: [
-                { $eq: ["$ProjectStatus", "Hold"] },
+                { $in: ["$ProjectStatus", ["Hold", "On Hold", "On hold"]] },
                 { $ifNull: ["$ProjectCost", 0] },
                 0,
               ],

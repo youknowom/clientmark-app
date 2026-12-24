@@ -5,6 +5,7 @@ import ReactQuill from 'react-quill'
 import 'react-quill/dist/quill.snow.css'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../AuthContext'
+import { hasPermission } from '../../helpers/hasPermission'
 import apiClient, { BASE_URL } from '../../api/axiosClient'
 import toast from 'react-hot-toast'
 import {
@@ -164,8 +165,13 @@ const ProjectDetails = () => {
     return post.developer?.name === userData?.fullName
   }
 
-  // NEW: Fetch Developer users
+  // NEW: Fetch Developer users (only when permitted to view roles/users)
   const getDeveloperUsers = async (search = '') => {
+    if (!hasPermission(userData, 'view:role') && !hasPermission(userData, 'view:user')) {
+      setProjectManagers([])
+      setDevelopers([])
+      return
+    }
     try {
       // 1. Get Developer roleId
       const roleRes = await apiClient.get('/user/get-role-list', {

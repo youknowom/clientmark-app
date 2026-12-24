@@ -247,7 +247,7 @@ const SiteSetting = () => {
                           setError({ ...error, projectName: '' })
                         }}
                         className="underline-input"
-                        placeholder="Enter project name"
+                        placeholder="Enter company name"
                       />
                       {error.projectName && (
                         <div className="text-danger small">{error.projectName}</div>

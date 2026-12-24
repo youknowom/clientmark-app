@@ -2346,32 +2346,16 @@ const getLeadStatusReport = async (req, res) => {
       {
         $group: {
           _id: null,
-          total: {
-            $sum: {
-              $cond: [
-                {
-                  $in: [
-                    "$leadStatus",
-                    [
-                      "NEW",
-                      "ASSIGNED_TO_TELECALLER",
-                      "ASSIGNED_TO_BDE",
-                      "WON",
-                      "LOST",
-                    ],
-                  ],
-                },
-                1,
-                0,
-              ],
-            },
-          },
+          total: { $sum: 1 },
 
           ASSIGNED_TO_TELECALLER: {
             $sum: {
               $cond: [
                 {
-                  $eq: ["$leadStatus", "ASSIGNED_TO_TELECALLER"],
+                  $or: [
+                    { $eq: ["$leadStatus", "ASSIGNED_TO_TELECALLER"] },
+                    { $eq: ["$leadStage", "TELECALLING"] },
+                  ],
                 },
                 1,
                 0,
@@ -2383,7 +2367,10 @@ const getLeadStatusReport = async (req, res) => {
             $sum: {
               $cond: [
                 {
-                  $eq: ["$leadStatus", "ASSIGNED_TO_BDE"],
+                  $or: [
+                    { $eq: ["$leadStatus", "ASSIGNED_TO_BDE"] },
+                    { $in: ["$leadStage", ["SALES", "NEGOTIATION"]] },
+                  ],
                 },
                 1,
                 0,
@@ -2395,7 +2382,10 @@ const getLeadStatusReport = async (req, res) => {
             $sum: {
               $cond: [
                 {
-                  $eq: ["$leadStatus", "WON"],
+                  $or: [
+                    { $in: ["$leadStatus", ["WON", "CLOSED_WON"]] },
+                    { $in: ["$leadStage", ["WON", "CLOSED_WON"]] },
+                  ],
                 },
                 1,
                 0,
@@ -2407,7 +2397,10 @@ const getLeadStatusReport = async (req, res) => {
             $sum: {
               $cond: [
                 {
-                  $eq: ["$leadStatus", "LOST"],
+                  $or: [
+                    { $in: ["$leadStatus", ["LOST", "CLOSED_LOST"]] },
+                    { $in: ["$leadStage", ["LOST", "CLOSED_LOST"]] },
+                  ],
                 },
                 1,
                 0,
@@ -2487,32 +2480,16 @@ const exportLeadStatusReport = async (req, res) => {
       {
         $group: {
           _id: null,
-          total: {
-            $sum: {
-              $cond: [
-                {
-                  $in: [
-                    "$leadStatus",
-                    [
-                      "NEW",
-                      "ASSIGNED_TO_TELECALLER",
-                      "ASSIGNED_TO_BDE",
-                      "WON",
-                      "LOST",
-                    ],
-                  ],
-                },
-                1,
-                0,
-              ],
-            },
-          },
+          total: { $sum: 1 },
 
           ASSIGNED_TO_TELECALLER: {
             $sum: {
               $cond: [
                 {
-                  $eq: ["$leadStatus", "ASSIGNED_TO_TELECALLER"],
+                  $or: [
+                    { $eq: ["$leadStatus", "ASSIGNED_TO_TELECALLER"] },
+                    { $eq: ["$leadStage", "TELECALLING"] },
+                  ],
                 },
                 1,
                 0,
@@ -2524,7 +2501,10 @@ const exportLeadStatusReport = async (req, res) => {
             $sum: {
               $cond: [
                 {
-                  $eq: ["$leadStatus", "ASSIGNED_TO_BDE"],
+                  $or: [
+                    { $eq: ["$leadStatus", "ASSIGNED_TO_BDE"] },
+                    { $in: ["$leadStage", ["SALES", "NEGOTIATION"]] },
+                  ],
                 },
                 1,
                 0,
@@ -2536,7 +2516,10 @@ const exportLeadStatusReport = async (req, res) => {
             $sum: {
               $cond: [
                 {
-                  $eq: ["$leadStatus", "WON"],
+                  $or: [
+                    { $in: ["$leadStatus", ["WON", "CLOSED_WON"]] },
+                    { $in: ["$leadStage", ["WON", "CLOSED_WON"]] },
+                  ],
                 },
                 1,
                 0,
@@ -2548,7 +2531,10 @@ const exportLeadStatusReport = async (req, res) => {
             $sum: {
               $cond: [
                 {
-                  $eq: ["$leadStatus", "LOST"],
+                  $or: [
+                    { $in: ["$leadStatus", ["LOST", "CLOSED_LOST"]] },
+                    { $in: ["$leadStage", ["LOST", "CLOSED_LOST"]] },
+                  ],
                 },
                 1,
                 0,
