@@ -21,13 +21,29 @@ const renderFormattedReply = (text) => {
     const isBullet =
       line.trim().startsWith('•') || line.trim().startsWith('- ') || line.trim().startsWith('* ')
     const clean = isBullet ? line.replace(/^[\s•\-\*]+/, '') : line
-    const parts = clean.split(/(\*\*.*?\*\*)/g).map((part, idx) =>
-      part.startsWith('**') && part.endsWith('**') ? (
-        <strong key={idx}>{part.slice(2, -2)}</strong>
-      ) : (
-        part
-      )
-    )
+    const parts = clean.split(/(\*\*.*?\*\*|`.*?`)/g).map((part, idx) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return <strong key={idx}>{part.slice(2, -2)}</strong>
+      }
+      if (part.startsWith('`') && part.endsWith('`')) {
+        return (
+          <code
+            key={idx}
+            style={{
+              background: '#EFECE6',
+              color: '#0E3B31',
+              padding: '1px 5px',
+              borderRadius: '5px',
+              fontSize: '12px',
+              fontFamily: "var(--cm-font-mono, monospace)",
+            }}
+          >
+            {part.slice(1, -1)}
+          </code>
+        )
+      }
+      return part
+    })
     if (isBullet) {
       return (
         <li key={i} style={{ marginLeft: '18px', listStyleType: 'disc', marginBottom: '4px' }}>
@@ -142,16 +158,27 @@ const SupportCenterPage = () => {
   }
 
   return (
-    <Container className="py-3 px-3 px-md-4" style={{ maxWidth: '1220px' }}>
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+    <div
+      className="px-3 px-md-4 py-3"
+      style={{
+        maxWidth: '1240px',
+        width: '100%',
+        margin: '0 auto',
+        height: 'calc(100vh - 116px)',
+        minHeight: '520px',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 flex-shrink-0">
         <div className="d-flex align-items-center gap-3">
-          <ClientmarkAiLogo size={42} variant="badge" />
+          <ClientmarkAiLogo size={38} variant="badge" />
           <div>
-            <h2 className="m-0" style={{ fontSize: '22px', fontWeight: 700, color: '#26251F' }}>
+            <h2 className="m-0" style={{ fontSize: '20px', fontWeight: 700, color: '#26251F' }}>
               AI Support &amp; Help Center
             </h2>
-            <div style={{ fontSize: '13px', color: '#6D6A5E' }}>
-              Instant SaaS troubleshooting with live workspace diagnostics &amp; human escalation
+            <div style={{ fontSize: '12.5px', color: '#6D6A5E' }}>
+              SaaS troubleshooting with live workspace diagnostics &amp; human escalation
             </div>
           </div>
         </div>
@@ -165,8 +192,8 @@ const SupportCenterPage = () => {
               background: activeTab === 'ai' ? '#0E3B31' : '#FFFFFF',
               color: activeTab === 'ai' ? '#FFFFFF' : '#26251F',
               borderRadius: '9999px',
-              padding: '8px 16px',
-              fontSize: '13px',
+              padding: '7px 15px',
+              fontSize: '12.5px',
               fontWeight: 600,
               display: 'inline-flex',
               alignItems: 'center',
@@ -184,8 +211,8 @@ const SupportCenterPage = () => {
               background: activeTab === 'human' ? '#0E3B31' : '#FFFFFF',
               color: activeTab === 'human' ? '#FFFFFF' : '#26251F',
               borderRadius: '9999px',
-              padding: '8px 16px',
-              fontSize: '13px',
+              padding: '7px 15px',
+              fontSize: '12.5px',
               fontWeight: 600,
               display: 'inline-flex',
               alignItems: 'center',
@@ -198,14 +225,13 @@ const SupportCenterPage = () => {
         </div>
       </div>
 
-      <Row className="g-4">
-        <Col lg={8}>
+      <Row className="g-3 flex-grow-1" style={{ minHeight: 0 }}>
+        <Col lg={8} className="d-flex flex-column" style={{ height: '100%', minHeight: 0 }}>
           <Card
-            className="overflow-hidden"
+            className="overflow-hidden flex-grow-1"
             style={{
-              height: 'calc(100vh - 215px)',
-              minHeight: '420px',
-              maxHeight: '640px',
+              height: '100%',
+              minHeight: 0,
               display: 'flex',
               flexDirection: 'column',
             }}
@@ -273,28 +299,30 @@ const SupportCenterPage = () => {
                   <div ref={endRef} />
                 </div>
 
-                <div style={{ padding: '12px 16px', borderTop: '1px solid #E7E3DA', background: '#FAF9F6' }}>
-                  <div className="d-flex flex-wrap gap-2 mb-2">
-                    {QUICK_TOPICS.map((q) => (
-                      <button
-                        key={q}
-                        type="button"
-                        disabled={loading}
-                        onClick={() => sendMessage(q)}
-                        style={{
-                          border: '1px solid #DFDBD0',
-                          background: '#FFFFFF',
-                          borderRadius: '9999px',
-                          padding: '4px 11px',
-                          fontSize: '11.5px',
-                          color: '#3D3B32',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {q}
-                      </button>
-                    ))}
-                  </div>
+                <div style={{ padding: '10px 16px', borderTop: '1px solid #E7E3DA', background: '#FAF9F6', flexShrink: 0 }}>
+                  {messages.length <= 2 && (
+                    <div className="d-flex flex-wrap gap-1.5 mb-2">
+                      {QUICK_TOPICS.map((q) => (
+                        <button
+                          key={q}
+                          type="button"
+                          disabled={loading}
+                          onClick={() => sendMessage(q)}
+                          style={{
+                            border: '1px solid #DFDBD0',
+                            background: '#FFFFFF',
+                            borderRadius: '9999px',
+                            padding: '4px 10px',
+                            fontSize: '11.5px',
+                            color: '#3D3B32',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {q}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <form
                     onSubmit={(e) => {
                       e.preventDefault()
@@ -469,7 +497,7 @@ const SupportCenterPage = () => {
           </Card>
         </Col>
       </Row>
-    </Container>
+    </div>
   )
 }
 
