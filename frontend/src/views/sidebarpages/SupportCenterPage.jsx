@@ -159,13 +159,13 @@ const SupportCenterPage = () => {
 
   return (
     <div
-      className="px-3 px-md-4 py-3"
+      className="px-3 px-md-4 pt-3 pb-2"
       style={{
         maxWidth: '1240px',
         width: '100%',
         margin: '0 auto',
-        height: 'calc(100vh - 116px)',
-        minHeight: '520px',
+        height: 'calc(100vh - 106px)',
+        minHeight: '500px',
         display: 'flex',
         flexDirection: 'column',
       }}
