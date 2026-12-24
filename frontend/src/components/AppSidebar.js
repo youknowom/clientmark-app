@@ -121,7 +121,7 @@ export const AppSidebar = ({ assistantOpen = false, onToggleAssistant }) => {
               }}
               className={({ isActive }) =>
                 cn(
-                  'group flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13.5px] font-medium transition-all duration-150 no-underline',
+                  'group flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13.5px] font-medium transition-all duration-150 no-underline focus:outline-none',
                   isActive
                     ? 'bg-[#D4FAE8] text-[#0F7652] border border-[#0FA76E]/25 font-semibold'
                     : 'text-[#635D4E] hover:bg-[#F4F1EA] hover:text-[#26251F] border border-transparent'
@@ -138,7 +138,7 @@ export const AppSidebar = ({ assistantOpen = false, onToggleAssistant }) => {
                   >
                     {item.icon}
                   </span>
-                  <span className="truncate leading-none">{item.name}</span>
+                  <span className="truncate leading-normal">{item.name}</span>
                 </>
               )}
             </NavLink>
@@ -154,7 +154,7 @@ export const AppSidebar = ({ assistantOpen = false, onToggleAssistant }) => {
             }}
             className={({ isActive }) =>
               cn(
-                'group flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13.5px] font-medium transition-all duration-150 no-underline',
+                'group flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13.5px] font-medium transition-all duration-150 no-underline focus:outline-none',
                 isActive
                   ? 'bg-[#D4FAE8] text-[#0F7652] border border-[#0FA76E]/25 font-semibold'
                   : 'text-[#635D4E] hover:bg-[#F4F1EA] hover:text-[#26251F] border border-transparent'
@@ -164,7 +164,7 @@ export const AppSidebar = ({ assistantOpen = false, onToggleAssistant }) => {
             <span className="w-5 h-5 flex items-center justify-center flex-shrink-0">
               <ClientmarkAiLogo size={20} variant="bare" />
             </span>
-            <span className="truncate leading-none">AI Assistant</span>
+            <span className="truncate leading-normal">AI Assistant</span>
           </NavLink>
         </nav>
 
