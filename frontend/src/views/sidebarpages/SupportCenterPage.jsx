@@ -142,8 +142,8 @@ const SupportCenterPage = () => {
   }
 
   return (
-    <Container className="py-4 px-3 px-md-4" style={{ maxWidth: '1220px' }}>
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <Container className="py-3 px-3 px-md-4" style={{ maxWidth: '1220px' }}>
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
         <div className="d-flex align-items-center gap-3">
           <ClientmarkAiLogo size={42} variant="badge" />
           <div>
@@ -200,7 +200,16 @@ const SupportCenterPage = () => {
 
       <Row className="g-4">
         <Col lg={8}>
-          <Card className="overflow-hidden" style={{ minHeight: '540px', display: 'flex', flexDirection: 'column' }}>
+          <Card
+            className="overflow-hidden"
+            style={{
+              height: 'calc(100vh - 215px)',
+              minHeight: '420px',
+              maxHeight: '640px',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
             {activeTab === 'ai' ? (
               <>
                 <div
@@ -230,7 +239,7 @@ const SupportCenterPage = () => {
                   </button>
                 </div>
 
-                <div style={{ flex: 1, overflowY: 'auto', padding: '18px 20px', maxHeight: '420px', background: '#FFFFFF' }}>
+                <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '16px 20px', background: '#FFFFFF' }}>
                   {messages.map((m, idx) => (
                     <div
                       key={idx}
