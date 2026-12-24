@@ -113,7 +113,7 @@ const createLead = async (req, res) => {
     let currentYear = new Date().getFullYear().toString().slice(-2);
 
     const paddedSerial = String(currentIndex).padStart(6, "0");
-    let leadNo = `S${process.env.FORMAT}/${currentYear}/${paddedSerial}`;
+    let leadNo = `S${process.env.FORMAT || "CM"}/${currentYear}/${paddedSerial}`;
 
     let resolvedPipelineId = req.body.pipelineId || null;
     let resolvedStageId = req.body.stageId || null;
@@ -271,9 +271,15 @@ const getLeads = async (req, res) => {
     ]);
 
     if (!leadDtl.length) {
-      return res.status(400).json({
+      return res.status(200).json({
         message: "No leads found.",
-        success: false,
+        success: true,
+        data: [],
+        pagination: {
+          currentPage: page,
+          totalPages: 0,
+          totalRecords: 0,
+        },
       });
     }
 
@@ -527,7 +533,7 @@ const importLead = async (req, res) => {
 
       const index = currentIndex + counter;
       const paddedSerial = String(index).padStart(6, "0");
-      let leadNo = `S${process.env.FORMAT}/${currentYear}/${paddedSerial}`;
+      let leadNo = `S${process.env.FORMAT || "CM"}/${currentYear}/${paddedSerial}`;
 
       let [
         fullName,
@@ -679,9 +685,15 @@ const exportLead = async (req, res) => {
     ]);
 
     if (!leadDtl.length) {
-      return res.status(400).json({
+      return res.status(200).json({
         message: "No leads found.",
-        success: false,
+        success: true,
+        data: [],
+        pagination: {
+          currentPage: page,
+          totalPages: 0,
+          totalRecords: 0,
+        },
       });
     }
     const workbook = new ExcelJS.Workbook();

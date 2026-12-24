@@ -47,6 +47,7 @@ export const fullNavItems = [
     name: 'Billing',
     to: '/billing',
     icon: <CreditCard size={19} className="nav-icon" />,
+    permission: 'view:setting-master',
   },
   {
     name: 'Settings',

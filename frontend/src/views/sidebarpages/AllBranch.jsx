@@ -28,6 +28,8 @@ const AllBranch = () => {
   const [confirmState, setConfirmState] = useState({
     show: false,
     message: '',
+    variant: 'danger',
+    confirmText: 'Delete',
     onConfirm: () => {},
   })
 
@@ -64,6 +66,8 @@ const AllBranch = () => {
     setConfirmState({
       show: true,
       message: `Do you want to ${isEdit ? 'update' : 'add'} branch?`,
+      variant: 'primary',
+      confirmText: isEdit ? 'Update' : 'Add Branch',
       onConfirm: async () => {
         try {
           let response
@@ -92,6 +96,8 @@ const AllBranch = () => {
     setConfirmState({
       show: true,
       message: 'Do you want to delete branch?',
+      variant: 'danger',
+      confirmText: 'Delete',
       onConfirm: async () => {
         try {
           setIsLoading('delete')
@@ -320,6 +326,8 @@ const AllBranch = () => {
       <ConfirmationModal
         show={confirmState.show}
         message={confirmState.message}
+        variant={confirmState.variant}
+        confirmText={confirmState.confirmText}
         onConfirm={confirmState.onConfirm}
         onCancel={() => setConfirmState((prev) => ({ ...prev, show: false }))}
       />

@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import { AuthContext } from '../AuthContext'
+import { hasPermission } from '../helpers/hasPermission'
 import {
   FiCheck,
   FiChevronDown,
@@ -57,14 +59,25 @@ const SetupGuide = ({
     portalId: '247489042',
   })
 
-  // Fetch real counts from backend to auto-check completed tasks
+  const { userData } = useContext(AuthContext)
+
+  // Fetch real counts from backend to auto-check completed tasks (admin/permitted only)
   const fetchStatus = async () => {
     try {
+      const canViewLeads = hasPermission(userData, 'view:lead')
+      const canViewProjects = hasPermission(userData, 'view:project')
+      const canViewUsers = hasPermission(userData, 'view:user')
+      const canSetup = hasPermission(userData, 'view:setting-master')
+
+      if (!canViewLeads && !canViewProjects && !canViewUsers && !canSetup) {
+        return
+      }
+
       const [leadsRes, projectsRes, usersRes, obRes] = await Promise.allSettled([
-        apiClient.get('/lead/get-leads', { params: { limit: 1 } }),
-        apiClient.get('/project/get-projects', { params: { limit: 1 } }),
-        apiClient.get('/user/get-user-list', { params: { limit: 5 } }),
-        apiClient.get('/onboarding/status'),
+        canViewLeads ? apiClient.get('/lead/get-leads', { params: { limit: 1 } }) : Promise.resolve(null),
+        canViewProjects ? apiClient.get('/project/get-projects', { params: { limit: 1 } }) : Promise.resolve(null),
+        canViewUsers ? apiClient.get('/user/get-user-list', { params: { limit: 5 } }) : Promise.resolve(null),
+        canSetup ? apiClient.get('/onboarding/status') : Promise.resolve(null),
       ])
 
       const leadCount =
@@ -308,7 +321,7 @@ const SetupGuide = ({
               </div>
               <div>
                 <div style={{ fontSize: '15px', fontWeight: 700, color: '#111827' }}>
-                  HubSpot Setup Guide
+                  Clientmark Setup Guide
                 </div>
                 <div style={{ fontSize: '12px', color: '#6B7280' }}>
                   {completedCount} of {tasks.length} tasks completed ({progressPercent}%)

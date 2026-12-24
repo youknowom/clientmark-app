@@ -13,6 +13,7 @@ import { cn } from '../lib/utils'
 
 export const AppSidebar = ({ assistantOpen = false, onToggleAssistant }) => {
   const { siteSetting, setSiteSetting, userData } = useContext(AuthContext)
+  const [logoError, setLogoError] = React.useState(false)
   const workspaceSlug = userData?.tenantId?.slug
   const dispatch = useDispatch()
   const sidebarShow = useSelector((state) => state.sidebarShow)
@@ -31,6 +32,7 @@ export const AppSidebar = ({ assistantOpen = false, onToggleAssistant }) => {
         mainLogo: respData?.mainLogo,
         favicon: respData?.favicon,
       })
+      setLogoError(false)
       syncFaviconFromSettings(respData)
     } catch (error) {
       console.error('Failed to load site setting:', error)
@@ -80,11 +82,12 @@ export const AppSidebar = ({ assistantOpen = false, onToggleAssistant }) => {
             to={workspaceSlug ? `/${workspaceSlug}/dashboard` : '/dashboard'}
             className="flex items-center gap-2.5 overflow-hidden no-underline focus:outline-none"
           >
-            {mainLogoUrl ? (
+            {mainLogoUrl && !logoError ? (
               <img
                 src={mainLogoUrl}
                 alt={siteSetting?.projectName || 'Clientmark'}
                 className="h-8 max-w-[160px] object-contain block"
+                onError={() => setLogoError(true)}
               />
             ) : (
               <ClientmarkLogo size={28} />

@@ -13,6 +13,7 @@ import {
   Compass,
 } from 'lucide-react'
 import { AuthContext } from '../AuthContext'
+import { hasPermission } from '../helpers/hasPermission'
 import NotificationPanel from '../views/sidebarpages/NotificationsPanel'
 import SetupGuide from './SetupGuide'
 import OnboardingWizard from './OnboardingWizard'
@@ -77,22 +78,26 @@ export const AppHeader = () => {
         {/* ── Right Actions ─────────────────────────────────────────────── */}
         <div className="flex items-center gap-1.5 sm:gap-2.5">
           {/* Quick Action: New Lead */}
-          <Link to={withWorkspace('/add-lead')} className="hidden md:inline-flex no-underline">
-            <Button size="sm" pill leftIcon={<Plus size={14} />}>
-              New Lead
-            </Button>
-          </Link>
+          {hasPermission(userData, 'add:lead') && (
+            <Link to={withWorkspace('/add-lead')} className="hidden md:inline-flex no-underline">
+              <Button size="sm" pill leftIcon={<Plus size={14} />}>
+                New Lead
+              </Button>
+            </Link>
+          )}
 
-          {/* HubSpot-style Setup Guide Button */}
-          <button
-            type="button"
-            onClick={() => setShowSetupDrawer(true)}
-            title="Open Setup Guide"
-            className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-1.5 rounded-full border border-[#E7E3DA] bg-white hover:bg-[#F4F1EA] text-xs font-semibold text-[#3D3B32] hover:text-[#26251F] transition-colors shadow-xs cursor-pointer"
-          >
-            <Compass size={14} className="text-[#0FA76E] flex-shrink-0" />
-            <span className="hidden sm:inline">Setup Guide</span>
-          </button>
+          {/* Setup Guide Button (workspace admins / managers only) */}
+          {hasPermission(userData, 'view:setting-master') && (
+            <button
+              type="button"
+              onClick={() => setShowSetupDrawer(true)}
+              title="Open Setup Guide"
+              className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-1.5 rounded-full border border-[#E7E3DA] bg-white hover:bg-[#F4F1EA] text-xs font-semibold text-[#3D3B32] hover:text-[#26251F] transition-colors shadow-xs cursor-pointer"
+            >
+              <Compass size={14} className="text-[#0FA76E] flex-shrink-0" />
+              <span className="hidden sm:inline">Setup Guide</span>
+            </button>
+          )}
 
           {/* Real-Time Notifications Panel */}
           <NotificationPanel />
@@ -141,12 +146,14 @@ export const AppHeader = () => {
               Update Profile
             </MenuItem>
 
-            <MenuItem
-              icon={<CreditCard size={14} className="text-muted-foreground" />}
-              onClick={() => navigate(withWorkspace('/billing'))}
-            >
-              Billing & Subscriptions
-            </MenuItem>
+            {hasPermission(userData, 'view:setting-master') && (
+              <MenuItem
+                icon={<CreditCard size={14} className="text-muted-foreground" />}
+                onClick={() => navigate(withWorkspace('/billing'))}
+              >
+                Billing & Subscriptions
+              </MenuItem>
+            )}
 
             <MenuSeparator />
 

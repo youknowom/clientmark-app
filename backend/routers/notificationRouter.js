@@ -1,7 +1,7 @@
 import express from 'express';
 import { authUser } from '../middlewares/authMiddleware.js';
 import tenantMiddleware from '../middlewares/tenantMiddleware.js';
-import { getNotification, markSingleRead } from '../controllers/notificationController.js';
+import { getNotification, markSingleRead, getUnreadCount } from '../controllers/notificationController.js';
 
 const notificationRouter = express.Router();
 
@@ -9,6 +9,7 @@ const notificationRouter = express.Router();
 notificationRouter.use(authUser, tenantMiddleware);
 
 notificationRouter.get('/get-notification', getNotification);
+notificationRouter.get('/get-unread-count', getUnreadCount);
 notificationRouter.put('/mark-single-read', markSingleRead);
 
 export default notificationRouter;

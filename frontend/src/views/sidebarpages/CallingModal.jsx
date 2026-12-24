@@ -579,7 +579,7 @@ const CallingModal = ({
                     className="underline-input"
                     placeholder="Enter mobile"
                     inputMode="numeric"
-                    pattern="[0-9]*"
+                    pattern="[\+\d\s\-]*"
                   />
                 </Form.Group>
               </Col>
@@ -602,7 +602,7 @@ const CallingModal = ({
                     className="underline-input"
                     placeholder="Enter whatsapp"
                     inputMode="numeric"
-                    pattern="[0-9]*"
+                    pattern="[\+\d\s\-]*"
                   />
                 </Form.Group>
               </Col>

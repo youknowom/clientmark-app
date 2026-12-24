@@ -157,7 +157,7 @@ const createProject = async (req, res) => {
       state,
       city,
       address,
-      AssignedProjectManagerId,
+      AssignedProjectManagerId: AssignedProjectManagerId || null,
       createdBy: userId,
       slug: slug,
       portalKey: portalKey,
@@ -212,22 +212,38 @@ const getProjects = async (req, res) => {
     const loginUserId = req.user._id;
 
     // Role-based filtering - only Admin sees all projects, others see only assigned
-    if (loginUserRole !== "Admin") {
-      filter.$or = [
-        { AssignedDevelopers: loginUserId },
-        { AssignedProjectManager: loginUserId },
-      ];
-    }
+    const roleFilter =
+      loginUserRole !== "Admin"
+        ? {
+            $or: [
+              { AssignedDevelopers: loginUserId },
+              { AssignedProjectManagerId: loginUserId },
+              { AssignedProjectManager: loginUserId },
+            ],
+          }
+        : null;
 
-    if (search) {
-      const regex = new RegExp(search, "i");
-      filter.$or = [
-        { ProjectName: regex },
-        { ClientName: regex },
-        { ProjectId: regex },
-        { email: regex },
-        { mobileNo: regex },
-      ];
+    const searchFilter = search
+      ? (() => {
+          const regex = new RegExp(search, "i");
+          return {
+            $or: [
+              { ProjectName: regex },
+              { ClientName: regex },
+              { ProjectId: regex },
+              { email: regex },
+              { mobileNo: regex },
+            ],
+          };
+        })()
+      : null;
+
+    if (roleFilter && searchFilter) {
+      filter.$and = [roleFilter, searchFilter];
+    } else if (roleFilter) {
+      Object.assign(filter, roleFilter);
+    } else if (searchFilter) {
+      Object.assign(filter, searchFilter);
     }
 
     if (status) filter.ProjectStatus = status;
@@ -285,6 +301,7 @@ const getProjectById = async (req, res) => {
         project.AssignedDevelopers?.some(
           (dev) => dev._id?.toString() === loginUserId.toString(),
         ) ||
+        project.AssignedProjectManagerId?.toString() === loginUserId.toString() ||
         project.AssignedProjectManager?.toString() === loginUserId.toString();
 
       if (!isAssigned) {
@@ -902,6 +919,7 @@ const getProjectStatusReport = async (req, res) => {
     if (loginUserRole !== "Admin") {
       // Non-admin users can only see projects they're assigned to
       filter.$or = [
+        { AssignedProjectManagerId: loginUserId },
         { AssignedProjectManager: loginUserId },
         { AssignedDevelopers: loginUserId },
       ];

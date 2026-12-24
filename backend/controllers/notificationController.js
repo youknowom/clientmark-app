@@ -86,4 +86,19 @@ const markSingleRead = async (req, res) => {
   }
 };
 
-export { getNotification, markSingleRead };
+const getUnreadCount = async (req, res) => {
+  try {
+    const loginUserId = req.user._id;
+    const tenantId = req.tenantId || req.user?.tenantId;
+    const count = await NotificationModel.countDocuments({
+      userId: loginUserId,
+      tenantId,
+      isRead: false,
+    });
+    return res.status(200).json({ success: true, count });
+  } catch (error) {
+    return res.status(500).json({ message: error.message, success: false });
+  }
+};
+
+export { getNotification, markSingleRead, getUnreadCount };

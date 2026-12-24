@@ -298,8 +298,17 @@ const NotificationPanel = () => {
       <div style={{ position: 'relative' }} ref={panelRef}>
         {/* Bell Icon */}
         <div
+          role="button"
+          tabIndex={0}
+          aria-label="Notifications"
           className={`np-bell-wrap ${bellPulse ? 'np-bell-pulse' : ''}`}
           onClick={() => setOpen((prev) => !prev)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setOpen((prev) => !prev)
+            }
+          }}
           title="Notifications"
         >
           <RiNotification3Line size={20} color="#334155" />

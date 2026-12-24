@@ -444,6 +444,7 @@
 // export default AddLead
 
 import React, { useContext, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Container, Card, Form, Button, Row, Col, Spinner } from 'react-bootstrap'
 import Country from 'country-state-city/lib/country'
 import State from 'country-state-city/lib/state'
@@ -461,6 +462,7 @@ import '../sidebarCSS/comStyle.css'
 
 const AddLead = ({ editData }) => {
   const { userData } = useContext(AuthContext)
+  const navigate = useNavigate()
   const isEdit = !!editData
 
   let initialData = {
@@ -519,9 +521,10 @@ const AddLead = ({ editData }) => {
 
       if (!isEdit) {
         setFormData(initialData)
+        navigate('/all-lead')
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || 'Internal server error')
+      toast.error(error?.data?.message || error?.response?.data?.message || error?.message || 'Internal server error')
     } finally {
       setIsSubmitting(false)
     }
