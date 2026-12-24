@@ -1142,7 +1142,7 @@ const BillingPage = () => {
         }}
         centered
       >
-        <Modal.Header closeButton style={{ borderBottom: '1px solid #E7E3DA', background: '#FAF9F6' }}>
+        <Modal.Header closeButton style={{ borderBottom: '1px solid #EFECE6', background: '#FFFFFF', padding: '18px 22px' }}>
           <Modal.Title
             style={{
               fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
@@ -1154,12 +1154,12 @@ const BillingPage = () => {
             Confirm Subscription
           </Modal.Title>
         </Modal.Header>
-        <Modal.Body className="py-4" style={{ background: '#FAF9F6' }}>
+        <Modal.Body style={{ background: '#FFFFFF', padding: '20px 22px' }}>
           {checkoutPlan && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div
                 style={{
-                  background: '#FFFFFF',
+                  background: '#FAF9F6',
                   border: '1px solid #E7E3DA',
                   borderRadius: '14px',
                   padding: '16px',
@@ -1222,7 +1222,7 @@ const BillingPage = () => {
                 </div>
               </div>
 
-              {/* Subtle Collapsible Promo Code Link */}
+              {/* Clear Interactive Promo Code Trigger / Input */}
               {!appliedCoupon && (
                 <div>
                   {!showPromoInput ? (
@@ -1230,34 +1230,52 @@ const BillingPage = () => {
                       type="button"
                       onClick={() => setShowPromoInput(true)}
                       style={{
-                        border: 'none',
-                        background: 'none',
-                        padding: 0,
-                        fontSize: '12.5px',
-                        fontWeight: 600,
-                        color: '#0E3B31',
+                        width: '100%',
+                        border: '1px dashed #CFCAC0',
+                        background: '#FAF9F6',
+                        borderRadius: '12px',
+                        padding: '10px 14px',
+                        fontSize: '13px',
+                        fontWeight: 500,
+                        color: '#26251F',
                         cursor: 'pointer',
-                        display: 'inline-flex',
+                        display: 'flex',
                         alignItems: 'center',
-                        gap: '6px',
+                        justifyContent: 'space-between',
                       }}
                     >
-                      <FiTag size={13} style={{ color: '#0FA76E' }} />
-                      Have a promo code?
+                      <span className="d-inline-flex align-items-center gap-2">
+                        <FiTag size={14} style={{ color: '#0FA76E' }} />
+                        <span>Have a promo code?</span>
+                      </span>
+                      <span
+                        style={{
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          color: '#0E3B31',
+                          background: '#E8F7F0',
+                          border: '1px solid #BDEBD5',
+                          borderRadius: '9999px',
+                          padding: '3px 10px',
+                        }}
+                      >
+                        + Add code
+                      </span>
                     </button>
                   ) : (
-                    <form onSubmit={handleApplyCoupon} className="d-flex gap-2">
+                    <form onSubmit={handleApplyCoupon} className="d-flex align-items-center gap-2">
                       <input
                         type="text"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                        placeholder="Enter promo code"
+                        placeholder="Enter promo code (e.g. WELCOME20)"
+                        autoFocus
                         style={{
                           flex: 1,
-                          padding: '8px 12px',
+                          padding: '9px 14px',
                           borderRadius: '9999px',
-                          border: '1px solid #DFDBD0',
-                          background: '#FFFFFF',
+                          border: '1px solid #CFCAC0',
+                          background: '#FAF9F6',
                           fontSize: '12.5px',
                           fontFamily: "var(--cm-font-mono, 'Geist Mono', monospace)",
                           outline: 'none',
@@ -1269,7 +1287,7 @@ const BillingPage = () => {
                         style={{
                           border: 'none',
                           borderRadius: '9999px',
-                          padding: '8px 16px',
+                          padding: '9px 16px',
                           background: '#26251F',
                           color: '#FAF9F6',
                           fontSize: '12.5px',
@@ -1280,6 +1298,28 @@ const BillingPage = () => {
                       >
                         {applyingCoupon ? 'Checking...' : 'Apply'}
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowPromoInput(false)
+                          setCouponInput('')
+                        }}
+                        title="Close promo input"
+                        style={{
+                          border: '1px solid #E7E3DA',
+                          background: '#FFFFFF',
+                          color: '#6D6A5E',
+                          borderRadius: '9999px',
+                          width: '34px',
+                          height: '34px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <FiX size={14} />
+                      </button>
                     </form>
                   )}
                 </div>
@@ -1287,7 +1327,7 @@ const BillingPage = () => {
             </div>
           )}
         </Modal.Body>
-        <Modal.Footer style={{ borderTop: '1px solid #E7E3DA', background: '#FAF9F6' }}>
+        <Modal.Footer style={{ borderTop: '1px solid #EFECE6', background: '#FFFFFF', padding: '14px 22px', gap: '8px' }}>
           <Button
             variant="light"
             disabled={Boolean(processingPlanId)}
