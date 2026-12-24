@@ -544,12 +544,23 @@ const ProjectDetails = () => {
     <>
       <Container className="mt-4 container-lg px-3 px-md-0">
         {/* ==================== PROJECT DETAILS SECTION ==================== */}
-        <Card className="mb-4 shadow-sm">
-          <Card.Header className="mainBGColor text-white fw-bold d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <Card className="mb-4 shadow-sm overflow-hidden">
+          <Card.Header
+            className="!flex-row !space-y-0 justify-between items-center flex-wrap gap-3 px-4 py-3"
+            style={{ background: '#FAF9F6', borderBottom: '1px solid #E7E3DA' }}
+          >
             {/* ── Left: Title only ── */}
-            <span style={{ fontSize: '15px', fontWeight: 700, letterSpacing: '0.2px' }}>
+            <h4
+              className="m-0"
+              style={{
+                fontSize: '17px',
+                fontWeight: 700,
+                color: '#26251F',
+                letterSpacing: '-0.015em',
+              }}
+            >
               Project Details
-            </span>
+            </h4>
 
             {/* ── Right: Custom Color Pill ── */}
             <div

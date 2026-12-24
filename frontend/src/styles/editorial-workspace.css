@@ -68,21 +68,25 @@ html[data-theme="light"] .sidebar-nav .nav-link.active {
   font-weight: 600 !important;
 }
 
-/* Editorial Display Headings inside Workspace */
+/* Modern SaaS Display Headings inside Workspace */
 html[data-theme="light"] .cm-app-content-container h1,
 html[data-theme="light"] .page-header-title,
 html[data-theme="light"] .cm-page-title {
-  font-family: 'EB Garamond', 'Iowan Old Style', Georgia, serif !important;
-  font-weight: 500 !important;
-  letter-spacing: -0.015em !important;
-  color: #0d0d0d !important;
+  font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: #1B1A16 !important;
 }
 
-html[data-theme="light"] .cm-app-content-container h2 {
-  font-family: 'EB Garamond', 'Iowan Old Style', Georgia, serif !important;
-  font-weight: 500 !important;
-  letter-spacing: -0.01em !important;
-  color: #0d0d0d !important;
+html[data-theme="light"] .cm-app-content-container h2,
+html[data-theme="light"] .cm-app-content-container h3,
+html[data-theme="light"] .cm-app-content-container h4,
+html[data-theme="light"] .cm-app-content-container h5,
+html[data-theme="light"] .cm-app-content-container h6 {
+  font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
+  color: #26251F !important;
 }
 
 /* Crisp White Editorial Cards */
