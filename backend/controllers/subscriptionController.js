@@ -109,8 +109,20 @@ const validateAndComputeCoupon = async ({ code, plan, billingCycle = "monthly" }
       return { valid: false, message: `Promo code "${normalizedCode}" has reached its usage limit.` };
     }
 
-    const percent = Math.round((Number(dodoDiscount.amount || 0) / 100) * 100) / 100;
-    let discountAmount = plan ? Math.round((originalPrice * percent) / 100) : 0;
+    const isPercentage = (dodoDiscount.type || "percentage").toLowerCase() === "percentage";
+    let discountType = "percent";
+    let discountValue = 0;
+    let discountAmount = 0;
+
+    if (isPercentage) {
+      discountValue = Math.round((Number(dodoDiscount.amount || 0) / 100) * 100) / 100;
+      discountAmount = plan ? Math.round((originalPrice * discountValue) / 100) : 0;
+    } else {
+      discountType = "fixed";
+      discountValue = Math.round((Number(dodoDiscount.amount || 0) / 100) * 100) / 100;
+      discountAmount = plan ? Math.round(discountValue) : 0;
+    }
+
     if (plan) {
       discountAmount = Math.min(discountAmount, Math.max(0, originalPrice - 1));
     }
@@ -119,9 +131,9 @@ const validateAndComputeCoupon = async ({ code, plan, billingCycle = "monthly" }
     return {
       valid: true,
       code: dodoDiscount.code,
-      description: dodoDiscount.name || `${percent}% off`,
-      discountType: "percent",
-      discountValue: percent,
+      description: dodoDiscount.name || (isPercentage ? `${discountValue}% off` : `₹${discountValue} off`),
+      discountType,
+      discountValue,
       discountAmount,
       originalPrice,
       finalPrice,

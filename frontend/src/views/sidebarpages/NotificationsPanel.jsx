@@ -165,12 +165,12 @@ const NotificationPanel = () => {
         /* ── Panel ── */
         .np-panel {
           position: absolute; top: calc(100% + 12px); right: 0;
-          width: 360px; background: #0D0F14;
+          width: 360px; background: #FFFFFF;
           border-radius: 16px;
-          box-shadow: 0 16px 48px rgba(0,0,0,0.8), 0 0 1px 1px rgba(255,255,255,0.08);
+          box-shadow: 0 18px 48px -12px rgba(38, 37, 31, 0.18);
           z-index: 1050; overflow: hidden;
           animation: np-fade-in 0.18s ease;
-          border: 1px solid rgba(255,255,255,0.1);
+          border: 1px solid #E7E3DA;
         }
         @keyframes np-fade-in {
           from { opacity: 0; transform: translateY(-8px); }
@@ -181,34 +181,35 @@ const NotificationPanel = () => {
         .np-header {
           display: flex; align-items: center; justify-content: space-between;
           padding: 14px 16px 12px;
-          background: #12151D;
-          border-bottom: 1px solid rgba(255,255,255,0.08);
+          background: #FAF9F6;
+          border-bottom: 1px solid #E7E3DA;
         }
-        .np-header-title { font-size: 14px; font-weight: 700; color: #FFFFFF; margin: 0; font-family: var(--cm-font-heading, sans-serif); }
+        .np-header-title { font-size: 14.5px; font-weight: 600; color: #26251F; margin: 0; font-family: var(--cm-font-heading, 'EB Garamond', Georgia, serif); }
         .np-header-count {
-          font-size: 11px; background: rgba(224, 94, 58, 0.15); color: #F59E0B;
+          font-size: 11px; background: #E8F7F0; color: #0E3B31;
+          border: 1px solid #BDEBD5;
           font-weight: 600; padding: 2px 9px; border-radius: 999px; margin-left: 8px;
         }
 
         /* ── List ── */
-        .np-list { max-height: 430px; overflow-y: auto; }
-        .np-list::-webkit-scrollbar { width: 3px; }
+        .np-list { max-height: 430px; overflow-y: auto; background: #FFFFFF; }
+        .np-list::-webkit-scrollbar { width: 4px; }
         .np-list::-webkit-scrollbar-track { background: transparent; }
-        .np-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 99px; }
+        .np-list::-webkit-scrollbar-thumb { background: rgba(103, 99, 91, 0.25); border-radius: 99px; }
 
         /* ── Item ── */
         .np-item {
           display: flex; flex-direction: column;
-          padding: 12px 16px 10px;
+          padding: 12px 16px 11px;
           cursor: pointer;
           transition: background 0.15s;
-          border-bottom: 1px solid rgba(255,255,255,0.06);
+          border-bottom: 1px solid #EFECE6;
           position: relative;
         }
         .np-item:last-child { border-bottom: none; }
-        .np-item:hover { background: rgba(255,255,255,0.04); }
-        .np-item.unread { background: rgba(224,94,58,0.06); }
-        .np-item.unread:hover { background: rgba(224,94,58,0.1); }
+        .np-item:hover { background: #FAF9F6; }
+        .np-item.unread { background: #F4FBF7; }
+        .np-item.unread:hover { background: #EAF7F0; }
 
         /* ── Top row ── */
         .np-row-top {
@@ -216,72 +217,72 @@ const NotificationPanel = () => {
           justify-content: space-between; gap: 10px;
         }
         .np-title {
-          font-size: 13px; font-weight: 600; color: #FFFFFF;
+          font-size: 13px; font-weight: 600; color: #26251F;
           margin: 0; line-height: 1.45; flex: 1; word-break: break-word;
         }
-        .np-item:not(.unread) .np-title { font-weight: 500; color: #94A3B8; }
+        .np-item:not(.unread) .np-title { font-weight: 500; color: #6D6A5E; }
 
         /* Message text */
         .np-message {
-          font-size: 12px; color: #8D8D96;
+          font-size: 12.5px; color: #6D6A5E;
           margin: 4px 0 0; line-height: 1.5;
           word-break: break-word;
         }
-        .np-item.unread .np-message { color: #CBD5E1; }
+        .np-item.unread .np-message { color: #3F3D35; }
 
         /* ── Bottom row ── */
         .np-row-bottom {
           display: flex; align-items: center;
           justify-content: flex-end; margin-top: 6px;
         }
-        .np-time { font-size: 11px; color: #94a3b8; font-weight: 500; margin: 0; }
-        .np-item.unread .np-time { color: #60a5fa; }
+        .np-time { font-size: 11px; color: #8C8778; font-weight: 500; margin: 0; }
+        .np-item.unread .np-time { color: #0E3B31; }
 
         /* ── Green unread dot ── */
         .np-green-dot {
           width: 8px; height: 8px; border-radius: 50%;
-          background: #22c55e;
-          flex-shrink: 0; margin-top: 3px;
-          box-shadow: 0 0 0 2px rgba(34,197,94,0.25);
+          background: #0FA76E;
+          flex-shrink: 0; margin-top: 2px;
+          box-shadow: 0 0 0 2px rgba(15, 167, 110, 0.2);
         }
 
-        /* ── Bighost sender row ── */
+        /* ── System sender row ── */
         .np-bighost-row {
           display: flex; align-items: center;
           justify-content: space-between; margin-bottom: 5px;
         }
         .np-bighost-inner {
-          display: flex; align-items: center; gap: 5px;
+          display: flex; align-items: center; gap: 6px;
         }
         .np-bighost-avatar {
           width: 22px; height: 22px; border-radius: 50%;
-          background: #FF8C42;
+          background: #0E3B31;
           display: flex; align-items: center; justify-content: center;
           flex-shrink: 0; overflow: hidden;
         }
         .np-bighost-avatar span {
-          color: #fff; font-weight: 700; font-size: 11px;
+          color: #FFFFFF; font-weight: 700; font-size: 11px;
           line-height: 1; display: block;
           text-align: center; width: 100%; user-select: none;
         }
         .np-bighost-name {
-          font-weight: 700; font-size: 12.5px; color: #0f172a;
+          font-weight: 600; font-size: 12.5px; color: #26251F;
           line-height: 1; display: flex; align-items: center;
         }
         .np-bighost-msg {
-          font-size: 12.5px; color: #334155;
+          font-size: 12.5px; color: #4A473E;
           margin: 0; line-height: 1.5; word-break: break-word;
           padding-left: 28px;
         }
-        .np-item.unread .np-bighost-msg { color: #1e293b; }
+        .np-item.unread .np-bighost-msg { color: #26251F; }
 
         /* ── Empty ── */
         .np-empty {
           display: flex; flex-direction: column;
           align-items: center; justify-content: center;
-          padding: 48px 20px; color: #94a3b8;
+          padding: 48px 20px; color: #8C8778;
         }
-        .np-empty-icon { font-size: 40px; margin-bottom: 10px; opacity: 0.3; }
+        .np-empty-icon { font-size: 40px; margin-bottom: 10px; opacity: 0.4; }
         .np-empty-text { font-size: 13px; font-weight: 500; margin: 0; }
 
         /* ── Loader ── */
@@ -341,12 +342,12 @@ const NotificationPanel = () => {
                         <div className="np-bighost-row">
                           <div className="np-bighost-inner">
                             <div className="np-bighost-avatar">
-                              <span>B</span>
+                              <span>C</span>
                             </div>
                           <span className="np-bighost-name">Clientmark</span>
                             <MdVerified
                               size={15}
-                              color="#1d4ed8"
+                              color="#0FA76E"
                               title="Verified"
                               style={{ display: 'block', flexShrink: 0 }}
                             />
