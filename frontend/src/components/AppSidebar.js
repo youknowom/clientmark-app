@@ -144,29 +144,28 @@ export const AppSidebar = ({ assistantOpen = false, onToggleAssistant }) => {
             </NavLink>
           ))}
 
-          {/* AI Assistant Launcher (placed after Settings) */}
-          {onToggleAssistant && (
-            <button
-              type="button"
-              onClick={() => {
-                onToggleAssistant()
-                if (window.innerWidth < 1024) {
-                  closeSidebar()
-                }
-              }}
-              className={cn(
-                'group w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13.5px] font-medium transition-all duration-150 text-left cursor-pointer',
-                assistantOpen
+          {/* AI Support Center (full-page link placed after Settings) */}
+          <NavLink
+            to={workspaceSlug ? `/${workspaceSlug}/assistant` : '/assistant'}
+            onClick={() => {
+              if (window.innerWidth < 1024) {
+                closeSidebar()
+              }
+            }}
+            className={({ isActive }) =>
+              cn(
+                'group flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13.5px] font-medium transition-all duration-150 no-underline',
+                isActive
                   ? 'bg-[#D4FAE8] text-[#0F7652] border border-[#0FA76E]/25 font-semibold'
-                  : 'text-[#635D4E] hover:bg-[#F4F1EA] hover:text-[#26251F] border border-transparent bg-transparent'
-              )}
-            >
-              <span className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                <ClientmarkAiLogo size={20} variant="bare" />
-              </span>
-              <span className="truncate leading-none">AI Assistant</span>
-            </button>
-          )}
+                  : 'text-[#635D4E] hover:bg-[#F4F1EA] hover:text-[#26251F] border border-transparent'
+              )
+            }
+          >
+            <span className="w-5 h-5 flex items-center justify-center flex-shrink-0">
+              <ClientmarkAiLogo size={20} variant="bare" />
+            </span>
+            <span className="truncate leading-none">AI Assistant</span>
+          </NavLink>
         </nav>
 
         {/* Footer info badge */}

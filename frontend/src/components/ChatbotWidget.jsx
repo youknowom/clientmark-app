@@ -1,16 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { FiMessageSquare, FiX, FiSend, FiTrash2, FiMinimize2 } from 'react-icons/fi'
+import { FiMessageSquare, FiX, FiSend, FiTrash2, FiMinimize2, FiLifeBuoy, FiMaximize2 } from 'react-icons/fi'
+import toast from 'react-hot-toast'
 import apiClient from '../api/axiosClient'
 import '../views/sidebarCSS/chatbot.css'
 import { ClientmarkAiLogo } from './brand/ClientmarkAiLogo'
 
 const SUGGESTED_CHIPS = [
-  'How do I add a new lead?',
-  'How does WhatsApp integration work?',
-  'How do I track project milestones?',
-  'Explain user roles & permissions',
-  'What features are in the plans?',
+  'Check my plan & usage limits',
+  'Why is a feature or page locked?',
+  'Client Portal OTP & WhatsApp help',
+  'Billing & promo code help',
+  'How do I invite team members?',
 ]
 
 // Simple helper to format basic bold and bullet markdown in replies
@@ -51,9 +53,14 @@ const formatBotMessage = (text) => {
   })
 }
 
-const ChatbotWidget = ({ isOpen: controlledOpen, onClose }) => {
+const ChatbotWidget = ({ isOpen: controlledOpen, onOpen, onClose }) => {
+  const navigate = useNavigate()
   const [internalOpen, setInternalOpen] = useState(false)
   const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen
+  const handleOpen = () => {
+    if (onOpen) onOpen()
+    else setInternalOpen(true)
+  }
   const handleClose = () => {
     if (onClose) onClose()
     else setInternalOpen(false)
@@ -62,11 +69,15 @@ const ChatbotWidget = ({ isOpen: controlledOpen, onClose }) => {
     {
       role: 'assistant',
       content:
-        'Hello! I am your Clientmark CRM Assistant. How can I help you manage your leads, pipelines, projects, or settings today?',
+        'Hello! I am your **Clientmark Support Assistant**. Ask me how to troubleshoot Leads, Projects, Client Portal OTP, WhatsApp, Roles, or Billing — or click **Human Help** anytime.',
     },
   ])
   const [inputValue, setInputValue] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showHumanForm, setShowHumanForm] = useState(false)
+  const [humanSubject, setHumanSubject] = useState('')
+  const [humanDesc, setHumanDesc] = useState('')
+  const [escalating, setEscalating] = useState(false)
   const [sessionId, setSessionId] = useState(() => {
     return localStorage.getItem('cm_chatbot_session') || `sess_${Date.now()}`
   })
@@ -96,6 +107,7 @@ const ChatbotWidget = ({ isOpen: controlledOpen, onClose }) => {
       const response = await apiClient.post('/chatbot/message', {
         message: text,
         sessionId,
+        currentPath: window.location.pathname,
         history: updatedMessages.map((m) => ({ role: m.role, content: m.content })),
       })
 
@@ -148,6 +160,37 @@ const ChatbotWidget = ({ isOpen: controlledOpen, onClose }) => {
     ])
   }
 
+  const handleEscalate = async (e) => {
+    e.preventDefault()
+    if (!humanSubject.trim() || !humanDesc.trim() || escalating) return
+    setEscalating(true)
+    try {
+      const res = await apiClient.post('/chatbot/escalate', {
+        subject: humanSubject.trim(),
+        description: humanDesc.trim(),
+        sessionId,
+        currentPath: window.location.pathname,
+      })
+      if (res.data?.success) {
+        toast.success(res.data.message || 'Support ticket sent!')
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: 'assistant',
+            content: `✅ **Support ticket ${res.data.ticketId} created!** Our team (${res.data.supportEmail || 'support@clientmark.app'}) has received your workspace diagnostics and request.`,
+          },
+        ])
+        setHumanSubject('')
+        setHumanDesc('')
+        setShowHumanForm(false)
+      }
+    } catch (err) {
+      toast.error(err?.data?.message || err?.message || 'Could not submit ticket.')
+    } finally {
+      setEscalating(false)
+    }
+  }
+
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
@@ -157,7 +200,20 @@ const ChatbotWidget = ({ isOpen: controlledOpen, onClose }) => {
 
   return (
     <>
-      {/* ── Chat Window (triggered from Sidebar) ──────────────────────── */}
+      {/* ── Floating Quick-Help Launcher (when closed) ──────────────── */}
+      {!isOpen && (
+        <button
+          type="button"
+          className="chatbot-launcher"
+          onClick={handleOpen}
+          title="Open Clientmark AI Support"
+          aria-label="Open Clientmark AI Support"
+        >
+          <ClientmarkAiLogo size={30} variant="bare" />
+        </button>
+      )}
+
+      {/* ── Chat Window ─────────────────────────────────────────────── */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -174,13 +230,45 @@ const ChatbotWidget = ({ isOpen: controlledOpen, onClose }) => {
                 <div>
                   <h4 className="chatbot-title">Clientmark Assistant</h4>
                   <div className="chatbot-status">
-                    <span className="chatbot-status-dot" /> AI CRM Assistant
+                    <span className="chatbot-status-dot" /> SaaS Support AI
                   </div>
                 </div>
               </div>
 
               <div className="chatbot-header-actions">
                 <button
+                  type="button"
+                  className="chatbot-header-btn"
+                  onClick={() => setShowHumanForm((p) => !p)}
+                  title="Talk to Human Support"
+                  style={{
+                    width: 'auto',
+                    padding: '4px 9px',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    gap: '4px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    borderRadius: '9999px',
+                    background: showHumanForm ? '#0FA76E' : 'rgba(255,255,255,0.12)',
+                    color: '#FFFFFF',
+                  }}
+                >
+                  <FiLifeBuoy size={13} /> Human
+                </button>
+                <button
+                  type="button"
+                  className="chatbot-header-btn"
+                  onClick={() => {
+                    handleClose()
+                    navigate('/assistant')
+                  }}
+                  title="Open Full Support Center"
+                >
+                  <FiMaximize2 size={14} />
+                </button>
+                <button
+                  type="button"
                   className="chatbot-header-btn"
                   onClick={handleClear}
                   title="Clear conversation"
@@ -188,6 +276,7 @@ const ChatbotWidget = ({ isOpen: controlledOpen, onClose }) => {
                   <FiTrash2 size={15} />
                 </button>
                 <button
+                  type="button"
                   className="chatbot-header-btn"
                   onClick={handleClose}
                   title="Minimize"
@@ -196,6 +285,97 @@ const ChatbotWidget = ({ isOpen: controlledOpen, onClose }) => {
                 </button>
               </div>
             </div>
+
+            {showHumanForm ? (
+              <form
+                onSubmit={handleEscalate}
+                style={{
+                  padding: '16px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                  flex: 1,
+                  background: '#FAF9F6',
+                }}
+              >
+                <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#26251F' }}>
+                  Talk to a Human Engineer
+                </div>
+                <div style={{ fontSize: '12px', color: '#6D6A5E', lineHeight: 1.45 }}>
+                  Your workspace diagnostics &amp; current page are attached automatically.
+                </div>
+                <input
+                  type="text"
+                  value={humanSubject}
+                  onChange={(e) => setHumanSubject(e.target.value)}
+                  placeholder="Short summary (e.g. Dodo checkout issue)"
+                  required
+                  style={{
+                    padding: '9px 12px',
+                    borderRadius: '10px',
+                    border: '1px solid #DFDBD0',
+                    background: '#FFFFFF',
+                    fontSize: '12.5px',
+                  }}
+                />
+                <textarea
+                  rows={4}
+                  value={humanDesc}
+                  onChange={(e) => setHumanDesc(e.target.value)}
+                  placeholder="Describe what happened or what you need help with..."
+                  required
+                  style={{
+                    padding: '9px 12px',
+                    borderRadius: '10px',
+                    border: '1px solid #DFDBD0',
+                    background: '#FFFFFF',
+                    fontSize: '12.5px',
+                    resize: 'none',
+                  }}
+                />
+                <div className="d-flex gap-2 justify-content-between align-items-center mt-1">
+                  <a
+                    href="mailto:support@clientmark.app?subject=Clientmark%20Support%20Request"
+                    style={{ fontSize: '11.5px', color: '#0E3B31', fontWeight: 600 }}
+                  >
+                    Email support@clientmark.app
+                  </a>
+                  <div className="d-flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowHumanForm(false)}
+                      style={{
+                        border: '1px solid #DFDBD0',
+                        background: '#FFFFFF',
+                        borderRadius: '9999px',
+                        padding: '6px 12px',
+                        fontSize: '12px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Back to AI
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={escalating || !humanSubject.trim() || !humanDesc.trim()}
+                      style={{
+                        border: 'none',
+                        background: '#0E3B31',
+                        color: '#FFFFFF',
+                        borderRadius: '9999px',
+                        padding: '6px 14px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {escalating ? 'Sending...' : 'Send Ticket'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            ) : (
+              <>
 
             {/* Messages */}
             <div className="chatbot-messages">
@@ -240,7 +420,7 @@ const ChatbotWidget = ({ isOpen: controlledOpen, onClose }) => {
               <input
                 type="text"
                 className="chatbot-input"
-                placeholder="Ask about leads, projects, WhatsApp..."
+                placeholder="Ask any Clientmark question or error..."
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -255,6 +435,8 @@ const ChatbotWidget = ({ isOpen: controlledOpen, onClose }) => {
                 <FiSend size={15} />
               </button>
             </div>
+              </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

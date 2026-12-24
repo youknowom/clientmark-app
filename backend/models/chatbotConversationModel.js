@@ -33,6 +33,18 @@ const ChatbotConversationSchema = new mongoose.Schema(
         },
       },
     ],
+    escalations: [
+      {
+        ticketId: { type: String, required: true },
+        subject: { type: String, required: true },
+        description: { type: String, required: true },
+        userEmail: { type: String, default: "" },
+        userName: { type: String, default: "" },
+        currentPath: { type: String, default: "" },
+        status: { type: String, enum: ["open", "resolved"], default: "open" },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );

@@ -32,6 +32,7 @@ const SiteSetting = React.lazy(() => import('./views/sidebarpages/SiteSetting'))
 const WhatsappSetting = React.lazy(() => import('./views/sidebarpages/WhatsappSetting'))
 const WhatsappchatRecord = React.lazy(() => import('./views/sidebarpages/WhatsappchatRecord'))
 const BillingPage = React.lazy(() => import('./views/sidebarpages/BillingPage'))
+const SupportCenterPage = React.lazy(() => import('./views/sidebarpages/SupportCenterPage'))
 
 //====REPORT====//
 const ReportMaster = React.lazy(() => import('./views/sidebarpages/ReportMaster'))
@@ -206,6 +207,11 @@ const routes = [
     name: 'Subscription & Billing',
     element: BillingPage,
     permission: 'view:setting-master',
+  },
+  {
+    path: '/assistant',
+    name: 'AI Support Center',
+    element: SupportCenterPage,
   },
 ]
 

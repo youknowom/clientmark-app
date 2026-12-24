@@ -99,9 +99,10 @@ const DefaultLayout = () => {
         onComplete={() => setShowOnboarding(false)}
       />
 
-      {/* AI Chatbot Assistant Widget (triggered from Sidebar after Settings) */}
+      {/* AI Chatbot Assistant Widget (floating quick-help on all pages) */}
       <ChatbotWidget
         isOpen={assistantOpen}
+        onOpen={() => setAssistantOpen(true)}
         onClose={() => setAssistantOpen(false)}
       />
     </div>
