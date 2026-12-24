@@ -35,7 +35,9 @@ const SetupGuide = ({
   isOpen = false,
   onClose,
   onLaunchWizard,
+  onOpenWizard,
   onOpenChatbot,
+  onProgressChange,
 }) => {
   const navigate = useNavigate()
   const [activeCategory, setActiveCategory] = useState('all')
@@ -194,15 +196,36 @@ const SetupGuide = ({
 
   const completedCount = tasks.filter((t) => t.done).length
   const progressPercent = Math.round((completedCount / tasks.length) * 100)
+  const isSetupComplete = progressPercent >= 100
+
+  useEffect(() => {
+    localStorage.setItem('clientmark_setup_completed', isSetupComplete ? 'true' : 'false')
+    onProgressChange?.({
+      completedCount,
+      totalCount: tasks.length,
+      progressPercent,
+      isComplete: isSetupComplete,
+      dismissed,
+    })
+  }, [completedCount, tasks.length, progressPercent, isSetupComplete, dismissed])
 
   const handleDismiss = () => {
     setDismissed(true)
     localStorage.setItem('clientmark_setup_dismissed', 'true')
+    onProgressChange?.({
+      completedCount,
+      totalCount: tasks.length,
+      progressPercent,
+      isComplete: isSetupComplete,
+      dismissed: true,
+    })
+    if (mode === 'drawer' && onClose) onClose()
   }
 
   const handleTaskAction = (task) => {
+    const launch = onLaunchWizard || onOpenWizard
     if (task.isWizard) {
-      if (onLaunchWizard) onLaunchWizard()
+      if (launch) launch()
       if (mode === 'drawer' && onClose) onClose()
     } else if (task.link) {
       navigate(task.link)

@@ -30,6 +30,11 @@ export const AppHeader = () => {
 
   const [showSetupDrawer, setShowSetupDrawer] = useState(false)
   const [showWizard, setShowWizard] = useState(false)
+  const [setupDone, setSetupDone] = useState(
+    () =>
+      localStorage.getItem('clientmark_setup_completed') === 'true' ||
+      localStorage.getItem('clientmark_setup_dismissed') === 'true'
+  )
 
   const handleLogout = () => {
     Cookies.remove('token')
@@ -86,8 +91,8 @@ export const AppHeader = () => {
             </Link>
           )}
 
-          {/* Setup Guide Button (workspace admins / managers only) */}
-          {hasPermission(userData, 'view:setting-master') && (
+          {/* Setup Guide Button (workspace admins / managers only; vanishes once 100% complete) */}
+          {hasPermission(userData, 'view:setting-master') && !setupDone && (
             <button
               type="button"
               onClick={() => setShowSetupDrawer(true)}
@@ -168,16 +173,21 @@ export const AppHeader = () => {
         </div>
       </header>
 
-      {/* Setup Guide Drawer */}
-      <SetupGuide
-        mode="drawer"
-        isOpen={showSetupDrawer}
-        onClose={() => setShowSetupDrawer(false)}
-        onOpenWizard={() => {
-          setShowSetupDrawer(false)
-          setShowWizard(true)
-        }}
-      />
+      {/* Setup Guide Drawer (mounted for admins so progress auto-syncs) */}
+      {hasPermission(userData, 'view:setting-master') && (
+        <SetupGuide
+          mode="drawer"
+          isOpen={showSetupDrawer}
+          onClose={() => setShowSetupDrawer(false)}
+          onProgressChange={({ isComplete, dismissed }) =>
+            setSetupDone(Boolean(isComplete || dismissed))
+          }
+          onOpenWizard={() => {
+            setShowSetupDrawer(false)
+            setShowWizard(true)
+          }}
+        />
+      )}
 
       {/* Onboarding Wizard Modal */}
       <OnboardingWizard
