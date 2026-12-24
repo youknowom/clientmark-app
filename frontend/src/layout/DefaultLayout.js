@@ -3,7 +3,6 @@ import { useSelector, useDispatch } from 'react-redux'
 import { AppContent, AppSidebar, AppFooter, AppHeader } from '../components/index'
 import BottomSidebar from '../views/sidebarpages/BottomSidebar'
 import OnboardingWizard from '../components/OnboardingWizard'
-import ChatbotWidget from '../components/ChatbotWidget'
 import { AuthContext } from '../AuthContext'
 import apiClient from '../api/axiosClient'
 import Cookies from 'js-cookie'
@@ -18,7 +17,6 @@ const DefaultLayout = () => {
   const sidebarShow = useSelector((state) => state.sidebarShow)
   const [isMobile, setIsMobile] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState(false)
-  const [assistantOpen, setAssistantOpen] = useState(false)
 
   useEffect(() => {
     toast.dismiss() // Dismiss all toasts on route change
@@ -77,10 +75,7 @@ const DefaultLayout = () => {
   return (
     <div className="cm-app-shell">
       {/* Modern Sidebar */}
-      <AppSidebar
-        assistantOpen={assistantOpen}
-        onToggleAssistant={() => setAssistantOpen((prev) => !prev)}
-      />
+      <AppSidebar />
 
       {/* Main App Content Shell */}
       <div className={`cm-main-wrapper ${!sidebarShow ? 'cm-sidebar-collapsed' : ''}`}>
@@ -97,13 +92,6 @@ const DefaultLayout = () => {
         isOpen={showOnboarding}
         onClose={() => setShowOnboarding(false)}
         onComplete={() => setShowOnboarding(false)}
-      />
-
-      {/* AI Chatbot Assistant Widget (floating quick-help on all pages) */}
-      <ChatbotWidget
-        isOpen={assistantOpen}
-        onOpen={() => setAssistantOpen(true)}
-        onClose={() => setAssistantOpen(false)}
       />
     </div>
   )

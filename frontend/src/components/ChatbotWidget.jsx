@@ -200,19 +200,6 @@ const ChatbotWidget = ({ isOpen: controlledOpen, onOpen, onClose }) => {
 
   return (
     <>
-      {/* ── Floating Quick-Help Launcher (when closed) ──────────────── */}
-      {!isOpen && (
-        <button
-          type="button"
-          className="chatbot-launcher"
-          onClick={handleOpen}
-          title="Open Clientmark AI Support"
-          aria-label="Open Clientmark AI Support"
-        >
-          <ClientmarkAiLogo size={30} variant="bare" />
-        </button>
-      )}
-
       {/* ── Chat Window ─────────────────────────────────────────────── */}
       <AnimatePresence>
         {isOpen && (
