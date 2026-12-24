@@ -75,7 +75,6 @@ html[data-theme="light"] .cm-page-title {
   font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif !important;
   font-weight: 700 !important;
   letter-spacing: -0.02em !important;
-  color: #1B1A16 !important;
 }
 
 html[data-theme="light"] .cm-app-content-container h2,
@@ -86,7 +85,6 @@ html[data-theme="light"] .cm-app-content-container h6 {
   font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif !important;
   font-weight: 600 !important;
   letter-spacing: -0.015em !important;
-  color: #26251F !important;
 }
 
 /* Crisp White Editorial Cards */

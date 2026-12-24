@@ -19,7 +19,13 @@ export default function PageWrapper({ children }) {
       animate="animate"
       exit="exit"
       transition={transition}
-      style={{ height: '100%' }}
+      style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: 0,
+        height: '100%',
+      }}
     >
       {children}
     </motion.div>

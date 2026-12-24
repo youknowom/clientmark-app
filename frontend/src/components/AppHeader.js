@@ -151,7 +151,7 @@ export const AppHeader = () => {
               Update Profile
             </MenuItem>
 
-            {hasPermission(userData, 'view:setting-master') && (
+            {userData?.roleId?.roleName === 'Admin' && (
               <MenuItem
                 icon={<CreditCard size={14} className="text-muted-foreground" />}
                 onClick={() => navigate(withWorkspace('/billing'))}

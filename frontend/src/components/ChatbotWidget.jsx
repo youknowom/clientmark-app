@@ -22,7 +22,7 @@ const formatBotMessage = (text) => {
   return lines.map((line, i) => {
     // Check if bullet line
     const isBullet = line.trim().startsWith('•') || line.trim().startsWith('- ') || line.trim().startsWith('* ')
-    const cleanLine = isBullet ? line.replace(/^[\s•\-\*]+/, '') : line
+    const cleanLine = isBullet ? line.replace(/^\s*(?:•|-|\*(?!\*))\s*/, '') : line
 
     // Parse **bold**
     const parts = cleanLine.split(/(\*\*.*?\*\*)/g)

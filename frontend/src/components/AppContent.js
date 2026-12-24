@@ -20,7 +20,7 @@ const AppContent = () => {
             const cleanPath = route.path.replace(/^\/+/, '')
             const element = (
               <ProtectedRoute>
-                <PermissionRoute permission={route.permission}>
+                <PermissionRoute permission={route.permission} adminOnly={route.adminOnly}>
                   <PageWrapper>
                     <route.element />
                   </PageWrapper>

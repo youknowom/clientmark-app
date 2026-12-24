@@ -33,9 +33,11 @@ export const AppHeaderDropdown = ({ user, onLogout, onNavigate }) => {
       <MenuItem icon={<User size={15} />} onClick={() => onNavigate?.('/user-profile')}>
         Profile
       </MenuItem>
-      <MenuItem icon={<CreditCard size={15} />} onClick={() => onNavigate?.('/billing')}>
-        Billing
-      </MenuItem>
+      {user?.roleId?.roleName === 'Admin' && (
+        <MenuItem icon={<CreditCard size={15} />} onClick={() => onNavigate?.('/billing')}>
+          Billing
+        </MenuItem>
+      )}
       <MenuSeparator />
       <MenuItem danger icon={<LogOut size={15} />} onClick={onLogout}>
         Log out

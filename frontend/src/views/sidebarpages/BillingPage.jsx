@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { Container, Row, Col, Card, Button, Badge, Modal, Spinner } from '../../components/ui'
@@ -23,6 +24,7 @@ import { AuthContext } from '../../AuthContext'
 import apiClient from '../../api/axiosClient'
 import toast from 'react-hot-toast'
 import EmptyState from '../../components/mycomponent/EmptyState'
+import PlanCelebrationModal from '../../components/PlanCelebrationModal'
 import '../../styles/myjobb-tokens.css'
 import '../sidebarCSS/comStyle.css'
 import '../sidebarCSS/table.css'
@@ -34,6 +36,7 @@ const getApiErrorMessage = (err, fallback) =>
 
 const BillingPage = () => {
   const { userData } = useContext(AuthContext)
+  const navigate = useNavigate()
   const canManageBilling =
     userData?.roleId?.roleName === 'Admin' ||
     (userData?.roleId?.permissions || []).includes('manage:billing')
@@ -43,6 +46,12 @@ const BillingPage = () => {
   const [plans, setPlans] = useState([])
   const [mySubscription, setMySubscription] = useState(null)
   const [usageData, setUsageData] = useState(null)
+  const [celebration, setCelebration] = useState({
+    show: false,
+    planName: '',
+    billingCycle: 'monthly',
+    isVip: false,
+  })
   const [billingCycle, setBillingCycle] = useState('yearly') // 'monthly' | 'yearly' (matches EditorialPricing default)
   const [processingPlanId, setProcessingPlanId] = useState(null)
   const [showCancelModal, setShowCancelModal] = useState(false)
@@ -175,9 +184,14 @@ const BillingPage = () => {
           const res = await apiClient.get(endpoint)
           toast.dismiss('billing-verify')
           if (res.data?.success) {
-            toast.success(
-              `Subscription activated successfully via ${provider === 'stripe' ? 'Stripe' : 'Dodo Payments'}!`,
-            )
+            const activatedPlanName = res.data?.data?.planId?.planName || 'Pro'
+            const activatedCycle = res.data?.data?.billingCycle || cycle || 'monthly'
+            setCelebration({
+              show: true,
+              planName: activatedPlanName,
+              billingCycle: activatedCycle,
+              isVip: false,
+            })
             window.history.replaceState({}, document.title, window.location.pathname)
             fetchData()
           } else {
@@ -307,9 +321,14 @@ const BillingPage = () => {
       }
 
       if (res.data.isFreePlan) {
-        toast.success(res.data.message || 'Switched to Free plan.')
         setCheckoutPlan(null)
         await fetchData()
+        setCelebration({
+          show: true,
+          planName: res.data.planName || plan.planName,
+          billingCycle: res.data.billingCycle || billingCycle,
+          isVip: Boolean(res.data.isVipActivation),
+        })
         return
       }
 
@@ -553,40 +572,52 @@ const BillingPage = () => {
               </div>
 
               {isAdmin && (
-                <div className="pt-3 d-flex flex-column gap-2" style={{ borderTop: '1px solid #E7E3DA' }}>
-                  <Button
-                    variant="outline-dark"
-                    size="sm"
+                <div className="pt-3 d-flex flex-column gap-2" style={{ borderTop: '1px solid #EFECE6', marginTop: 'auto' }}>
+                  <button
+                    type="button"
                     disabled={openingPortal}
                     onClick={handleOpenCustomerPortal}
                     style={{
-                      borderRadius: '9999px',
-                      fontSize: '12.5px',
+                      width: '100%',
+                      borderRadius: '10px',
+                      fontSize: '13px',
                       fontWeight: 600,
-                      borderColor: '#DFDBD0',
-                      color: '#26251F',
-                      backgroundColor: '#FAF9F6',
-                      padding: '8px 14px',
-                      display: 'flex',
+                      border: '1px solid #DFDBD0',
+                      color: '#1F1E19',
+                      backgroundColor: '#FFFFFF',
+                      padding: '10px 16px',
+                      display: 'inline-flex',
+                      flexDirection: 'row',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '6px',
+                      gap: '8px',
+                      cursor: openingPortal ? 'not-allowed' : 'pointer',
+                      opacity: openingPortal ? 0.65 : 1,
+                      boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04)',
+                      transition: 'background-color 0.15s ease, border-color 0.15s ease',
                     }}
                   >
-                    <FiCreditCard size={14} />
-                    {openingPortal ? 'Loading Portal...' : 'Manage Invoices & Billing Portal'}
-                  </Button>
+                    <FiCreditCard size={15} style={{ flexShrink: 0, color: '#0E3B31' }} />
+                    <span>{openingPortal ? 'Loading Portal...' : 'Manage Invoices & Billing Portal'}</span>
+                  </button>
 
                   {status === 'active' && !isCancelledAtPeriodEnd && (
-                    <div className="d-flex justify-content-between align-items-center mt-1">
-                      <Button
-                        variant="link"
-                        className="p-0 text-danger"
-                        style={{ fontSize: '12px', textDecoration: 'none' }}
+                    <div className="d-flex justify-content-center mt-1">
+                      <button
+                        type="button"
                         onClick={() => setShowCancelModal(true)}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          padding: '4px 8px',
+                          fontSize: '12px',
+                          fontWeight: 500,
+                          color: '#DC2626',
+                          cursor: 'pointer',
+                        }}
                       >
-                        Cancel Subscription
-                      </Button>
+                        Cancel subscription
+                      </button>
                     </div>
                   )}
                 </div>
@@ -606,136 +637,127 @@ const BillingPage = () => {
               boxShadow: '0 2px 10px -4px rgba(38, 37, 31, 0.05)',
             }}
           >
-            <Card.Body className="p-4">
-              <span
-                style={{
-                  fontFamily: "var(--cm-font-mono, 'Geist Mono', monospace)",
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  color: '#6D6A5E',
-                  letterSpacing: '0.05em',
-                }}
-              >
-                Resource Usage & Limits
-              </span>
+            <Card.Body className="p-4 d-flex flex-column justify-content-between" style={{ height: '100%' }}>
+              <div>
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                  <span
+                    style={{
+                      fontFamily: "var(--cm-font-mono, 'Geist Mono', monospace)",
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      textTransform: 'uppercase',
+                      color: '#6D6A5E',
+                      letterSpacing: '0.05em',
+                    }}
+                  >
+                    Resource Usage & Limits
+                  </span>
+                  <span style={{ fontSize: '12px', color: '#8C8778' }}>
+                    Live workspace quotas
+                  </span>
+                </div>
 
-              <Row className="g-3 mt-1">
-                {/* Users */}
-                <Col sm={6} xs={12}>
-                  <div style={{ backgroundColor: '#FAF9F6', border: '1px solid #E7E3DA', padding: '12px 14px', borderRadius: '12px' }}>
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <span style={{ fontSize: '12px', color: '#535045', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <FiUsers size={14} style={{ color: '#0FA76E' }} /> Team Members
-                      </span>
-                      <strong style={{ fontSize: '12px', color: '#26251F' }}>
-                        {usageData?.usage?.users?.current ?? 0} /{' '}
-                        {usageData?.usage?.users?.max === -1 ? '∞' : usageData?.usage?.users?.max ?? 3}
-                      </strong>
-                    </div>
-                    {usageData?.usage?.users?.max !== -1 && (
-                      <ProgressBar
-                        now={Math.min(
-                          100,
-                          ((usageData?.usage?.users?.current || 0) / (usageData?.usage?.users?.max || 1)) * 100,
-                        )}
-                        style={{ height: '5px', backgroundColor: '#E7E3DA' }}
-                        variant={
-                          (usageData?.usage?.users?.current || 0) / (usageData?.usage?.users?.max || 1) >= 0.9
-                            ? 'danger'
-                            : 'success'
-                        }
-                      />
-                    )}
-                  </div>
-                </Col>
+                <Row className="g-3">
+                  {[
+                    {
+                      label: 'Team Members',
+                      icon: FiUsers,
+                      current: usageData?.usage?.users?.current ?? 0,
+                      max: usageData?.usage?.users?.max ?? 3,
+                    },
+                    {
+                      label: 'Leads',
+                      icon: FiInbox,
+                      current: usageData?.usage?.leads?.current ?? 0,
+                      max: usageData?.usage?.leads?.max ?? 100,
+                    },
+                    {
+                      label: 'Active Projects',
+                      icon: FiFolder,
+                      current: usageData?.usage?.projects?.current ?? 0,
+                      max: usageData?.usage?.projects?.max ?? 5,
+                    },
+                    {
+                      label: 'Branches',
+                      icon: FiGitBranch,
+                      current: usageData?.usage?.branches?.current ?? 0,
+                      max: usageData?.usage?.branches?.max ?? 1,
+                    },
+                  ].map(({ label, icon: Icon, current, max }) => {
+                    const isUnlimited = max === -1
+                    const pct = isUnlimited ? 0 : Math.min(100, (current / (max || 1)) * 100)
+                    const isNearLimit = !isUnlimited && pct >= 90
 
-                {/* Leads */}
-                <Col sm={6} xs={12}>
-                  <div style={{ backgroundColor: '#FAF9F6', border: '1px solid #E7E3DA', padding: '12px 14px', borderRadius: '12px' }}>
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <span style={{ fontSize: '12px', color: '#535045', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <FiInbox size={14} style={{ color: '#0FA76E' }} /> Leads
-                      </span>
-                      <strong style={{ fontSize: '12px', color: '#26251F' }}>
-                        {usageData?.usage?.leads?.current ?? 0} /{' '}
-                        {usageData?.usage?.leads?.max === -1 ? '∞' : usageData?.usage?.leads?.max ?? 100}
-                      </strong>
-                    </div>
-                    {usageData?.usage?.leads?.max !== -1 && (
-                      <ProgressBar
-                        now={Math.min(
-                          100,
-                          ((usageData?.usage?.leads?.current || 0) / (usageData?.usage?.leads?.max || 1)) * 100,
-                        )}
-                        style={{ height: '5px', backgroundColor: '#E7E3DA' }}
-                        variant={
-                          (usageData?.usage?.leads?.current || 0) / (usageData?.usage?.leads?.max || 1) >= 0.9
-                            ? 'danger'
-                            : 'success'
-                        }
-                      />
-                    )}
-                  </div>
-                </Col>
-
-                {/* Projects */}
-                <Col sm={6} xs={12}>
-                  <div style={{ backgroundColor: '#FAF9F6', border: '1px solid #E7E3DA', padding: '12px 14px', borderRadius: '12px' }}>
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <span style={{ fontSize: '12px', color: '#535045', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <FiFolder size={14} style={{ color: '#0FA76E' }} /> Active Projects
-                      </span>
-                      <strong style={{ fontSize: '12px', color: '#26251F' }}>
-                        {usageData?.usage?.projects?.current ?? 0} /{' '}
-                        {usageData?.usage?.projects?.max === -1 ? '∞' : usageData?.usage?.projects?.max ?? 5}
-                      </strong>
-                    </div>
-                    {usageData?.usage?.projects?.max !== -1 && (
-                      <ProgressBar
-                        now={Math.min(
-                          100,
-                          ((usageData?.usage?.projects?.current || 0) / (usageData?.usage?.projects?.max || 1)) * 100,
-                        )}
-                        style={{ height: '5px', backgroundColor: '#E7E3DA' }}
-                        variant={
-                          (usageData?.usage?.projects?.current || 0) / (usageData?.usage?.projects?.max || 1) >= 0.9
-                            ? 'danger'
-                            : 'success'
-                        }
-                      />
-                    )}
-                  </div>
-                </Col>
-
-                {/* Branches */}
-                <Col sm={6} xs={12}>
-                  <div style={{ backgroundColor: '#FAF9F6', border: '1px solid #E7E3DA', padding: '12px 14px', borderRadius: '12px' }}>
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <span style={{ fontSize: '12px', color: '#535045', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <FiGitBranch size={14} style={{ color: '#0FA76E' }} /> Branches
-                      </span>
-                      <strong style={{ fontSize: '12px', color: '#26251F' }}>
-                        {usageData?.usage?.branches?.current ?? 0} /{' '}
-                        {usageData?.usage?.branches?.max === -1 ? '∞' : usageData?.usage?.branches?.max ?? 1}
-                      </strong>
-                    </div>
-                    {usageData?.usage?.branches?.max !== -1 && (
-                      <ProgressBar
-                        now={Math.min(
-                          100,
-                          ((usageData?.usage?.branches?.current || 0) / (usageData?.usage?.branches?.max || 1)) * 100,
-                        )}
-                        style={{ height: '5px', backgroundColor: '#E7E3DA' }}
-                        variant="success"
-                      />
-                    )}
-                  </div>
-                </Col>
-              </Row>
+                    return (
+                      <Col sm={6} xs={12} key={label}>
+                        <div
+                          style={{
+                            backgroundColor: '#FAF9F6',
+                            border: '1px solid #ECE8DF',
+                            padding: '13px 15px',
+                            borderRadius: '12px',
+                          }}
+                        >
+                          <div className="d-flex justify-content-between align-items-center mb-2">
+                            <span
+                              style={{
+                                fontSize: '12.5px',
+                                fontWeight: 500,
+                                color: '#4B483F',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '7px',
+                              }}
+                            >
+                              <Icon size={14} style={{ color: '#0FA76E', flexShrink: 0 }} />
+                              {label}
+                            </span>
+                            <strong
+                              style={{
+                                fontSize: '12.5px',
+                                fontWeight: 600,
+                                color: '#1F1E19',
+                                fontVariantNumeric: 'tabular-nums',
+                              }}
+                            >
+                              {Number(current).toLocaleString('en-IN')} /{' '}
+                              {isUnlimited ? '∞' : Number(max).toLocaleString('en-IN')}
+                            </strong>
+                          </div>
+                          {!isUnlimited ? (
+                            <div
+                              style={{
+                                height: '6px',
+                                width: '100%',
+                                borderRadius: '9999px',
+                                backgroundColor: '#EAE6DC',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  height: '100%',
+                                  width: `${pct > 0 ? Math.max(pct, 4) : 0}%`,
+                                  borderRadius: '9999px',
+                                  backgroundColor: isNearLimit ? '#DC2626' : '#0FA76E',
+                                  transition: 'width 0.35s ease',
+                                }}
+                              />
+                            </div>
+                          ) : (
+                            <div style={{ fontSize: '11px', color: '#0FA76E', fontWeight: 600 }}>
+                              Unlimited capacity
+                            </div>
+                          )}
+                        </div>
+                      </Col>
+                    )
+                  })}
+                </Row>
+              </div>
 
               {/* Feature Entitlements Checklist */}
-              <div className="mt-3 pt-3" style={{ borderTop: '1px solid #E7E3DA' }}>
+              <div className="mt-3 pt-3" style={{ borderTop: '1px solid #EFECE6' }}>
                 <span
                   style={{
                     fontFamily: "var(--cm-font-mono, 'Geist Mono', monospace)",
@@ -748,39 +770,35 @@ const BillingPage = () => {
                 >
                   Enabled Feature Entitlements
                 </span>
-                <div className="d-flex flex-wrap gap-3 mt-2">
-                  <div style={{ fontSize: '12.5px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    {usageData?.features?.whatsapp ? (
-                      <FiCheck style={{ color: '#0FA76E' }} />
-                    ) : (
-                      <FiXCircle style={{ color: '#9C9789' }} />
-                    )}
-                    <span style={{ color: usageData?.features?.whatsapp ? '#26251F' : '#8C8778' }}>
-                      WhatsApp Messaging & OTP
+                <div className="d-flex flex-wrap gap-2 mt-2">
+                  {[
+                    { label: 'WhatsApp Messaging & OTP', enabled: Boolean(usageData?.features?.whatsapp) },
+                    { label: 'Reports & Excel Exports', enabled: Boolean(usageData?.features?.reports) },
+                    { label: 'API & Webhook Integrations', enabled: Boolean(usageData?.features?.apiAccess) },
+                  ].map(({ label, enabled }) => (
+                    <span
+                      key={label}
+                      style={{
+                        fontSize: '12px',
+                        fontWeight: 500,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        padding: '4px 10px',
+                        borderRadius: '9999px',
+                        backgroundColor: enabled ? '#ECFDF5' : '#F5F4F0',
+                        border: enabled ? '1px solid #A7F3D0' : '1px solid #E7E3DA',
+                        color: enabled ? '#065F46' : '#8C8778',
+                      }}
+                    >
+                      {enabled ? (
+                        <FiCheck size={12} style={{ color: '#0FA76E', flexShrink: 0 }} />
+                      ) : (
+                        <FiXCircle size={12} style={{ color: '#9C9789', flexShrink: 0 }} />
+                      )}
+                      {label}
                     </span>
-                  </div>
-
-                  <div style={{ fontSize: '12.5px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    {usageData?.features?.reports ? (
-                      <FiCheck style={{ color: '#0FA76E' }} />
-                    ) : (
-                      <FiXCircle style={{ color: '#9C9789' }} />
-                    )}
-                    <span style={{ color: usageData?.features?.reports ? '#26251F' : '#8C8778' }}>
-                      Reports & Excel Exports
-                    </span>
-                  </div>
-
-                  <div style={{ fontSize: '12.5px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    {usageData?.features?.apiAccess ? (
-                      <FiCheck style={{ color: '#0FA76E' }} />
-                    ) : (
-                      <FiXCircle style={{ color: '#9C9789' }} />
-                    )}
-                    <span style={{ color: usageData?.features?.apiAccess ? '#26251F' : '#8C8778' }}>
-                      API & Webhook Integrations
-                    </span>
-                  </div>
+                  ))}
                 </div>
               </div>
             </Card.Body>
@@ -896,41 +914,59 @@ const BillingPage = () => {
           return (
             <div
               key={plan._id}
-              className={`billing-plan-card pp-card ${isFeatured ? 'dk' : ''}`}
-              style={{ padding: '26px 24px', minHeight: '100%' }}
+              className="billing-plan-card"
+              style={{
+                padding: '26px 24px',
+                minHeight: '100%',
+                position: 'relative',
+                overflow: 'visible',
+                display: 'flex',
+                flexDirection: 'column',
+                background: '#FFFFFF',
+                borderRadius: '18px',
+                border: isFeatured ? '1.5px solid #0E3B31' : '1px solid #E7E3DA',
+                boxShadow: isFeatured
+                  ? '0 16px 40px -16px rgba(14, 59, 49, 0.2)'
+                  : '0 2px 6px rgba(38, 37, 31, 0.03)',
+              }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px', gap: '8px' }}>
+              {isFeatured && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: '-12px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    fontSize: '10.5px',
+                    fontWeight: 700,
+                    padding: '4px 12px',
+                    borderRadius: '9999px',
+                    background: '#0E3B31',
+                    color: '#FFFFFF',
+                    boxShadow: '0 4px 12px rgba(14, 59, 49, 0.22)',
+                    whiteSpace: 'nowrap',
+                    zIndex: 2,
+                  }}
+                >
+                  <Sparkles size={11} />
+                  Popular
+                </span>
+              )}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', gap: '8px' }}>
                 <h3
                   style={{
-                    fontFamily: "var(--cm-font-heading, 'EB Garamond', Georgia, serif)",
-                    fontSize: '26px',
-                    fontWeight: 500,
+                    fontFamily: "var(--cm-font-heading, 'Plus Jakarta Sans', sans-serif)",
+                    fontSize: '21px',
+                    fontWeight: 700,
                     margin: 0,
-                    color: isFeatured ? '#F8F1DF' : '#0D0D0D',
+                    color: '#1C1B17',
                   }}
                 >
                   {plan.planName}
                 </h3>
-                {isFeatured && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: '10.5px',
-                      fontWeight: 600,
-                      padding: '3px 9px',
-                      borderRadius: '9999px',
-                      background: 'rgba(227,169,79,0.22)',
-                      color: '#F6E3B8',
-                      border: '1px solid rgba(227,169,79,0.4)',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    <Sparkles size={11} />
-                    Most Popular
-                  </span>
-                )}
               </div>
 
               <p
@@ -939,7 +975,7 @@ const BillingPage = () => {
                   margin: '0 0 18px',
                   minHeight: '38px',
                   lineHeight: 1.45,
-                  color: isFeatured ? 'rgba(248,241,223,0.75)' : '#67635B',
+                  color: '#67635B',
                 }}
               >
                 {plan.description}
@@ -952,19 +988,19 @@ const BillingPage = () => {
                       fontSize: '34px',
                       fontWeight: 700,
                       letterSpacing: '-0.03em',
-                      color: isFeatured ? '#FFFFFF' : '#0D0D0D',
+                      color: '#1C1B17',
                     }}
                   >
                     ₹{displayMonthlyPrice.toLocaleString('en-IN')}
                   </span>
-                  <span style={{ fontSize: '13px', opacity: 0.72 }}>/mo</span>
+                  <span style={{ fontSize: '13px', color: '#67635B' }}>/mo</span>
                 </div>
                 <div
                   style={{
                     fontSize: '11.5px',
                     marginTop: '2px',
                     minHeight: '16px',
-                    color: isFeatured ? 'rgba(248,241,223,0.62)' : '#8C8778',
+                    color: '#8C8778',
                   }}
                 >
                   {displayMonthlyPrice > 0
@@ -995,12 +1031,12 @@ const BillingPage = () => {
                       gap: '9px',
                       fontSize: '13px',
                       lineHeight: 1.4,
-                      color: isFeatured ? '#F8F1DF' : '#2E2A22',
+                      color: '#2E2A22',
                     }}
                   >
                     <FiCheck
                       size={14}
-                      style={{ color: isFeatured ? '#18E299' : '#0FA76E', marginTop: '2px', flexShrink: 0 }}
+                      style={{ color: '#0FA76E', marginTop: '2px', flexShrink: 0 }}
                     />
                     <span>{feat}</span>
                   </li>
@@ -1011,16 +1047,15 @@ const BillingPage = () => {
                 type="button"
                 onClick={() => handleSelectPlan(plan)}
                 disabled={isCurrent || processingPlanId === plan._id || !isAdmin}
-                className={isCurrent ? '' : isFeatured ? 'mj-cta-emerald' : 'mj-cta-ink'}
                 style={
                   isCurrent
                     ? {
                         width: '100%',
                         height: '42px',
                         borderRadius: '9999px',
-                        border: isFeatured ? '1px solid rgba(255,255,255,0.18)' : '1px solid #E7E3DA',
-                        background: isFeatured ? 'rgba(255,255,255,0.1)' : '#EFECE4',
-                        color: isFeatured ? 'rgba(248,241,223,0.75)' : '#8C8778',
+                        border: '1px solid #E7E3DA',
+                        background: '#F4F1EA',
+                        color: '#8C8778',
                         fontSize: '13.5px',
                         fontWeight: 600,
                         cursor: 'not-allowed',
@@ -1028,7 +1063,16 @@ const BillingPage = () => {
                     : {
                         width: '100%',
                         height: '42px',
+                        borderRadius: '9999px',
+                        border: isFeatured ? 'none' : '1px solid #D5D0C5',
+                        background: isFeatured ? '#0E3B31' : '#FFFFFF',
+                        color: isFeatured ? '#FFFFFF' : '#1C1B17',
                         fontSize: '13.5px',
+                        fontWeight: 600,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
                         cursor: !isAdmin ? 'not-allowed' : 'pointer',
                         opacity: !isAdmin ? 0.6 : 1,
                       }
@@ -1347,7 +1391,7 @@ const BillingPage = () => {
               <Spinner size="sm" animation="border" />
             ) : (
               <>
-                <span>Continue to Payment</span>
+                <span>{checkoutFinalAmount === 0 ? 'Activate Plan Free (₹0)' : 'Continue to Payment'}</span>
                 <FiArrowRight size={14} />
               </>
             )}
@@ -1410,6 +1454,19 @@ const BillingPage = () => {
           </Button>
         </Modal.Footer>
       </Modal>
+
+      <PlanCelebrationModal
+        show={celebration.show}
+        planName={celebration.planName}
+        billingCycle={celebration.billingCycle}
+        isVip={celebration.isVip}
+        onClose={() => setCelebration((prev) => ({ ...prev, show: false }))}
+        onGoDashboard={() => {
+          setCelebration((prev) => ({ ...prev, show: false }))
+          const slug = userData?.tenantId?.slug
+          navigate(slug ? `/${slug}/dashboard` : '/dashboard')
+        }}
+      />
     </Container>
   )
 }

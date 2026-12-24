@@ -97,6 +97,11 @@ const CRM_KNOWLEDGE = [
       "Customize your workspace in **Settings → Theme & Brand Colors** and **Site & Domain Config**:\n• Update your company name, logo, favicon, and accent color.\n• Changes apply across your workspace and Client Portal.",
   },
   {
+    keywords: ["hello", "hi", "hey", "good morning", "good afternoon", "good evening"],
+    reply:
+      "Hi! I'm your **Clientmark Support Assistant**. Ask me anything about Leads, Projects, Client Portal OTP, WhatsApp, Roles & Permissions, or Billing — or click **Talk to Human** anytime.",
+  },
+  {
     keywords: ["human", "support", "agent", "ticket", "contact", "bug", "error", "stuck", "help"],
     reply:
       "I can help troubleshoot right here, or connect you to our team!\n• Describe the exact error message or page where you're stuck.\n• Or click **Talk to Human** below to send a support ticket (with your workspace diagnostics) directly to `support@clientmark.app`.",
@@ -195,7 +200,7 @@ Instructions:
         // Append current message
         contents.push({ role: "user", parts: [{ text: message }] });
 
-        const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
         for (const modelName of candidateModels) {
           try {
             const response = await axios.post(

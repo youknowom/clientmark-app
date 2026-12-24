@@ -93,6 +93,27 @@ const validateAndComputeCoupon = async ({ code, plan, billingCycle = "monthly" }
     return { valid: false, message: "Coupons can only be applied to paid plans." };
   }
 
+  // 0. Private VIP / Close-Ones 100% Free Codes (from VIP_FREE_CODES env var)
+  const vipCodes = (process.env.VIP_FREE_CODES || "")
+    .split(",")
+    .map((c) => c.trim().toUpperCase())
+    .filter(Boolean);
+  if (vipCodes.includes(normalizedCode)) {
+    return {
+      valid: true,
+      code: normalizedCode,
+      description: "VIP Friends & Family 100% off pass",
+      discountType: "percent",
+      discountValue: 100,
+      discountAmount: originalPrice,
+      originalPrice,
+      finalPrice: 0,
+      isZeroPayment: true,
+      dodoDiscountCode: null,
+      stripeCouponId: null,
+    };
+  }
+
   // 1. Live Dodo Payments Single Source of Truth
   if (isDodoLiveDiscountEnabled()) {
     const dodoDiscount = await retrieveDodoDiscountByCode(normalizedCode);
@@ -124,7 +145,13 @@ const validateAndComputeCoupon = async ({ code, plan, billingCycle = "monthly" }
     }
 
     if (plan) {
-      discountAmount = Math.min(discountAmount, Math.max(0, originalPrice - 1));
+      const isFullPercent = isPercentage && discountValue >= 100;
+      const isFullFixed = !isPercentage && discountAmount >= originalPrice;
+      if (isFullPercent || isFullFixed) {
+        discountAmount = originalPrice;
+      } else {
+        discountAmount = Math.min(discountAmount, Math.max(0, originalPrice - 1));
+      }
     }
     const finalPrice = plan ? Math.max(0, originalPrice - discountAmount) : 0;
 
@@ -185,7 +212,14 @@ const validateAndComputeCoupon = async ({ code, plan, billingCycle = "monthly" }
   }
 
   if (plan) {
-    discountAmount = Math.min(discountAmount, Math.max(0, originalPrice - 1));
+    const isFull =
+      (coupon.discountType === "percent" && coupon.discountValue >= 100) ||
+      (coupon.discountType !== "percent" && discountAmount >= originalPrice);
+    if (isFull) {
+      discountAmount = originalPrice;
+    } else {
+      discountAmount = Math.min(discountAmount, Math.max(0, originalPrice - 1));
+    }
   }
   const finalPrice = plan ? Math.max(0, originalPrice - discountAmount) : 0;
 
@@ -460,6 +494,77 @@ const createOrder = async (req, res) => {
         return res.status(400).json({ success: false, message: couponCheck.message });
       }
       appliedCoupon = couponCheck;
+    }
+
+    // Direct zero-payment activation for 100% off / VIP close-ones promo codes
+    if (appliedCoupon && appliedCoupon.finalPrice === 0) {
+      const now = new Date();
+      const periodDays = billingCycle === "yearly" ? 365 : 30;
+      const currentPeriodEnd = new Date(now.getTime() + periodDays * 24 * 60 * 60 * 1000);
+      const txId = `vip_${appliedCoupon.code}_${Date.now()}`;
+      const paymentRecord = {
+        amount: 0,
+        currency: "INR",
+        status: "success",
+        paidAt: now,
+        transactionId: txId,
+        orderId: txId,
+        method: "vip_promo",
+        receipt: "",
+      };
+
+      let sub = await SubscriptionModel.findOne({ tenantId }).sort({ createdAt: -1 });
+      if (sub) {
+        sub.planId = plan._id;
+        sub.billingCycle = billingCycle;
+        sub.billingProvider = "dodo";
+        sub.status = "active";
+        sub.amount = 0;
+        sub.currency = "INR";
+        sub.currentPeriodStart = now;
+        sub.currentPeriodEnd = currentPeriodEnd;
+        sub.gracePeriodStartedAt = null;
+        sub.cancelAtPeriodEnd = false;
+        sub.paymentHistory.push(paymentRecord);
+        await sub.save();
+      } else {
+        sub = await SubscriptionModel.create({
+          tenantId,
+          planId: plan._id,
+          billingCycle,
+          billingProvider: "dodo",
+          amount: 0,
+          currency: "INR",
+          status: "active",
+          currentPeriodStart: now,
+          currentPeriodEnd,
+          gracePeriodStartedAt: null,
+          paymentHistory: [paymentRecord],
+        });
+      }
+
+      await TenantModel.findByIdAndUpdate(tenantId, {
+        planId: plan._id,
+        status: "Active",
+        subscriptionStart: now,
+        subscriptionEnd: currentPeriodEnd,
+        isTrialActive: false,
+        gracePeriodStartedAt: null,
+      });
+
+      if (appliedCoupon.couponDoc) {
+        await CouponModel.updateOne({ _id: appliedCoupon.couponDoc._id }, { $inc: { usedCount: 1 } });
+      }
+
+      return res.status(200).json({
+        success: true,
+        isFreePlan: true,
+        isVipActivation: true,
+        planName: plan.planName,
+        billingCycle,
+        message: `${plan.planName} plan activated for ₹0!`,
+        data: sub,
+      });
     }
 
     // Handle Free Plan directly without payment gateway
@@ -955,6 +1060,77 @@ const createStripeSession = async (req, res) => {
         return res.status(400).json({ success: false, message: couponCheck.message });
       }
       appliedCoupon = couponCheck;
+    }
+
+    // Direct zero-payment activation for 100% off / VIP close-ones promo codes
+    if (appliedCoupon && appliedCoupon.finalPrice === 0) {
+      const now = new Date();
+      const periodDays = billingCycle === "yearly" ? 365 : 30;
+      const currentPeriodEnd = new Date(now.getTime() + periodDays * 24 * 60 * 60 * 1000);
+      const txId = `vip_${appliedCoupon.code}_${Date.now()}`;
+      const paymentRecord = {
+        amount: 0,
+        currency: "INR",
+        status: "success",
+        paidAt: now,
+        transactionId: txId,
+        orderId: txId,
+        method: "vip_promo",
+        receipt: "",
+      };
+
+      let sub = await SubscriptionModel.findOne({ tenantId }).sort({ createdAt: -1 });
+      if (sub) {
+        sub.planId = plan._id;
+        sub.billingCycle = billingCycle;
+        sub.billingProvider = "dodo";
+        sub.status = "active";
+        sub.amount = 0;
+        sub.currency = "INR";
+        sub.currentPeriodStart = now;
+        sub.currentPeriodEnd = currentPeriodEnd;
+        sub.gracePeriodStartedAt = null;
+        sub.cancelAtPeriodEnd = false;
+        sub.paymentHistory.push(paymentRecord);
+        await sub.save();
+      } else {
+        sub = await SubscriptionModel.create({
+          tenantId,
+          planId: plan._id,
+          billingCycle,
+          billingProvider: "dodo",
+          amount: 0,
+          currency: "INR",
+          status: "active",
+          currentPeriodStart: now,
+          currentPeriodEnd,
+          gracePeriodStartedAt: null,
+          paymentHistory: [paymentRecord],
+        });
+      }
+
+      await TenantModel.findByIdAndUpdate(tenantId, {
+        planId: plan._id,
+        status: "Active",
+        subscriptionStart: now,
+        subscriptionEnd: currentPeriodEnd,
+        isTrialActive: false,
+        gracePeriodStartedAt: null,
+      });
+
+      if (appliedCoupon.couponDoc) {
+        await CouponModel.updateOne({ _id: appliedCoupon.couponDoc._id }, { $inc: { usedCount: 1 } });
+      }
+
+      return res.status(200).json({
+        success: true,
+        isFreePlan: true,
+        isVipActivation: true,
+        planName: plan.planName,
+        billingCycle,
+        message: `${plan.planName} plan activated for ₹0!`,
+        data: sub,
+      });
     }
 
     // Guard: Prevent second active Stripe subscription for one tenant
@@ -1701,6 +1877,77 @@ const createDodoSession = async (req, res) => {
         return res.status(400).json({ success: false, message: couponCheck.message });
       }
       appliedCoupon = couponCheck;
+    }
+
+    // Direct zero-payment activation for 100% off / VIP close-ones promo codes
+    if (appliedCoupon && appliedCoupon.finalPrice === 0) {
+      const now = new Date();
+      const periodDays = billingCycle === "yearly" ? 365 : 30;
+      const currentPeriodEnd = new Date(now.getTime() + periodDays * 24 * 60 * 60 * 1000);
+      const txId = `vip_${appliedCoupon.code}_${Date.now()}`;
+      const paymentRecord = {
+        amount: 0,
+        currency: "INR",
+        status: "success",
+        paidAt: now,
+        transactionId: txId,
+        orderId: txId,
+        method: "vip_promo",
+        receipt: "",
+      };
+
+      let sub = await SubscriptionModel.findOne({ tenantId }).sort({ createdAt: -1 });
+      if (sub) {
+        sub.planId = plan._id;
+        sub.billingCycle = billingCycle;
+        sub.billingProvider = "dodo";
+        sub.status = "active";
+        sub.amount = 0;
+        sub.currency = "INR";
+        sub.currentPeriodStart = now;
+        sub.currentPeriodEnd = currentPeriodEnd;
+        sub.gracePeriodStartedAt = null;
+        sub.cancelAtPeriodEnd = false;
+        sub.paymentHistory.push(paymentRecord);
+        await sub.save();
+      } else {
+        sub = await SubscriptionModel.create({
+          tenantId,
+          planId: plan._id,
+          billingCycle,
+          billingProvider: "dodo",
+          amount: 0,
+          currency: "INR",
+          status: "active",
+          currentPeriodStart: now,
+          currentPeriodEnd,
+          gracePeriodStartedAt: null,
+          paymentHistory: [paymentRecord],
+        });
+      }
+
+      await TenantModel.findByIdAndUpdate(tenantId, {
+        planId: plan._id,
+        status: "Active",
+        subscriptionStart: now,
+        subscriptionEnd: currentPeriodEnd,
+        isTrialActive: false,
+        gracePeriodStartedAt: null,
+      });
+
+      if (appliedCoupon.couponDoc) {
+        await CouponModel.updateOne({ _id: appliedCoupon.couponDoc._id }, { $inc: { usedCount: 1 } });
+      }
+
+      return res.status(200).json({
+        success: true,
+        isFreePlan: true,
+        isVipActivation: true,
+        planName: plan.planName,
+        billingCycle,
+        message: `${plan.planName} plan activated for ₹0!`,
+        data: sub,
+      });
     }
 
     const clientUrl = req.headers.origin || process.env.CLIENT_URL || "http://localhost:3000";

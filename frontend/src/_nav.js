@@ -47,6 +47,7 @@ export const fullNavItems = [
     name: 'Billing',
     to: '/billing',
     icon: <CreditCard size={19} className="nav-icon" />,
+    adminOnly: true,
     permission: 'view:setting-master',
   },
   {
@@ -60,6 +61,7 @@ export const fullNavItems = [
 // Permission-based filtering
 export const filterNavItems = (items, user) =>
   items.filter((item) => {
+    if (item.adminOnly && user?.roleId?.roleName !== 'Admin') return false
     if (!item.permission) return true
     return hasPermission(user, item.permission)
   })

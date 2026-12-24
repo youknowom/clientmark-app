@@ -206,6 +206,7 @@ const routes = [
     path: '/billing',
     name: 'Subscription & Billing',
     element: BillingPage,
+    adminOnly: true,
     permission: 'view:setting-master',
   },
   {

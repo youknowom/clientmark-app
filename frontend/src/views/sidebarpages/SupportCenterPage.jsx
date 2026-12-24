@@ -20,7 +20,7 @@ const renderFormattedReply = (text) => {
   return text.split('\n').map((line, i) => {
     const isBullet =
       line.trim().startsWith('•') || line.trim().startsWith('- ') || line.trim().startsWith('* ')
-    const clean = isBullet ? line.replace(/^[\s•\-\*]+/, '') : line
+    const clean = isBullet ? line.replace(/^\s*(?:•|-|\*(?!\*))\s*/, '') : line
     const parts = clean.split(/(\*\*.*?\*\*|`.*?`)/g).map((part, idx) => {
       if (part.startsWith('**') && part.endsWith('**')) {
         return <strong key={idx}>{part.slice(2, -2)}</strong>
@@ -79,10 +79,15 @@ const SupportCenterPage = () => {
   const [description, setDescription] = useState('')
   const [escalating, setEscalating] = useState(false)
   const [lastTicket, setLastTicket] = useState(null)
-  const endRef = useRef(null)
+  const listRef = useRef(null)
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' })
+    if (listRef.current) {
+      listRef.current.scrollTo({
+        top: listRef.current.scrollHeight,
+        behavior: 'smooth',
+      })
+    }
   }, [messages, loading])
 
   const sendMessage = async (textOverride) => {
@@ -159,17 +164,28 @@ const SupportCenterPage = () => {
 
   return (
     <div
-      className="px-3 px-md-4 pt-3 pb-2"
       style={{
         maxWidth: '1240px',
         width: '100%',
-        margin: '0 auto',
-        height: 'calc(100vh - 106px)',
-        minHeight: '500px',
+        margin: '0 auto -32px',
+        flex: '1 1 0%',
+        height: '100%',
+        maxHeight: '100%',
+        minHeight: 0,
+        overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
       }}
     >
+      <style>{`
+        .cm-chat-scroll-hidden {
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+        .cm-chat-scroll-hidden::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 flex-shrink-0">
         <div className="d-flex align-items-center gap-3">
           <ClientmarkAiLogo size={38} variant="badge" />
@@ -225,13 +241,16 @@ const SupportCenterPage = () => {
         </div>
       </div>
 
-      <Row className="g-3 flex-grow-1" style={{ minHeight: 0 }}>
-        <Col lg={8} className="d-flex flex-column" style={{ height: '100%', minHeight: 0 }}>
+      <Row className="g-3 flex-grow-1" style={{ flex: '1 1 0%', height: '100%', maxHeight: '100%', minHeight: 0, overflow: 'hidden' }}>
+        <Col lg={8} className="d-flex flex-column" style={{ height: '100%', maxHeight: '100%', minHeight: 0, overflow: 'hidden' }}>
           <Card
             className="overflow-hidden flex-grow-1"
             style={{
+              flex: '1 1 0%',
               height: '100%',
+              maxHeight: '100%',
               minHeight: 0,
+              overflow: 'hidden',
               display: 'flex',
               flexDirection: 'column',
             }}
@@ -239,7 +258,7 @@ const SupportCenterPage = () => {
             {activeTab === 'ai' ? (
               <>
                 <div
-                  className="d-flex justify-content-between align-items-center px-4 py-3"
+                  className="d-flex justify-content-between align-items-center px-4 py-3 flex-shrink-0"
                   style={{ background: '#FAF9F6', borderBottom: '1px solid #E7E3DA' }}
                 >
                   <span style={{ fontSize: '13.5px', fontWeight: 600, color: '#26251F' }}>
@@ -265,7 +284,17 @@ const SupportCenterPage = () => {
                   </button>
                 </div>
 
-                <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '16px 20px', background: '#FFFFFF' }}>
+                <div
+                  ref={listRef}
+                  className="cm-chat-scroll-hidden"
+                  style={{
+                    flex: '1 1 0%',
+                    minHeight: 0,
+                    overflowY: 'auto',
+                    padding: '16px 20px',
+                    background: '#FFFFFF',
+                  }}
+                >
                   {messages.map((m, idx) => (
                     <div
                       key={idx}
@@ -296,33 +325,35 @@ const SupportCenterPage = () => {
                       <Spinner size="sm" animation="border" /> Diagnosing...
                     </div>
                   )}
-                  <div ref={endRef} />
                 </div>
 
                 <div style={{ padding: '10px 16px', borderTop: '1px solid #E7E3DA', background: '#FAF9F6', flexShrink: 0 }}>
-                  {messages.length <= 2 && (
-                    <div className="d-flex flex-wrap gap-1.5 mb-2">
-                      {QUICK_TOPICS.map((q) => (
-                        <button
-                          key={q}
-                          type="button"
-                          disabled={loading}
-                          onClick={() => sendMessage(q)}
-                          style={{
-                            border: '1px solid #DFDBD0',
-                            background: '#FFFFFF',
-                            borderRadius: '9999px',
-                            padding: '4px 10px',
-                            fontSize: '11.5px',
-                            color: '#3D3B32',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {q}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <div
+                    className="cm-chat-scroll-hidden d-flex gap-1.5 mb-2"
+                    style={{ overflowX: 'auto', flexWrap: 'nowrap' }}
+                  >
+                    {QUICK_TOPICS.map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        disabled={loading}
+                        onClick={() => sendMessage(q)}
+                        style={{
+                          border: '1px solid #DFDBD0',
+                          background: '#FFFFFF',
+                          borderRadius: '9999px',
+                          padding: '4px 10px',
+                          fontSize: '11.5px',
+                          color: '#3D3B32',
+                          cursor: 'pointer',
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
                   <form
                     onSubmit={(e) => {
                       e.preventDefault()

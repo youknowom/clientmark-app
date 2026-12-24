@@ -4,47 +4,92 @@ import {
   ChevronDown,
   Menu,
   X,
-  Kanban,
-  MessageCircle,
-  FolderKanban,
-  Eye,
-  BarChart3,
   ArrowRight,
   Sparkles,
 } from 'lucide-react'
 import ClientmarkLogo from './ClientmarkLogo'
 import NavbarWinterVignette from './NavbarWinterVignette'
 
+const LiveFeatureIcon = ({ kind }) => {
+  switch (kind) {
+    case 'kanban':
+      return (
+        <svg className="mj-live-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3" opacity="0.35" />
+          <line x1="8" y1="7" x2="8" y2="15" className="mj-k-1" />
+          <line x1="12" y1="7" x2="12" y2="12" className="mj-k-2" />
+          <line x1="16" y1="7" x2="16" y2="17" className="mj-k-3" />
+        </svg>
+      )
+    case 'whatsapp':
+      return (
+        <svg className="mj-live-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          <circle cx="9" cy="12" r="0.9" fill="currentColor" stroke="none" className="mj-d-1" />
+          <circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none" className="mj-d-2" />
+          <circle cx="15" cy="12" r="0.9" fill="currentColor" stroke="none" className="mj-d-3" />
+        </svg>
+      )
+    case 'projects':
+      return (
+        <svg className="mj-live-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+          <line x1="8" y1="12" x2="16" y2="12" className="mj-f-line" />
+          <line x1="8" y1="15.5" x2="13.5" y2="15.5" className="mj-f-line" />
+        </svg>
+      )
+    case 'portal':
+      return (
+        <svg className="mj-live-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <g className="mj-eye-group">
+            <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="2.8" />
+          </g>
+        </svg>
+      )
+    case 'reports':
+    default:
+      return (
+        <svg className="mj-live-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 3v18h18" opacity="0.4" />
+          <line x1="8" y1="17" x2="8" y2="13" className="mj-c-1" />
+          <line x1="13" y1="17" x2="13" y2="9" className="mj-c-2" />
+          <line x1="18" y1="17" x2="18" y2="6" className="mj-c-3" />
+        </svg>
+      )
+  }
+}
+
 const FEATURE_LINKS = [
   {
     to: '/features#pipelines',
     title: 'Lead Pipelines',
     desc: 'Track inquiries from first call through won deal with clear stage history.',
-    icon: Kanban,
+    kind: 'kanban',
   },
   {
     to: '/features#whatsapp',
     title: 'WhatsApp Outreach',
     desc: 'Send approved templates and keep every client message logged inside one hub.',
-    icon: MessageCircle,
+    kind: 'whatsapp',
   },
   {
     to: '/features#projects',
     title: 'Project Delivery',
     desc: 'Turn closed deals into structured phases with developer updates and files.',
-    icon: FolderKanban,
+    kind: 'projects',
   },
   {
     to: '/features#portal',
     title: 'Client Portal Preview',
     desc: 'Share a clean, OTP-protected tracking link so clients always know status.',
-    icon: Eye,
+    kind: 'portal',
   },
   {
     to: '/features#reports',
     title: 'Reports & Team RBAC',
     desc: 'Monitor telecallers, BDEs, project budgets, and branch permissions cleanly.',
-    icon: BarChart3,
+    kind: 'reports',
   },
 ]
 
@@ -127,9 +172,7 @@ export function MarketingNavbar({ winterNavbar = true }) {
               {megaOpen && (
                 <div className="mj-mega-wrap">
                 <div className="mj-mega" role="menu">
-                  {FEATURE_LINKS.map((item) => {
-                    const Icon = item.icon
-                    return (
+                  {FEATURE_LINKS.map((item) => (
                       <Link
                         key={item.title}
                         to={item.to}
@@ -138,7 +181,7 @@ export function MarketingNavbar({ winterNavbar = true }) {
                         onClick={() => setMegaOpen(false)}
                       >
                         <span className="mj-mega-icon">
-                          <Icon size={17} />
+                          <LiveFeatureIcon kind={item.kind} />
                         </span>
                         <span>
                           <span
@@ -164,11 +207,10 @@ export function MarketingNavbar({ winterNavbar = true }) {
                           </span>
                         </span>
                       </Link>
-                    )
-                  })}
+                    ))}
                   <Link
                     to="/features"
-                    className="mj-mega-item"
+                    className="mj-mega-item mj-mega-explore"
                     role="menuitem"
                     onClick={() => setMegaOpen(false)}
                     style={{
@@ -179,12 +221,12 @@ export function MarketingNavbar({ winterNavbar = true }) {
                     }}
                   >
                     <span className="inline-flex items-center gap-2.5">
-                      <Sparkles size={16} color="#0FA76E" />
+                      <Sparkles size={16} color="#0FA76E" className="mj-explore-sparkle" />
                       <span style={{ fontWeight: 600, fontSize: '13.5px', color: '#26251F' }}>
                         Explore all features
                       </span>
                     </span>
-                    <ArrowRight size={15} color="#0FA76E" />
+                    <ArrowRight size={15} color="#0FA76E" className="mj-explore-arrow" />
                   </Link>
                 </div>
                 </div>

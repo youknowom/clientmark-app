@@ -18,6 +18,8 @@ const DefaultLayout = () => {
   const [isMobile, setIsMobile] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState(false)
 
+  const isAssistantRoute = location.pathname.endsWith('/assistant')
+
   useEffect(() => {
     toast.dismiss() // Dismiss all toasts on route change
   }, [location.pathname])
@@ -73,14 +75,31 @@ const DefaultLayout = () => {
   }, [location.pathname, dispatch])
 
   return (
-    <div className="cm-app-shell">
+    <div
+      className="cm-app-shell"
+      style={isAssistantRoute ? { height: '100vh', maxHeight: '100vh', overflow: 'hidden' } : undefined}
+    >
       {/* Modern Sidebar */}
       <AppSidebar />
 
       {/* Main App Content Shell */}
-      <div className={`cm-main-wrapper ${!sidebarShow ? 'cm-sidebar-collapsed' : ''}`}>
+      <div
+        className={`cm-main-wrapper ${!sidebarShow ? 'cm-sidebar-collapsed' : ''}`}
+        style={isAssistantRoute ? { height: '100vh', maxHeight: '100vh', minHeight: 0, overflow: 'hidden' } : undefined}
+      >
         <AppHeader />
-        <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, width: '100%', overflowX: 'hidden' }}>
+        <main
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            minWidth: 0,
+            minHeight: 0,
+            width: '100%',
+            overflowX: 'hidden',
+            overflowY: isAssistantRoute ? 'hidden' : undefined,
+          }}
+        >
           <AppContent />
         </main>
         <AppFooter />
