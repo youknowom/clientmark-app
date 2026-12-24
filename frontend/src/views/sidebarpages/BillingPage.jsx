@@ -29,6 +29,9 @@ import '../sidebarCSS/table.css'
 
 gsap.registerPlugin(useGSAP)
 
+const getApiErrorMessage = (err, fallback) =>
+  err?.data?.message || err?.response?.data?.message || err?.message || fallback
+
 const BillingPage = () => {
   const { userData } = useContext(AuthContext)
   const canManageBilling =
@@ -94,7 +97,7 @@ const BillingPage = () => {
       if (myPlanRes.data?.success) setMySubscription(myPlanRes.data.data)
       if (usageRes.data?.success) setUsageData(usageRes.data.data)
     } catch (error) {
-      toast.error(error?.response?.data?.message || 'Failed to load subscription details.')
+      toast.error(getApiErrorMessage(error, 'Failed to load subscription details.'))
     } finally {
       setLoading(false)
     }
@@ -128,7 +131,7 @@ const BillingPage = () => {
       }
     } catch (err) {
       toast.dismiss('portal-load')
-      toast.error(err?.response?.data?.message || 'Failed to access Customer Portal.')
+      toast.error(getApiErrorMessage(err, 'Failed to access Customer Portal.'))
     } finally {
       setOpeningPortal(false)
     }
@@ -182,7 +185,7 @@ const BillingPage = () => {
           }
         } catch (err) {
           toast.dismiss('billing-verify')
-          toast.error(err?.response?.data?.message || 'Subscription activation encountered an issue.')
+          toast.error(getApiErrorMessage(err, 'Subscription activation encountered an issue.'))
         }
       }
       verifySession()
@@ -233,7 +236,7 @@ const BillingPage = () => {
         }
       } catch (err) {
         toast.dismiss('plan-update')
-        toast.error(err?.response?.data?.message || 'Plan change failed. Opening customer portal...')
+        toast.error(getApiErrorMessage(err, 'Plan change failed. Opening customer portal...'))
         handleOpenCustomerPortal()
         return
       } finally {
@@ -279,7 +282,7 @@ const BillingPage = () => {
         toast.error(res.data?.message || 'Invalid promo code.')
       }
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Invalid or expired promo code.')
+      toast.error(getApiErrorMessage(err, 'Invalid or expired promo code.'))
     } finally {
       setApplyingCoupon(false)
     }
@@ -319,7 +322,7 @@ const BillingPage = () => {
       toast.error('Unable to retrieve checkout session URL.')
     } catch (err) {
       toast.dismiss('dodo-checkout-init')
-      toast.error(err?.response?.data?.message || 'Failed to start checkout.')
+      toast.error(getApiErrorMessage(err, 'Failed to start checkout.'))
     } finally {
       setProcessingPlanId(null)
     }
@@ -338,7 +341,7 @@ const BillingPage = () => {
         toast.error(res.data?.message || 'Failed to cancel subscription.')
       }
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to cancel subscription.')
+      toast.error(getApiErrorMessage(err, 'Failed to cancel subscription.'))
     } finally {
       setCancelling(false)
     }
