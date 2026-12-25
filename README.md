@@ -1,18 +1,8 @@
 # <img src="./frontend/public/logo192.png" alt="Clientmark Logo" width="36" height="36" align="absmiddle" /> Clientmark
 
-**From First Lead to Final Handover — One Workspace for Agencies.** · **[clientmark.app](https://www.clientmark.app)**
-
-<br />
-
-![Clientmark Platform Overview](./frontend/public/og-image.png)
-
-<br />
-
-## Product Demo
+**From First Lead to Final Handover One Workspace for Agencies.** · **[clientmark.app](https://www.clientmark.app)**
 
 ![Clientmark Product Demo](./assets/clientmark-promo.gif)
-
-*[Watch 1080p MP4 with audio](./assets/clientmark-promo.mp4)*
 
 <br />
 
