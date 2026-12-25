@@ -1,4 +1,6 @@
-[Clientmark Product Demo](./assets/clientmark-promo.gif)
+
+
+![Clientmark Product Demo](./assets/clientmark-promo.gif)
 
 <br />
 
