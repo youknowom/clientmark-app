@@ -321,7 +321,7 @@ export default function EditorialLanding() {
         canonicalPath="/"
         schemas={[ORGANIZATION_SCHEMA, WEBSITE_SCHEMA, SOFTWARE_APPLICATION_SCHEMA]}
       />
-      <MarketingNavbar winterNavbar />
+      <MarketingNavbar />
 
       {/* ─── 1. Hero ──────────────────────────────────────────────────────── */}
       <section

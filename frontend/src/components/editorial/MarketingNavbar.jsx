@@ -93,7 +93,7 @@ const FEATURE_LINKS = [
   },
 ]
 
-export function MarketingNavbar({ winterNavbar = true }) {
+export function MarketingNavbar({ winterNavbar = false }) {
   const { pathname } = useLocation()
   const isHome = pathname === '/' || pathname === '/editorial-landing'
   const [scrolled, setScrolled] = useState(false)
