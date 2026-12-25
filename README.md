@@ -8,6 +8,12 @@
 
 <br />
 
+## Product Demo
+
+https://github.com/youknowom/clientmark-app/raw/main/assets/clientmark-promo.mp4
+
+<br />
+
 ## What Is Clientmark?
 
 Most CRMs stop the moment a deal is marked **Won** — leaving teams to juggle spreadsheets, WhatsApp chats, and separate project tools for actual delivery.
