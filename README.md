@@ -1,6 +1,6 @@
-# <img src="./frontend/public/logo192.png" alt="Clientmark Logo" width="36" height="36" align="absmiddle" /> Clientmark
+# <img src="./frontend/public/logo192.png" alt="Clientmark Logo" width="16" height="16" align="absmiddle" /> Clientmark
 
-**From First Lead to Final Handover One Workspace for Agencies.** · **[clientmark.app](https://www.clientmark.app)**
+[clientmark.app](https://www.clientmark.app)**
 
 ![Clientmark Product Demo](./assets/clientmark-promo.gif)
 
