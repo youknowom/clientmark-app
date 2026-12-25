@@ -1,17 +1,11 @@
-<div align="center">
-  <img src="./frontend/public/logo192.png" alt="Clientmark Logo" width="72" height="72" />
-  <h1>Clientmark</h1>
-  <p>
-    <strong>From First Lead to Final Project Handover — One Workspace for Agencies &amp; Service Teams.</strong>
-  </p>
+# <img src="./frontend/public/logo192.png" alt="Clientmark Logo" width="36" height="36" align="absmiddle" /> Clientmark
 
-  <p>
-    <a href="https://www.clientmark.app" target="_blank"><strong>clientmark.app</strong></a>
-  </p>
+**From First Lead to Final Project Handover — One Workspace for Agencies & Service Teams.**  
+Live App: **[clientmark.app](https://www.clientmark.app)**
 
-  <br />
-  <img src="./frontend/public/og-image.png" alt="Clientmark Platform Overview" width="840" />
-</div>
+<br />
+
+![Clientmark Platform Overview](./frontend/public/og-image.png)
 
 <br />
 
