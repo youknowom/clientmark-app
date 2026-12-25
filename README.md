@@ -10,7 +10,9 @@
 
 ## Product Demo
 
-https://github.com/youknowom/clientmark-app/raw/main/assets/clientmark-promo.mp4
+![Clientmark Product Demo](./assets/clientmark-promo.gif)
+
+*[Watch 1080p MP4 with audio](./assets/clientmark-promo.mp4)*
 
 <br />
 
