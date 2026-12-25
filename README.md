@@ -16,7 +16,7 @@
   </p>
 
   <br />
-  <img src="./banner.png" alt="Clientmark Platform Overview" width="840" />
+  <img src="./frontend/public/og-image.png" alt="Clientmark Platform Overview" width="840" />
 </div>
 
 <br />
@@ -28,10 +28,6 @@ Most CRMs stop the moment a deal is marked **Won** — leaving teams to juggle s
 **Clientmark** bridges that gap in one unified, multi-organization workspace:
 1. **Capture & Close Leads:** Assign incoming inquiries to Telecallers and BDEs, track calls and follow-ups, and move deals across a drag-and-drop Kanban pipeline.
 2. **Convert & Deliver Projects:** Turn any won deal into a structured project in one click, assign developers and milestones, and share an **OTP-protected Client Portal** so clients can track live progress without logging into your internal workspace.
-
-<div align="center">
-  <img src="./frontend/public/og-image.png" alt="Clientmark Workspace Preview" width="820" />
-</div>
 
 <br />
 
