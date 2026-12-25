@@ -6,13 +6,7 @@
   </p>
 
   <p>
-    <a href="https://www.clientmark.app" target="_blank">
-      <img src="https://img.shields.io/badge/Live%20Demo-clientmark.app-0E3B31?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
-    </a>
-    <img src="https://img.shields.io/badge/React-18-149ECA?style=for-the-badge&logo=react&logoColor=white" alt="React 18" />
-    <img src="https://img.shields.io/badge/Node.js-Express%205-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
-    <img src="https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
-    <img src="https://img.shields.io/badge/Socket.IO-Realtime-010101?style=for-the-badge&logo=socketdotio&logoColor=white" alt="Socket.IO" />
+    <a href="https://www.clientmark.app" target="_blank"><strong>clientmark.app</strong></a>
   </p>
 
   <br />
@@ -60,37 +54,6 @@ Most CRMs stop the moment a deal is marked **Won** — leaving teams to juggle s
 | **Backend** | Node.js (ESM), Express 5, MongoDB, Mongoose, Socket.IO, `node-cron`, Nodemailer, Multer, Sharp, ExcelJS |
 | **Security & Billing** | JWT, AES-256-GCM, HMAC-SHA256, Helmet, Express Rate Limit, Dodo Payments (`standardwebhooks`) |
 | **Testing & Hosting** | Jest, Supertest, `mongodb-memory-server`, Vercel (Frontend), Render (Backend) |
-
----
-
-## Running Locally
-
-### 1. Clone the repository
-```bash
-git clone https://github.com/youknowom/clientmark-app.git
-cd clientmark-app
-```
-
-### 2. Configure & start the Backend
-```bash
-cd backend
-npm install
-cp .env.example .env   # Add your MongoDB URI, JWT_SECRET, and encryption keys
-npm run dev
-```
-
-### 3. Configure & start the Frontend
-```bash
-cd frontend
-npm install
-npm start
-```
-
-### 4. Run Backend Integration Tests
-```bash
-cd backend
-npm test
-```
 
 ---
 
