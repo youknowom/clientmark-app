@@ -1,0 +1,12 @@
+# Internal planning, audit, and reference docs (kept local only)
+product-analysis/
+CODEBASE_FLOW.md
+DEPLOY.md
+DESIGN.md
+SITEMAP.md
+STRIPE_TESTING.md
+WORKSPACE_DISCOVERY.md
+
+# Local environment files (keep .env.example tracked)
+frontend/.env
+backend/.env
