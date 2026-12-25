@@ -1,10 +1,8 @@
-
-
 ![Clientmark Product Demo](./assets/clientmark-promo.gif)
 
 <br />
 
-## What Is Clientmark?
+## <img src="./frontend/public/logo192.png" alt="Clientmark Logo" width="24" height="24" align="absmiddle" /> What Is Clientmark?
 
 Most CRMs stop the moment a deal is marked **Won** — leaving teams to juggle spreadsheets, WhatsApp chats, and separate project tools for actual delivery.
 
