@@ -1,7 +1,6 @@
 # <img src="./frontend/public/logo192.png" alt="Clientmark Logo" width="36" height="36" align="absmiddle" /> Clientmark
 
-**From First Lead to Final Project Handover — One Workspace for Agencies & Service Teams.**  
-Live App: **[clientmark.app](https://www.clientmark.app)**
+**From First Lead to Final Handover — One Workspace for Agencies.** · **[clientmark.app](https://www.clientmark.app)**
 
 <br />
 
