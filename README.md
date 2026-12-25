@@ -1,8 +1,4 @@
-# <img src="./frontend/public/logo192.png" alt="Clientmark Logo" width="16" height="16" align="absmiddle" /> Clientmark
-
-[clientmark.app](https://www.clientmark.app)**
-
-![Clientmark Product Demo](./assets/clientmark-promo.gif)
+[Clientmark Product Demo](./assets/clientmark-promo.gif)
 
 <br />
 
