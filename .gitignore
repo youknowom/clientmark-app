@@ -16,3 +16,6 @@ promo-video/
 
 # Local AI agent skills/rules (keep local only)
 .agents/
+
+# Unused legacy banner
+banner.png
