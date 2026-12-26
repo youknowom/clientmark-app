@@ -10,3 +10,9 @@ WORKSPACE_DISCOVERY.md
 # Local environment files (keep .env.example tracked)
 frontend/.env
 backend/.env
+
+# Local Remotion promo video workspace
+promo-video/
+
+# Local AI agent skills/rules (keep local only)
+.agents/
